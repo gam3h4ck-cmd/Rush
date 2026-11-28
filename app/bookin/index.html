@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#eceef1">
 <title>Book-in</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f1115'/%3E%3Ctext x='16' y='21.5' font-family='Arial' font-weight='800' font-size='12' fill='white' text-anchor='middle'%3Eb-i%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2314161b'/%3E%3Cpath d='M136.10,166.90 L334.10,166.90 L309.90,208.70 L111.90,208.70Z' fill='%233b5bdb' fill-opacity='1'/%3E%3Cpath d='M191.10,235.10 L422.10,235.10 L397.90,276.90 L166.90,276.90Z' fill='%235b74f0' fill-opacity='1'/%3E%3Cpath d='M114.10,303.30 L279.10,303.30 L254.90,345.10 L89.90,345.10Z' fill='%238fa0ff' fill-opacity='1'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"BookinWord";font-style:italic;font-weight:900;src:url(data:font/woff2;base64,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) format("woff2")}
 :root{--ink:#0f1115;--ink2:#3b3f46;--muted:#6b7079;--faint:#9aa0a8;--line:#e3e6ea;--line2:#eff1f3;--bg:#eceef1;--panel:#f6f7f9;--card:#fff;--blue:#3b5bdb;
   --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--r:22px;
   /* stati: fondo, bordo, testo */
@@ -207,6 +208,8 @@ textarea.i{min-height:64px;resize:vertical}
 .login{max-width:420px;margin:10vh auto;padding:0 16px}
 .login .page{padding:28px}
 .login h1{font-size:28px;margin:0 0 6px;letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
+.wm{gap:0!important}.wm span{font-family:"BookinWord",Georgia,serif;font-style:italic;font-weight:900;font-size:34px;letter-spacing:-.01em}
+.rail .logo svg{display:block}
 .lg{width:48px;height:44px;border-radius:14px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;letter-spacing:-.02em}
 .err{color:#b4233b;font-size:14px;margin-top:8px}
 .okc{color:#0f6b5c}
@@ -322,7 +325,7 @@ async function start(){
 }
 function renderLogin(mode){
   mode=mode||"in";
-  $("#root").innerHTML='<div class="login"><div class="page"><h1><span class="lg">b-i</span>Book-in</h1><p class="muted" style="margin:0 0 8px">'+(mode==="up"?"Crea l'account del tuo locale":"Accedi alle prenotazioni")+'</p>'+
+  $("#root").innerHTML='<div class="login"><div class="page"><h1 class="wm"><svg class="wind" width="50" height="25" viewBox="0 0 48 24" aria-hidden="true" style="margin-right:-6px"><defs><linearGradient id="wl" x1="0" x2="1"><stop offset="0" stop-color="#5b74f0" stop-opacity="0"/><stop offset=".55" stop-color="#5b74f0" stop-opacity=".9"/><stop offset="1" stop-color="#5b74f0"/></linearGradient></defs><g fill="url(#wl)"><path d="M21,5 L47,5 L46.12,8.4 L20.12,8.4Z"/><path d="M3.54,10.6 L45.54,10.6 L44.66,14 L2.66,14Z"/><path d="M24.09,16.2 L44.09,16.2 L43.2,19.6 L23.2,19.6Z"/></g></svg><span>Book-in</span></h1><p class="muted" style="margin:0 0 8px">'+(mode==="up"?"Crea l'account del tuo locale":"Accedi alle prenotazioni")+'</p>'+
     '<form id="lf"><label class="f">Email</label><input class="i" type="email" id="l-em" autocomplete="email" required>'+
     '<label class="f">Password</label><input class="i" type="password" id="l-pw" autocomplete="'+(mode==="up"?"new-password":"current-password")+'" minlength="8" required>'+
     '<div id="l-err" class="err" role="alert"></div><button class="btn dark" style="width:100%;margin-top:16px;justify-content:center;height:50px">'+(mode==="up"?"Crea account":"Accedi")+'</button></form>'+
@@ -334,7 +337,7 @@ function renderLogin(mode){
     start()};
 }
 function renderSetup(){
-  $("#root").innerHTML='<div class="login"><div class="page"><h1><span class="lg">b-i</span>Il tuo locale</h1><p class="muted" style="margin:0 0 6px">Come si chiama? Potrai cambiare tutto dopo.</p>'+
+  $("#root").innerHTML='<div class="login"><div class="page"><h1>Il tuo locale</h1><p class="muted" style="margin:0 0 6px">Come si chiama? Potrai cambiare tutto dopo.</p>'+
     '<form id="sf"><label class="f">Nome del locale</label><input class="i" id="s-name" required maxlength="80" placeholder="Es. Pizzeria da Gino">'+
     '<label class="f">Indirizzo della pagina di prenotazione</label><div class="row" style="align-items:center"><span class="muted" style="flex:none;font-size:13px">…/prenota.html#</span><input class="i" id="s-slug" required minlength="3" maxlength="41" placeholder="da-gino"></div>'+
     '<div id="s-err" class="err" role="alert"></div><button class="btn dark" style="width:100%;margin-top:16px;justify-content:center;height:50px">Crea il locale</button></form>'+
@@ -358,7 +361,7 @@ function shell(content){
   const wait=S.res.filter(r=>r.status==="attesa").length;
   const online=S.shifts.length&&S.tables.some(t=>t.online);
   const ini=(S.user.email||"?").slice(0,2).toUpperCase();
-  return '<div class="app"><nav class="rail"><div class="logo">b-i</div>'+nav("oggi",IC.cal,P==="today"||P==="all","Prenotazioni")+nav("sala",IC.floor,P==="floor","Sala")+nav("clienti",IC.ppl,P==="guests","Clienti")+'<span class="sp"></span>'+nav("impostazioni",IC.gear,P==="settings","Impostazioni")+'</nav>'+
+  return '<div class="app"><nav class="rail"><div class="logo" title="Book-in"><svg width="40" height="24" viewBox="86 160 342 192" aria-hidden="true"><path d="M136.10,166.90 L334.10,166.90 L309.90,208.70 L111.90,208.70Z" fill="#3b5bdb"/><path d="M191.10,235.10 L422.10,235.10 L397.90,276.90 L166.90,276.90Z" fill="#5b74f0"/><path d="M114.10,303.30 L279.10,303.30 L254.90,345.10 L89.90,345.10Z" fill="#8fa0ff"/></svg></div>'+nav("oggi",IC.cal,P==="today"||P==="all","Prenotazioni")+nav("sala",IC.floor,P==="floor","Sala")+nav("clienti",IC.ppl,P==="guests","Clienti")+'<span class="sp"></span>'+nav("impostazioni",IC.gear,P==="settings","Impostazioni")+'</nav>'+
     '<div class="main"><div class="topbar">'+
       '<div class="pill"><span class="badge">'+esc(S.venue.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())+'</span>'+(S.venues.length>1?'<select id="venue-sel">'+S.venues.map(v=>'<option value="'+v.id+'"'+(v.id===S.venue.id?" selected":"")+'>'+esc(v.name)+'</option>').join("")+'</select>':'<b style="font-weight:600">'+esc(S.venue.name)+'</b>')+'</div>'+
       '<div class="pill search">'+IC.search+'<input id="q" placeholder="Cerca un cliente o una prenotazione" value="'+esc(S.q)+'" autocomplete="off"><span class="kbd">/</span><div id="qres"></div></div>'+
