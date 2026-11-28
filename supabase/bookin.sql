@@ -269,6 +269,8 @@ declare
 begin
   select settings into v_set from public.bk_venues where id = p_venue and active;
   if v_set is null then return; end if;
+  -- prenotazioni online chiuse dal locale (interruttore nell'app)
+  if coalesce(v_set->>'onlineOpen', 'true') = 'false' then return; end if;
   v_min_adv := public.bk_setting_int(v_set, 'minAdvanceMin', 60);
   v_max_days := public.bk_setting_int(v_set, 'maxDaysAhead', 60);
   if p_party < 1 or p_party > public.bk_setting_int(v_set, 'maxPartyOnline', 8) then return; end if;
@@ -310,6 +312,7 @@ as $$
     'message', coalesce(v.settings->>'publicMessage', ''),
     'lang', coalesce(v.settings->>'defaultLang', 'fr'),
     'accent', coalesce(v.settings->>'accent', ''),
+    'open', coalesce(v.settings->>'onlineOpen', 'true') <> 'false',
     'days', (select coalesce(json_agg(distinct d), '[]'::json) from public.bk_shifts s, unnest(s.days) d where s.venue_id = v.id))
   from public.bk_venues v where v.slug = lower(p_slug) and v.active;
 $$;
