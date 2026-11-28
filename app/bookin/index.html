@@ -135,6 +135,29 @@ a{color:inherit}
 .wk .col{cursor:pointer}
 .wk .col .nm{text-transform:capitalize}
 .wk .card{cursor:pointer}
+/* elenco prenotazioni */
+.rl{padding:6px 10px}
+.rrow{display:grid;grid-template-columns:70px minmax(180px,1.6fr) 90px minmax(200px,1.4fr) 130px 100px;gap:14px;align-items:center;padding:14px 12px;border-bottom:1px solid var(--line2);cursor:pointer;border-radius:14px}
+.rrow:last-child{border-bottom:0}
+.rrow:hover{background:var(--panel)}
+.rrow.dim{opacity:.55}
+.rt{font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
+.rn{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.rn b{font-weight:600}
+.rd{flex-basis:100%;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.src{font-size:11px;font-weight:600;color:#3b4fc4;background:#e9edfd;border-radius:999px;padding:1px 8px}
+.rp{color:var(--ink2)}
+.rtab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tname{font-weight:600}
+.wchip{display:inline-flex;align-items:center;gap:4px;background:#fff4d6;color:#8a5a00;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.wchip.err{background:#fdecef;color:#a3203f}
+.spill{display:inline-block;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;background:var(--bg2);color:var(--tx);border:1.5px solid var(--bd)}
+.ra{text-align:right}
+.rtab .btn{border:1px solid #d3d7dc;height:30px;padding:0 12px}
+.review{display:flex;align-items:center;gap:12px;background:#fff4d6;color:#6b4700;border-radius:18px;padding:14px 18px;flex-wrap:wrap}
+.review b{font-weight:600}
+.wicon{width:28px;height:28px;border-radius:50%;background:#f0b429;color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+@media (max-width:900px){.rrow{grid-template-columns:56px 1fr auto;grid-template-areas:"t n a" "t tab tab" "t s p"}.rt{grid-area:t}.rn{grid-area:n}.ra{grid-area:a}.rtab{grid-area:tab}.rp{grid-area:p;text-align:right}.rrow>span:nth-child(5){grid-area:s}}
 /* pannello destro */
 .side{display:flex;flex-direction:column;gap:14px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
 .box{background:#fff;border-radius:var(--r);padding:20px}
@@ -355,68 +378,89 @@ function renderSetup(){
 }
 
 /* ---------- struttura ---------- */
-async function route(){const h=(location.hash||"#oggi").slice(1);S.page={clienti:"guests",sala:"floor",impostazioni:"settings",tutte:"all"}[h]||"today";
+async function route(){const h=(location.hash||"#oggi").slice(1);S.page={elenco:"guests",clienti:"guests",sala:"floor",impostazioni:"settings"}[h]||"today";
   if(S.page==="guests"){const {data}=await sb.from("bk_guests").select("*").eq("venue_id",S.venue.id);(data||[]).forEach(x=>S.guests[x.id]=x);await loadStats()}
   render()}
 window.addEventListener("hashchange",()=>{if(S.venue)route()});
 function shell(content){
   const nav=(h,ic,on,t)=>'<a href="#'+h+'" class="'+(on?"on":"")+'" title="'+t+'" aria-label="'+t+'">'+ic+'</a>';
   const P=S.page;
-  const wait=S.res.filter(r=>r.status==="attesa").length;
   const online=S.shifts.length&&S.tables.some(t=>t.online);
   const open=set().onlineOpen!==false;
   const ini=(S.user.email||"?").slice(0,2).toUpperCase();
-  return '<div class="app"><nav class="rail"><div class="logo" title="Book-in"><svg width="40" height="24" viewBox="86 160 342 192" aria-hidden="true"><path d="M136.10,166.90 L334.10,166.90 L309.90,208.70 L111.90,208.70Z" fill="#3b5bdb"/><path d="M191.10,235.10 L422.10,235.10 L397.90,276.90 L166.90,276.90Z" fill="#5b74f0"/><path d="M114.10,303.30 L279.10,303.30 L254.90,345.10 L89.90,345.10Z" fill="#8fa0ff"/></svg></div>'+nav("oggi",IC.cal,P==="today"||P==="all","Prenotazioni")+nav("sala",IC.floor,P==="floor","Sala")+nav("clienti",IC.ppl,P==="guests","Clienti")+'<span class="sp"></span>'+nav("impostazioni",IC.gear,P==="settings","Impostazioni")+'</nav>'+
+  return '<div class="app"><nav class="rail"><div class="logo" title="Book-in"><svg width="40" height="24" viewBox="86 160 342 192" aria-hidden="true"><path d="M136.10,166.90 L334.10,166.90 L309.90,208.70 L111.90,208.70Z" fill="#3b5bdb"/><path d="M191.10,235.10 L422.10,235.10 L397.90,276.90 L166.90,276.90Z" fill="#5b74f0"/><path d="M114.10,303.30 L279.10,303.30 L254.90,345.10 L89.90,345.10Z" fill="#8fa0ff"/></svg></div>'+nav("oggi",IC.cal,P==="today"||P==="guests","Prenotazioni")+nav("sala",IC.floor,P==="floor","Sala")+'<span class="sp"></span>'+nav("impostazioni",IC.gear,P==="settings","Impostazioni")+'</nav>'+
     '<div class="main"><div class="topbar">'+
       '<div class="pill"><span class="badge">'+esc(S.venue.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())+'</span>'+(S.venues.length>1?'<select id="venue-sel">'+S.venues.map(v=>'<option value="'+v.id+'"'+(v.id===S.venue.id?" selected":"")+'>'+esc(v.name)+'</option>').join("")+'</select>':'<b style="font-weight:600">'+esc(S.venue.name)+'</b>')+'</div>'+
       '<div class="pill search">'+IC.search+'<input id="q" placeholder="Cerca un cliente" value="'+esc(S.q)+'" autocomplete="off" enterkeyhint="search"><div id="qres"></div></div>'+
       '<button class="pill" data-act="online-toggle" role="switch" aria-checked="'+(open?"true":"false")+'" title="'+(open?"I clienti possono prenotare online. Clic per chiudere.":"Le prenotazioni online sono chiuse. Clic per aprire.")+'"><span class="'+(open?(online?"dotg":"dotr"):"dotr off")+'"></span>Prenotazioni online<span class="sw'+(open?" on":"")+'"><i></i></span></button>'+
       '<div style="position:relative"><button class="avatar" data-act="menu" aria-label="Account">'+esc(ini)+'</button><div id="menu"></div></div>'+
     '</div>'+
-    ((P==="today"||P==="all")?'<div class="tabs"><span class="sect"><i>'+IC.clock.replace('<svg','<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"')+'</i>Prenotazioni</span>'+
-      '<a class="tab'+(P==="today"?" on":"")+'" href="#oggi">'+(S.day===today()?"Oggi":"Giorno")+(S.day===today()?'<span class="bl"></span>':'')+'</a>'+
-      '<a class="tab'+(P==="all"?" on":"")+'" href="#tutte">Elenco</a>'+
-      '<button class="tab" data-act="wait-add">Lista d\'attesa'+(wait?'<span class="n">'+wait+'</span><span class="bl"></span>':'')+'</button>'+
-      '<span class="spacer"></span><button class="btn icon" data-act="copy-link" title="Copia il link per i clienti">'+IC.link+'</button><button class="btn dark" data-act="new-res">+ Nuova prenotazione <span class="kbd">N</span></button></div>':'')+
+    ((P==="today"||P==="guests")?'<div class="tabs"><span class="sect"><i>'+IC.clock.replace('<svg','<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"')+'</i>Prenotazioni</span>'+
+      '<a class="tab'+(P==="today"?" on":"")+'" href="#oggi">'+(S.day===today()?"Oggi":esc(fmtShort(S.day)))+'</a>'+
+      '<a class="tab'+(P==="guests"?" on":"")+'" href="#elenco">Elenco</a>'+
+      '<span class="spacer"></span><button class="btn dark" data-act="new-res">+ Nuova prenotazione <span class="kbd">N</span></button></div>':'')+
     content+'</div></div>';
 }
 function render(){
   if(!S.venue)return;
-  const b=$(".board"),bx=b?b.scrollLeft:0,by=b?b.scrollTop:0,sy=window.scrollY;
+  const sy=window.scrollY;
   let h;
-  if(S.page==="today")h=kpiBar()+dateRow()+'<div class="body"><div class="board" id="board">'+(S.mode==="week"?weekGrid():dayGrid())+'</div><aside class="side">'+sidePanel()+'</aside></div>';
-  else if(S.page==="all")h=kpiBar()+dateRow(true)+'<div class="page" style="padding:6px 10px">'+listView()+'</div>';
+  if(S.page==="today")h=kpiBar()+dateRow()+todayList();
   else if(S.page==="floor")h=floorPage();
   else if(S.page==="guests")h=guestsPage();
   else h=settingsPage();
   $("#root").innerHTML=shell(h);
-  const nb=$(".board");if(nb){nb.scrollLeft=bx;nb.scrollTop=by}window.scrollTo(0,sy);
-  if(S.page==="today"&&S.mode==="day")afterDay();
+  window.scrollTo(0,sy);
   if(S.page==="floor")afterFloor(false);
   if(S.page==="settings")afterFloor(true);
 }
 
 /* ---------- numeri e filtri ---------- */
 function kpiBar(){
-  const list=S.res.filter(r=>!["annullata","attesa","no_show"].includes(r.status));
-  const cov=list.reduce((a,r)=>a+r.party,0);
-  const inroom=list.filter(r=>INROOM.includes(r.status)).reduce((a,r)=>a+r.party,0);
-  const wait=S.res.filter(r=>r.status==="attesa").length;
-  return '<div class="kpi"><div class="k"><b>'+cov+'</b><span>coperti</span></div><div class="k"><b>'+list.length+'</b><span>prenotazioni</span></div><div class="k"><b>'+inroom+'</b><span>in sala</span></div>'+(wait?'<div class="k"><b>'+wait+'</b><span>in attesa</span></div>':'')+(shiftsOn(S.day).length?'':'<div class="k"><span style="color:#fca5a5">Chiuso</span></div>')+'</div>';
+  const list=S.res.filter(r=>!["annullata","attesa"].includes(r.status));
+  const inroom=list.filter(r=>INROOM.includes(r.status)).length;
+  return '<div class="kpi"><div class="k"><b>'+list.length+'</b><span>prenotazioni</span></div><div class="k"><b>'+inroom+'</b><span>in sala</span></div>'+(shiftsOn(S.day).length?'':'<div class="k"><span style="color:#fca5a5">Chiuso</span></div>')+'</div>';
 }
-function dateRow(noMode){
-  const lbl=S.mode==="week"&&!noMode?"Settimana dal "+fmtShort(monday(S.day)):fmtDay(S.day)+(S.day===today()?" · oggi":"");
-  const vis=visible();
-  const zones=S.areas.length>1?'<span style="width:10px"></span>'+[["all","Tutta la sala",vis.length]].concat(S.areas.map(a=>[a.id,a.name,vis.filter(r=>r.table_ids.some(t=>(tableById(t)||{}).area_id===a.id)).length])).map(([id,n,c])=>'<button class="chip sm'+(S.zone===id?" on":"")+'" data-zone="'+id+'">'+esc(n)+'</button>').join(""):"";
-  const shifts=[["all","Tutto il giorno",S.res.filter(r=>r.status!=="annullata").length]].concat(S.shifts.map(s=>[s.id,s.name,S.res.filter(r=>r.status!=="annullata"&&r.start_min>=s.first_min-60&&r.start_min<=s.last_min+60).length]));
-  return '<div class="daterow"><button class="btn icon" data-act="prev" aria-label="Indietro">‹</button><button class="btn" data-act="today">Oggi <span class="kbd">T</span></button><button class="btn icon" data-act="next" aria-label="Avanti">›</button>'+
-    '<span class="d">'+esc(lbl)+'</span><input type="date" id="day-pick" value="'+S.day+'" class="btn" style="padding:0 12px;font-weight:500">'+
-    '<span class="spacer"></span>'+(noMode?'':'<div class="seg"><button data-mode="day" class="'+(S.mode==="day"?"on":"")+'">Giorno</button><button data-mode="week" class="'+(S.mode==="week"?"on":"")+'">Settimana</button></div>')+'</div>'+
-    (S.mode==="day"||noMode?'<div class="chips">'+shifts.map(([id,n,c])=>'<button class="chip'+(S.shift===id?" on":"")+'" data-shift="'+id+'">'+esc(n)+' <span class="n">'+c+'</span></button>').join("")+zones+'</div>':'');
+function dateRow(){
+  const cnt=f=>S.res.filter(r=>!["annullata","attesa"].includes(r.status)&&f(r)).length;
+  const shifts=[["all","Tutto il giorno",cnt(()=>true)]].concat(S.shifts.map(s=>[s.id,s.name,cnt(r=>r.start_min>=s.first_min-60&&r.start_min<=s.last_min+60)]));
+  return '<div class="daterow"><button class="btn icon" data-act="prev" aria-label="Giorno prima">‹</button><button class="btn" data-act="today">Oggi</button><button class="btn icon" data-act="next" aria-label="Giorno dopo">›</button>'+
+    '<span class="d">'+esc(fmtDay(S.day)+(S.day===today()?" · oggi":""))+'</span><input type="date" id="day-pick" value="'+S.day+'" class="btn" style="padding:0 12px;font-weight:500"></div>'+
+    (S.shifts.length>1?'<div class="chips">'+shifts.map(([id,n,c])=>'<button class="chip'+(S.shift===id?" on":"")+'" data-shift="'+id+'">'+esc(n)+' <span class="n">'+c+'</span></button>').join("")+'</div>':'');
 }
 
-/* ---------- GIORNO: colonne = tavoli ---------- */
-let G=null;
+/* ---------- OGGI: elenco delle prenotazioni ---------- */
+function suggestion(){
+  if(S.day!==today())return null;
+  const now=nowMin();
+  const late=S.res.filter(r=>["prenotata","confermata"].includes(r.status)&&now-r.start_min>=15&&now-r.start_min<120).sort((x,y)=>x.start_min-y.start_min)[0];
+  if(late&&!S.dismissed["l"+late.id]){const g=S.guests[late.guest_id];
+    return {k:"l"+late.id,title:guestName(g)+" è in ritardo di "+(now-late.start_min)+" min",why:"Prenotazione delle "+hhmm(late.start_min)+" per "+late.party+" persone. "+(g&&g.phone?"Puoi chiamare il "+g.phone+" oppure segnarla come no-show per liberare il tavolo.":"Se non arriva, segnala il no-show per liberare il tavolo."),btn:"No-show",act:()=>saveRes(late.id,{status:"no_show"}).then(()=>toast("Segnata come no-show"))}}
+  return null;
+}
+let SUG=null;
+const needsReview=r=>ACTIVE.includes(r.status)&&!INROOM.includes(r.status)&&(r.table_auto||!r.table_ids.length);
+function todayList(){
+  const list=visible().filter(r=>r.status!=="attesa").sort((a,b)=>a.start_min-b.start_min||String(a.created_at).localeCompare(String(b.created_at)));
+  SUG=suggestion();
+  let h='';
+  if(SUG)h+='<div class="sugg" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><div class="hd" style="margin-bottom:4px">'+IC.star+' Book-in suggerisce</div><h4 style="margin:0 0 4px">'+esc(SUG.title)+'</h4><p style="margin:0">'+esc(SUG.why)+'</p></div><button class="btn ghost" data-act="sugg-later">Più tardi</button><button class="btn dark" data-act="sugg-do">'+esc(SUG.btn)+'</button></div>';
+  const rev=list.filter(r=>needsReview(r)&&r.table_ids.length);
+  if(rev.length)h+='<div class="review"><span class="wicon">!</span><div style="flex:1"><b>'+rev.length+(rev.length===1?" prenotazione ha":" prenotazioni hanno")+' il tavolo scelto da Book-in.</b> Ricontrolla e conferma.</div><button class="btn small" data-act="review-all">Va bene, conferma tutti</button></div>';
+  if(!list.length)return h+'<div class="page" style="text-align:center;padding:50px 20px"><h2>Nessuna prenotazione</h2><p class="help" style="margin:6px 0 16px">'+(S.day===today()?"Per oggi non c'è ancora nessuno.":"Nessuna prenotazione per questo giorno.")+'</p><button class="btn dark" data-act="new-res">+ Nuova prenotazione</button></div>';
+  h+='<div class="page rl">'+list.map(r=>{
+    const g=S.guests[r.guest_id],s=st(r.status),tags=[...new Set([...(g?g.tags:[]),...r.tags])];
+    let tbl;
+    if(!r.table_ids.length)tbl=ACTIVE.includes(r.status)?'<span class="wchip err">Nessun tavolo libero</span>':'<span class="muted">—</span>';
+    else tbl='<b class="tname">Tavolo '+esc(tableNames(r.table_ids))+'</b>'+(needsReview(r)?'<span class="wchip" title="Tavolo scelto automaticamente da Book-in">! Da controllare</span><button class="btn small" data-act="review" data-id="'+r.id+'">Ok</button>':'');
+    const act=["prenotata","confermata"].includes(r.status)?'<button class="btn small dark" data-act="seat" data-id="'+r.id+'">Siedi</button>':INROOM.includes(r.status)?'<button class="btn small" data-act="free" data-id="'+r.id+'">Libera</button>':'';
+    return '<div class="rrow'+(["finita","no_show"].includes(r.status)?" dim":"")+'" data-open="'+r.id+'"><span class="rt">'+hhmm(r.start_min)+'</span>'+
+      '<span class="rn"><b>'+esc(guestName(g))+'</b>'+(r.source==="online"?'<span class="src">online</span>':'')+'<span class="rd">'+esc([tags.join(", "),r.guest_note].filter(Boolean).join(" · ")||(g&&g.phone)||"")+'</span></span>'+
+      '<span class="rp">'+r.party+' pers.</span><span class="rtab">'+tbl+'</span>'+
+      '<span><span class="spill st-'+s+'">'+esc(STATUS[s]||"")+'</span></span><span class="ra">'+act+'</span></div>'}).join("")+'</div>';
+  return h;
+}
+
 function range(list,day){
   const sh=S.shift==="all"?shiftsOn(day):S.shifts.filter(s=>s.id===S.shift);
   let a=Infinity,b=-Infinity;
@@ -425,146 +469,15 @@ function range(list,day){
   if(!isFinite(a)){a=720;b=1380}
   return {a:Math.max(0,Math.floor((a-30)/60)*60),b:Math.min(1800,Math.ceil((b+15)/60)*60)};
 }
-function cardHtml(r,top,h,extra){
-  const g=S.guests[r.guest_id],s=st(r.status);
-  const tags=[...new Set([...(g?g.tags:[]),...r.tags])];
-  const icon=s==="seduta"?IC.check:s==="no_show"?IC.x:s==="finita"?IC.check:"";
-  const line2=hhmm(r.start_min)+" · "+r.party+" pers."+(r.table_ids.length>1?" · "+tableNames(r.table_ids):"")+(tags.length?" · "+tags.join(", "):"")+(r.guest_note?" · "+r.guest_note:"");
-  const short=h<44;
-  return '<div class="card st-'+s+(short?" short":"")+(extra||"")+'" data-res="'+r.id+'" style="top:'+top+'px;height:'+h+'px" title="'+esc(guestName(g)+" · "+line2)+'"><div class="t1">'+icon+esc(guestName(g))+'</div><div class="t2">'+esc(line2)+'</div></div>';
-}
-function dayGrid(){
-  if(!S.tables.length)return '<div style="padding:30px"><h2 style="margin:0 0 6px;font-size:20px">Disegna la tua sala</h2><p class="help">Per vedere le prenotazioni per tavolo servono i tavoli. Aggiungili in Impostazioni.</p><a class="btn dark" href="#impostazioni">Vai alle impostazioni</a></div>';
-  const res=visible().filter(r=>r.status!=="attesa");
-  const {a,b}=range(res,S.day);const RH=28,px=m=>(m-a)/15*RH;const H=px(b);
-  const cols=tablesShown();const un=res.filter(r=>ACTIVE.includes(r.status)&&!r.table_ids.length);
-  const lanes=(un.length?[{id:null,un:true}]:[]).concat(cols.map(t=>({id:t.id,t})));
-  G={a,b,RH,lanes};
-  let lines="";for(let m=a;m<=b;m+=15)lines+='<div class="hline'+(m%60?" q":"")+'" style="top:'+px(m)+'px"></div>';
-  let times="";for(let m=a;m<=b;m+=60)times+='<span style="top:'+(px(m)+2)+'px">'+hhmm(m)+'</span>';
-  let head='<div class="dg-head"><div class="corner"></div>'+lanes.map(l=>{
-    if(l.un)return '<div class="col"><span class="tav" style="background:#fff2d6;color:#8a5a00">?</span><div><div class="nm">Da assegnare</div><div class="sb">'+un.length+' prenotazioni</div></div></div>';
-    const n=res.filter(r=>r.table_ids.includes(l.id)&&r.status!=="no_show").length;
-    return '<div class="col"><span class="tav'+(l.t.shape==="round"?"":" sq")+'">'+esc(l.t.name)+'</span><div><div class="nm">Tavolo '+esc(l.t.name)+'</div><div class="sb">'+l.t.max_seats+' posti · '+n+' pren.</div></div></div>'}).join("")+'</div>';
-  let body='<div class="dg-body" style="height:'+(H+20)+'px"><div class="times" style="height:'+(H+20)+'px">'+times+'</div>'+lanes.map(l=>{
-    const mine=l.un?un:res.filter(r=>r.table_ids.includes(l.id));
-    const cards=mine.map(r=>{const conflict=!l.un&&ACTIVE.includes(r.status)&&mine.some(o=>o!==r&&ACTIVE.includes(o.status)&&o.start_min<r.start_min+r.duration&&r.start_min<o.start_min+o.duration);
-      return cardHtml(r,px(r.start_min)+1,Math.max(RH-2,r.duration/15*RH-3),conflict?" conflict":"")}).join("");
-    return '<div class="lane" data-lane="'+(l.id||"")+'" style="height:'+(H+20)+'px">'+lines+cards+'<div class="slot"></div></div>'}).join("")+'</div>';
-  let now="";if(S.day===today()){const m=nowMin();if(m>=a&&m<=b)now='<div class="nowline" style="top:'+(px(m)+75)+'px"></div><span class="nowtag" style="top:'+(px(m)+75)+'px">'+hhmm(m)+'</span>'}
-  return '<div class="dg" style="--rowh:'+RH+'px;width:calc(var(--tw) + var(--colw) * '+lanes.length+')">'+head+body+now+'</div>';
-}
-function afterDay(){
-  const board=$("#board");if(!board||!G)return;
-  // posiziona la riga "adesso" sotto l'intestazione reale
-  const head=board.querySelector(".dg-head");if(head){const hh=head.offsetHeight;board.querySelectorAll(".nowline,.nowtag").forEach(el=>{el.style.top=(parseFloat(el.style.top)-75+hh)+"px"})}
-  if(!S._scrolled){S._scrolled=true;const m=S.day===today()?nowMin():(shiftsOn(S.day).slice(-1)[0]||{first_min:G.a}).first_min;board.scrollTop=Math.max(0,(m-G.a)/15*G.RH-120)}
-  board.querySelectorAll(".lane").forEach(l=>{
-    const slot=l.querySelector(".slot");
-    const at=e=>Math.floor((e.clientY-l.getBoundingClientRect().top)/G.RH);
-    l.onmousemove=e=>{if(e.target.closest(".card")){slot.style.display="none";return}const i=at(e);slot.style.display="block";slot.style.top=(i*G.RH+1)+"px";slot.style.height=(durationFor(2)/15*G.RH-3)+"px";slot.textContent="+ "+hhmm(G.a+i*15)};
-    l.onmouseleave=()=>{slot.style.display="none"};
-    l.onclick=e=>{if(e.target.closest(".card"))return;openRes(null,{start_min:G.a+at(e)*15,table_ids:l.dataset.lane?[l.dataset.lane]:[]})};
-  });
-  board.querySelectorAll(".card").forEach(el=>el.addEventListener("pointerdown",dragStart));
-}
-function dragStart(e){
-  if(e.button!==0)return;
-  const el=e.currentTarget,r=S.res.find(x=>x.id===el.dataset.res);if(!r)return;
-  const lane0=el.closest(".lane"),lanes=[...document.querySelectorAll(".lane")],li0=lanes.indexOf(lane0);
-  const sx=e.clientX,sy=e.clientY,oy=parseFloat(el.style.top),colw=lane0.offsetWidth;
-  let moved=false,dS=0,dL=0;el.setPointerCapture(e.pointerId);
-  const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!moved&&Math.hypot(dx,dy)<5)return;moved=true;el.classList.add("drag");
-    dS=Math.round(dy/G.RH);dL=Math.max(-li0,Math.min(lanes.length-1-li0,Math.round(dx/colw)));
-    el.style.top=(oy+dS*G.RH)+"px";el.style.transform="translateX("+(dL*colw)+"px)"};
-  const up=async()=>{el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);el.classList.remove("drag");
-    if(!moved){openRes(r);return}
-    const ns=r.start_min+dS*15;let tables=r.table_ids;
-    if(dL){const tid=lanes[li0+dL].dataset.lane||null,from=lane0.dataset.lane||null;
-      if(!tid)tables=[];else if(r.table_ids.length>1&&from)tables=[...new Set(r.table_ids.map(x=>x===from?tid:x))];else tables=[tid]}
-    if(ns===r.start_min&&tables.join()===r.table_ids.join()){render();return}
-    const errs=conflicts({...r,start_min:ns,table_ids:tables}).filter(w=>w.err);
-    if(errs.length&&!confirm(errs.map(w=>w.t).join("\n")+"\n\nSpostare comunque?")){render();return}
-    await saveRes(r.id,{start_min:ns,table_ids:tables});toast(guestName(S.guests[r.guest_id])+" → "+hhmm(ns)+(tables.length?" · tavolo "+tableNames(tables):""))};
-  el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);
-}
 function conflicts(r){
   const out=[];if(!ACTIVE.includes(r.status||"prenotata"))return out;
   const others=S.res.filter(o=>o.id!==r.id&&o.day===(r.day||S.day)&&ACTIVE.includes(o.status));
   others.filter(o=>o.table_ids.some(t=>r.table_ids.includes(t))&&o.start_min<r.start_min+r.duration&&r.start_min<o.start_min+o.duration)
     .forEach(o=>out.push({err:true,t:"Tavolo "+tableNames(o.table_ids.filter(t=>r.table_ids.includes(t)))+" già occupato da "+guestName(S.guests[o.guest_id])+" ("+hhmm(o.start_min)+"–"+hhmm(o.start_min+o.duration)+")"}));
   if(r.table_ids.length){const cap=tableSeats(r.table_ids);if(r.party>cap)out.push({err:true,t:r.party+" persone su "+cap+" posti"})}
-  const sh=shiftOf(r.start_min,r.day||S.day);
-  if(!sh)out.push({t:"Fuori dagli orari dei turni o giorno chiuso"});
-  else if(sh.pacing){const q=Math.floor(r.start_min/15)*15;const c=others.filter(o=>o.start_min>=q&&o.start_min<q+15).reduce((a,o)=>a+o.party,0)+r.party;if(c>sh.pacing)out.push({t:"Alle "+hhmm(q)+" arrivano "+c+" persone (limite "+sh.pacing+")"})}
+  if(!shiftOf(r.start_min,r.day||S.day))out.push({t:"Fuori dagli orari o giorno chiuso"});
   return out;
 }
-
-/* ---------- SETTIMANA ---------- */
-function weekGrid(){
-  const a0=monday(S.day),days=Array.from({length:7},(_,i)=>addDays(a0,i));
-  const list=S.week.filter(r=>!["annullata","attesa"].includes(r.status));
-  const {a,b}=range(list,S.day);const RH=24,px=m=>(m-a)/15*RH,H=px(b);
-  let lines="";for(let m=a;m<=b;m+=15)lines+='<div class="hline'+(m%60?" q":"")+'" style="top:'+px(m)+'px"></div>';
-  let times="";for(let m=a;m<=b;m+=60)times+='<span style="top:'+(px(m)+2)+'px">'+hhmm(m)+'</span>';
-  const head='<div class="dg-head"><div class="corner"></div>'+days.map(d=>{const l=list.filter(r=>r.day===d);const c=l.reduce((x,r)=>x+r.party,0);
-    return '<div class="col" data-gotoday="'+d+'"><span class="tav"'+(d===today()?' style="background:var(--ink);color:#fff"':'')+'>'+parseIso(d).getDate()+'</span><div><div class="nm">'+esc(parseIso(d).toLocaleDateString("it-IT",{weekday:"long"}))+'</div><div class="sb">'+l.length+' pren. · '+c+' coperti</div></div></div>'}).join("")+'</div>';
-  const body='<div class="dg-body" style="height:'+(H+20)+'px"><div class="times" style="height:'+(H+20)+'px">'+times+'</div>'+days.map(d=>{
-    const l=list.filter(r=>r.day===d).sort((x,y)=>x.start_min-y.start_min);const ends=[];
-    const cards=l.map(r=>{let k=0;while(ends[k]!=null&&ends[k]>r.start_min)k++;ends[k]=r.start_min+r.duration;const n=Math.min(3,Math.max(1,ends.filter(e=>e>r.start_min).length));
-      return cardHtml(r,px(r.start_min)+1,Math.max(RH-2,r.duration/15*RH-3),'" data-wday="'+d).replace('style="','style="left:'+(6+k*14)+'px;right:'+(6)+'px;')}).join("");
-    return '<div class="lane" style="height:'+(H+20)+'px">'+lines+cards+'</div>'}).join("")+'</div>';
-  return '<div class="dg wk" style="width:calc(var(--tw) + var(--colw) * 7)">'+head+body+'</div>';
-}
-
-/* ---------- pannello destro ---------- */
-function suggestion(){
-  if(S.day!==today())return null;
-  const now=nowMin(),res=S.res;
-  const free=t=>!res.some(r=>ACTIVE.includes(r.status)&&r.table_ids.includes(t.id)&&r.start_min<now+60&&now<r.start_min+r.duration);
-  // 1. qualcuno in lista d'attesa e un tavolo libero adatto
-  for(const w of res.filter(r=>r.status==="attesa").sort((x,y)=>new Date(x.created_at)-new Date(y.created_at))){
-    const t=S.tables.filter(t=>w.party>=t.min_seats&&w.party<=t.max_seats&&free(t)).sort((x,y)=>x.max_seats-y.max_seats)[0];
-    if(t&&!S.dismissed["w"+w.id]){const mins=Math.max(0,Math.round((Date.now()-new Date(w.created_at))/60000));const nxt=res.filter(r=>ACTIVE.includes(r.status)&&r.table_ids.includes(t.id)&&r.start_min>=now).sort((x,y)=>x.start_min-y.start_min)[0];
-      return {k:"w"+w.id,title:"Fai sedere "+guestName(S.guests[w.guest_id])+" al tavolo "+t.name,why:"È in lista d'attesa da "+mins+" min con "+w.party+" persone. Il tavolo "+t.name+" ("+t.max_seats+" posti) è libero"+(nxt?" fino alle "+hhmm(nxt.start_min):" per il resto del servizio")+".",ok:"Tavolo libero, posti sufficienti",btn:"Siedi",act:()=>saveRes(w.id,{status:"seduta",table_ids:[t.id],start_min:Math.floor(now/15)*15,seated_at:new Date().toISOString()}).then(()=>toast("Seduti al tavolo "+t.name))}}
-  }
-  // 2. prenotazione in ritardo
-  const late=res.filter(r=>["prenotata","confermata"].includes(r.status)&&now-r.start_min>=15&&now-r.start_min<120).sort((x,y)=>x.start_min-y.start_min)[0];
-  if(late&&!S.dismissed["l"+late.id])return {k:"l"+late.id,title:guestName(S.guests[late.guest_id])+" è in ritardo di "+(now-late.start_min)+" min",why:"Prenotazione delle "+hhmm(late.start_min)+" per "+late.party+" persone"+(late.table_ids.length?" al tavolo "+tableNames(late.table_ids):"")+". "+(S.guests[late.guest_id]&&S.guests[late.guest_id].phone?"Puoi chiamare il "+S.guests[late.guest_id].phone+" oppure segnarla come no-show e liberare il tavolo.":"Se non arriva, segnala come no-show per liberare il tavolo."),ok:null,btn:"No-show",act:()=>saveRes(late.id,{status:"no_show"}).then(()=>toast("Segnata come no-show"))};
-  // 3. prenotazione senza tavolo
-  const un=res.filter(r=>ACTIVE.includes(r.status)&&!r.table_ids.length).sort((x,y)=>x.start_min-y.start_min)[0];
-  if(un&&!S.dismissed["u"+un.id])return {k:"u"+un.id,title:"Assegna un tavolo a "+guestName(S.guests[un.guest_id]),why:un.party+" persone alle "+hhmm(un.start_min)+". Book-in sceglie il tavolo libero più adatto.",ok:null,btn:"Assegna",act:async()=>{const {data}=await sb.rpc("bk_suggest_tables",{p_venue:S.venue.id,p_day:un.day,p_start:un.start_min,p_duration:un.duration,p_party:un.party,p_skip:un.id});if(data&&data.length){await saveRes(un.id,{table_ids:data});toast("Tavolo "+tableNames(data))}else toast("Nessun tavolo libero: scegli a mano")}};
-  return null;
-}
-let SUG=null;
-function sidePanel(){
-  const all=S.res;
-  SUG=suggestion();
-  let h="";
-  if(SUG)h+='<div class="sugg"><div class="hd">'+IC.star+' Book-in suggerisce <span class="tg">adesso</span></div><h4>'+esc(SUG.title)+'</h4><p>'+esc(SUG.why)+'</p>'+(SUG.ok?'<div class="ok">✓ '+esc(SUG.ok)+'</div>':'')+'<div class="row" style="justify-content:flex-end;flex-wrap:nowrap"><span class="spacer"></span><button class="btn ghost" data-act="sugg-later" style="flex:none">Più tardi</button><button class="btn dark" data-act="sugg-do" style="flex:none">'+esc(SUG.btn)+'</button></div></div>';
-  const item=r=>{const g=S.guests[r.guest_id];const tags=[...new Set([...(g?g.tags:[]),...r.tags])];
-    return '<div class="item" data-open="'+r.id+'"><span class="tm">'+hhmm(r.start_min)+'</span><span style="min-width:0"><div class="nm">'+esc(guestName(g))+'</div><div class="ds">'+r.party+' pers. · '+(r.table_ids.length?"tavolo "+esc(tableNames(r.table_ids)):'<span style="color:#b45309">da assegnare</span>')+(tags.length?" · "+esc(tags.join(", ")):"")+(r.guest_note?" · "+esc(r.guest_note):"")+'</div></span>'+
-      (["prenotata","confermata"].includes(r.status)?'<button class="btn small" data-act="seat" data-id="'+r.id+'">Siedi</button>':'<button class="btn small" data-act="free" data-id="'+r.id+'">Libera</button>')+'</div>'};
-  const wait=all.filter(r=>r.status==="attesa");
-  if(wait.length||S.day===today())h+='<div class="box"><h3>Lista d\'attesa <span class="n">'+wait.length+'</span></h3><div class="sub">Clienti arrivati senza prenotazione</div>'+
-    wait.map(r=>{const g=S.guests[r.guest_id];const mins=Math.max(0,Math.round((Date.now()-new Date(r.created_at))/60000));
-      return '<div class="item" data-open="'+r.id+'"><span class="tm">'+r.party+'p</span><span style="min-width:0"><div class="nm">'+esc(guestName(g))+'</div><div class="ds">attende da '+mins+' min'+(r.quoted_wait?' · stimati '+r.quoted_wait:'')+(g&&g.phone?' · '+esc(g.phone):'')+'</div></span><button class="btn small dark" data-act="seat-wait" data-id="'+r.id+'">Siedi</button></div>'}).join("")+
-    '<button class="btn small" data-act="wait-add" style="margin-top:8px">+ Aggiungi</button></div>';
-  const up=all.filter(r=>["prenotata","confermata"].includes(r.status)&&inShift(r)).sort((a,b)=>a.start_min-b.start_min);
-  h+='<div class="box"><h3>In arrivo <span class="n">'+up.length+'</span></h3><div class="sub">Prenotazioni non ancora sedute</div>'+(up.length?up.slice(0,12).map(item).join(""):'<div class="empty">Nessuna prenotazione in arrivo.</div>')+'</div>';
-  const seated=all.filter(r=>INROOM.includes(r.status)&&inShift(r)).sort((a,b)=>a.start_min-b.start_min);
-  if(seated.length)h+='<div class="box"><h3>In sala <span class="n">'+seated.length+'</span></h3>'+seated.map(item).join("")+'</div>';
-  return h;
-}
-
-/* ---------- ELENCO ---------- */
-function listView(){
-  const list=visible().slice().sort((a,b)=>a.start_min-b.start_min);
-  if(!list.length)return '<div class="empty" style="padding:30px;text-align:center">Nessuna prenotazione per questo giorno.</div>';
-  return '<table class="list"><thead><tr><th>Ora</th><th>Cliente</th><th>Persone</th><th>Tavolo</th><th>Stato</th><th>Telefono</th><th>Note</th></tr></thead><tbody>'+
-    list.map(r=>{const g=S.guests[r.guest_id];const s=st(r.status);return '<tr class="click" data-open="'+r.id+'"><td><b>'+hhmm(r.start_min)+'</b></td><td>'+esc(guestName(g))+' '+[...new Set([...(g?g.tags:[]),...r.tags])].map(t=>'<span class="tag '+t.toLowerCase()+'">'+esc(t)+'</span>').join("")+'</td><td>'+r.party+'</td><td>'+(r.table_ids.length?esc(tableNames(r.table_ids)):'<span style="color:#b45309">—</span>')+'</td><td><span class="card st-'+s+'" style="position:static;display:inline-block;padding:3px 10px;font-size:13px;cursor:pointer">'+(STATUS[s]||"In attesa")+'</span></td><td>'+esc(g?g.phone:"")+'</td><td class="muted">'+esc([r.guest_note,r.staff_note].filter(Boolean).join(" · "))+'</td></tr>'}).join("")+'</tbody></table>';
-}
-
 /* ---------- MODALE PRENOTAZIONE ---------- */
 let M=null;
 function openRes(r,preset){
@@ -591,8 +504,10 @@ function drawModal(){
     '<div><label class="f">Giorno</label><input class="i" type="date" id="m-day" value="'+r.day+'"></div>'+
     '<div><label class="f">Ora</label><select class="i" id="m-start">'+timeOptions(r.start_min)+'</select></div>'+
     '<div><label class="f">Durata</label><select class="i" id="m-dur">'+durOptions(r.duration)+'</select></div></div>'+
-    '<label class="f" style="display:flex;justify-content:space-between;align-items:center">Tavolo <button class="btn small" data-act="m-auto">Scegli tu per me</button></label><div class="tchips">'+
+    '<label class="f">Tavolo</label><div class="tchips">'+
       (S.tables.slice().sort(sortT).map(t=>'<button class="tchip'+(r.table_ids.includes(t.id)?" on":"")+(busy.has(t.id)&&!r.table_ids.includes(t.id)?" busy":"")+'" data-mtable="'+t.id+'" title="'+t.min_seats+'–'+t.max_seats+' posti'+(busy.has(t.id)?" · occupato":"")+'">'+esc(t.name)+'</button>').join("")||'<span class="muted">Nessun tavolo</span>')+'</div>'+
+    (r.table_auto&&r.table_ids.length?'<div class="warn" style="display:flex;align-items:center;gap:10px"><span style="flex:1">Tavolo scelto automaticamente da Book-in: controllalo.</span><button class="btn small" data-act="m-review">Va bene</button></div>':'')+
+    (!r.table_ids.length?'<div class="muted" style="font-size:13px;margin-top:6px">Se non scegli il tavolo, Book-in lo assegna da solo in base al numero di persone.</div>':'')+
     warns.map(w=>'<div class="warn'+(w.err?" err":"")+'">'+esc(w.t)+'</div>').join("")+
     (r.status!=="attesa"?'<label class="f">Stato</label><div class="sbar">'+Object.keys(STATUS).map(k=>'<button class="st-'+k+(s===k?" on":"")+'" data-mstatus="'+k+'">'+STATUS[k]+'</button>').join("")+'</div>':'<div class="row"><div style="max-width:220px"><label class="f">Attesa stimata (minuti)</label><input class="i" type="number" id="m-wait" min="0" max="240" value="'+(r.quoted_wait||"")+'"></div></div>')+
     '<label class="f">Note</label><textarea class="i" id="m-gnote" maxlength="500" placeholder="Allergie, compleanno, seggiolone…">'+esc(r.guest_note)+'</textarea>'+
@@ -626,20 +541,24 @@ async function saveModal(){
     if(error){toast("Cliente non salvato: "+error.message);return}
     gid=data[0].id;S.guests[gid]=data[0];
   }
-  const row={venue_id:S.venue.id,guest_id:gid,day:r.day,start_min:r.start_min,duration:r.duration,party:r.party,table_ids:r.table_ids,status:r.status,source:r.source,guest_note:r.guest_note,tags:r.tags,quoted_wait:r.quoted_wait||null};
+  if(!r.table_ids.length&&["prenotata","confermata","seduta"].includes(r.status)){
+    const {data}=await sb.rpc("bk_suggest_tables",{p_venue:S.venue.id,p_day:r.day,p_start:r.start_min,p_duration:r.duration,p_party:r.party,p_skip:r.id});
+    if(data&&data.length){r.table_ids=data;r.table_auto=true}
+  }
+  const row={venue_id:S.venue.id,guest_id:gid,day:r.day,start_min:r.start_min,duration:r.duration,party:r.party,table_ids:r.table_ids,table_auto:!!r.table_auto&&r.table_ids.length>0,status:r.status,source:r.source,guest_note:r.guest_note,tags:r.tags,quoted_wait:r.quoted_wait||null};
   if(st(r.status)==="seduta"&&!r.seated_at)row.seated_at=new Date().toISOString();
   if(r.status==="finita"&&!r.finished_at)row.finished_at=new Date().toISOString();
   const errs=conflicts({...r}).filter(w=>w.err);
   if(errs.length&&!confirm(errs.map(w=>w.t).join("\n")+"\n\nSalvare comunque?"))return;
   const {error}=await (M.isNew?sb.from("bk_reservations").insert(row).select():sb.from("bk_reservations").update(row).eq("id",r.id).select());
   if(error){toast("Non salvata: "+error.message);return}
-  const wasNew=M.isNew;closeModal();S.day=r.day;await loadDay();render();toast(wasNew?"Prenotazione creata":"Salvata");loadStats();
+  const wasNew=M.isNew,auto=row.table_auto;closeModal();S.day=r.day;await loadDay();render();toast(wasNew?(auto?"Prenotazione creata · tavolo "+tableNames(row.table_ids)+" da controllare":"Prenotazione creata"):"Salvata");loadStats();
 }
 async function seatNow(r){
   const start=Math.floor(nowMin()/15)*15;let tables=r.table_ids;
   if(!tables.length){const {data}=await sb.rpc("bk_suggest_tables",{p_venue:S.venue.id,p_day:today(),p_start:start,p_duration:r.duration,p_party:r.party,p_skip:r.id});tables=data||[]}
   if(!tables.length){openRes(r);toast("Nessun tavolo libero adesso: sceglilo tu");return}
-  await saveRes(r.id,{status:"seduta",table_ids:tables,start_min:r.status==="attesa"?start:r.start_min,day:r.day,seated_at:new Date().toISOString()});toast("Seduti al tavolo "+tableNames(tables));
+  await saveRes(r.id,{status:"seduta",table_ids:tables,table_auto:false,start_min:r.status==="attesa"?start:r.start_min,day:r.day,seated_at:new Date().toISOString()});toast("Seduti al tavolo "+tableNames(tables));
 }
 
 /* ---------- SALA (vista dal vivo) ---------- */
@@ -647,7 +566,7 @@ function floorBox(){const pad=30;let w=640,h=400;S.tables.forEach(t=>{w=Math.max
 function floorPage(){
   const {a,b}=range(S.res,S.day);
   if(S.floorT==null||S.floorT<a||S.floorT>b)S.floorT=S.day===today()?Math.min(Math.max(nowMin(),a),b):(shiftsOn(S.day).slice(-1)[0]||{first_min:a}).first_min;
-  return kpiBar()+dateRow(true)+'<div class="page">'+(S.tables.length?'<div class="slider"><b id="ft-l" style="min-width:52px;font-size:18px">'+hhmm(S.floorT)+'</b><input type="range" id="ft" min="'+a+'" max="'+b+'" step="15" value="'+Math.round(S.floorT/15)*15+'" aria-label="Ora">'+(S.day===today()?'<button class="btn small" data-act="ft-now">Adesso</button>':'')+'</div><div class="floor" id="floor"></div>'+
+  return kpiBar()+dateRow()+'<div class="page">'+(S.tables.length?'<div class="slider"><b id="ft-l" style="min-width:52px;font-size:18px">'+hhmm(S.floorT)+'</b><input type="range" id="ft" min="'+a+'" max="'+b+'" step="15" value="'+Math.round(S.floorT/15)*15+'" aria-label="Ora">'+(S.day===today()?'<button class="btn small" data-act="ft-now">Adesso</button>':'')+'</div><div class="floor" id="floor"></div>'+
     '<div class="chips" style="margin-top:12px">'+["prenotata","seduta","no_show"].map(s=>'<span class="card st-'+s+'" style="position:static;padding:4px 12px;font-size:13px">'+STATUS[s]+'</span>').join("")+'<span class="muted" style="font-size:13px;align-self:center">Bordo tratteggiato: arrivo entro 30 min · clic su un tavolo libero per far sedere qualcuno</span></div>':'<p class="help">Nessun tavolo: aggiungili in Impostazioni.</p>')+'</div>';
 }
 function afterFloor(edit){
@@ -794,12 +713,13 @@ document.addEventListener("click",async e=>{
   if(!e.target.closest("#menu")&&!(a&&a.dataset.act==="menu")){const m=$("#menu");if(m)m.innerHTML=""}
   if(!e.target.closest(".search")){const q=$("#qres");if(q)q.innerHTML=""}
   if(M&&e.target.closest("#mlayer")){
-    const tb=e.target.closest("[data-mtable]");if(tb){readModal();const id=tb.dataset.mtable;M.r.table_ids=M.r.table_ids.includes(id)?M.r.table_ids.filter(x=>x!==id):[...M.r.table_ids,id];drawModal();return}
+    const tb=e.target.closest("[data-mtable]");if(tb){readModal();M.r.table_auto=false;const id=tb.dataset.mtable;M.r.table_ids=M.r.table_ids.includes(id)?M.r.table_ids.filter(x=>x!==id):[...M.r.table_ids,id];drawModal();return}
     const ms=e.target.closest("[data-mstatus]");if(ms){readModal();M.r.status=ms.dataset.mstatus;drawModal();return}
     const mt=e.target.closest("[data-mtag]");if(mt){readModal();const t=mt.dataset.mtag;M.r.tags=M.r.tags.includes(t)?M.r.tags.filter(x=>x!==t):[...M.r.tags,t];drawModal();return}
     const pk=e.target.closest("[data-pick]");if(pk){readModal();M.guest=S.guests[pk.dataset.pick];M.r.guest_id=M.guest.id;drawModal();return}
     if(!a)return;const act=a.dataset.act;
     if(act==="m-close"){closeModal();return}
+    if(act==="m-review"){readModal();M.r.table_auto=false;drawModal();return}
     if(act==="m-guest-clear"){readModal();M.guest=null;M.r.guest_id=null;drawModal();return}
     if(act==="m-auto"){readModal();const r=M.r;const {data,error}=await sb.rpc("bk_suggest_tables",{p_venue:S.venue.id,p_day:r.day,p_start:r.start_min,p_duration:r.duration,p_party:r.party,p_skip:r.id});
       if(error||!data||!data.length){toast("Nessun tavolo libero per "+r.party+" persone a quest'ora");return}M.r.table_ids=data;drawModal();return}
@@ -830,6 +750,8 @@ document.addEventListener("click",async e=>{
   if(act==="new-res"){openRes(null,{});return}
   if(act==="wait-add"){if(S.day!==today()){S.day=today();await loadDay();render()}openRes(null,{source:"walkin",status:"attesa",day:today(),start_min:Math.floor(nowMin()/15)*15});return}
   if(act==="seat-wait"||act==="seat"){const r=S.res.find(x=>x.id===a.dataset.id);if(r)seatNow(r);return}
+  if(act==="review"){await saveRes(a.dataset.id,{table_auto:false});toast("Tavolo confermato");return}
+  if(act==="review-all"){const ids=S.res.filter(r=>needsReview(r)&&r.table_ids.length).map(r=>r.id);for(const id of ids)await saveRes(id,{table_auto:false},true);render();toast(ids.length+" tavoli confermati");return}
   if(act==="free"){const r=S.res.find(x=>x.id===a.dataset.id);if(r){await saveRes(r.id,{status:"finita",finished_at:new Date().toISOString()});toast("Tavolo "+tableNames(r.table_ids)+" libero")}return}
   if(act==="sugg-later"){if(SUG)S.dismissed[SUG.k]=1;render();return}
   if(act==="sugg-do"){if(SUG){const s=SUG;S.dismissed[s.k]=1;await s.act()}return}

@@ -113,6 +113,8 @@ create table if not exists public.bk_reservations (
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now()
 );
+-- tavolo scelto automaticamente da Book-in, da ricontrollare
+alter table public.bk_reservations add column if not exists table_auto boolean not null default false;
 create index if not exists bk_res_day_idx on public.bk_reservations (venue_id, day);
 create index if not exists bk_res_guest_idx on public.bk_reservations (guest_id);
 
@@ -384,8 +386,8 @@ begin
       lang = case when coalesce(p_lang, '') <> '' then left(p_lang, 5) else lang end
     where id = v_guest;
   end if;
-  insert into public.bk_reservations(venue_id, guest_id, day, start_min, duration, party, table_ids, status, source, guest_note)
-  values (v.id, v_guest, p_day, p_start, v_dur, p_party, coalesce(v_tables, '{}'), 'prenotata', 'online', left(coalesce(p_note, ''), 500))
+  insert into public.bk_reservations(venue_id, guest_id, day, start_min, duration, party, table_ids, table_auto, status, source, guest_note)
+  values (v.id, v_guest, p_day, p_start, v_dur, p_party, coalesce(v_tables, '{}'), v_tables is not null, 'prenotata', 'online', left(coalesce(p_note, ''), 500))
   returning * into r;
   return json_build_object('token', r.manage_token, 'day', r.day, 'start', r.start_min, 'party', r.party, 'name', v.name);
 end;
