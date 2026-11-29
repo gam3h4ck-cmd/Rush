@@ -419,7 +419,7 @@ function render(){
 /* ---------- numeri e filtri ---------- */
 function kpiBar(){
   const list=S.res.filter(r=>!["annullata","attesa"].includes(r.status));
-  const inroom=list.filter(r=>INROOM.includes(r.status)).length;
+  const inroom=list.filter(r=>INROOM.includes(r.status)).reduce((a,r)=>a+r.party,0);
   const cov=list.filter(r=>r.status!=="no_show").reduce((a,r)=>a+r.party,0);
   return '<div class="kpi"><div class="k"><b>'+list.length+'</b><span>prenotazioni</span></div><div class="k"><b>'+cov+'</b><span>coperti</span></div><div class="k"><b>'+inroom+'</b><span>in sala</span></div>'+(shiftsOn(S.day).length?'':'<div class="k"><span style="color:#fca5a5">Chiuso</span></div>')+'</div>';
 }
