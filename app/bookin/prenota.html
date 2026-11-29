@@ -164,7 +164,7 @@ function render(){
   }
   app.innerHTML=h+foot();
 }
-const foot=()=>'<div class="foot">Powered by <span class="fw"><svg class="wind" width="26" height="13" viewBox="0 0 48 24" aria-hidden="true" style="margin-right:-3px;vertical-align:-1px"><defs><linearGradient id="wf" x1="0" x2="1"><stop offset="0" stop-color="#5b74f0" stop-opacity="0"/><stop offset=".55" stop-color="#5b74f0" stop-opacity=".9"/><stop offset="1" stop-color="#5b74f0"/></linearGradient></defs><g fill="url(#wf)"><path d="M21,5 L47,5 L46.12,8.4 L20.12,8.4Z"/><path d="M3.54,10.6 L45.54,10.6 L44.66,14 L2.66,14Z"/><path d="M24.09,16.2 L44.09,16.2 L43.2,19.6 L23.2,19.6Z"/></g></svg><b>Book-in</b></span></div>';
+const foot=()=>'<div class="foot">Powered by <span class="fw"><svg width="26" height="13" viewBox="0 0 48 24" aria-hidden="true" style="flex:none;margin-right:-1px;vertical-align:-2px"><defs><linearGradient id="bkm3" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#3b5bdb" stop-opacity="0"/><stop offset=".55" stop-color="#3b5bdb" stop-opacity=".85"/><stop offset="1" stop-color="#3b5bdb"/></linearGradient></defs><path d="M21.00,5.00 L47.00,5.00 L46.12,8.40 L20.12,8.40Z" fill="url(#bkm3)"/><path d="M3.54,10.60 L45.54,10.60 L44.66,14.00 L2.66,14.00Z" fill="url(#bkm3)"/><path d="M24.09,16.20 L44.09,16.20 L43.20,19.60 L23.20,19.60Z" fill="url(#bkm3)"/></svg><b>Book-in</b></span></div>';
 
 async function renderManage(app){
   if(!st.manage){
