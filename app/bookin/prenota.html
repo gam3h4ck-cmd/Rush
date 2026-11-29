@@ -3,63 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#eceef1">
 <title>Réserver · Book-in</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2314161b'/%3E%3Cpath d='M136.10,166.90 L334.10,166.90 L309.90,208.70 L111.90,208.70Z' fill='%233b5bdb' fill-opacity='1'/%3E%3Cpath d='M191.10,235.10 L422.10,235.10 L397.90,276.90 L166.90,276.90Z' fill='%235b74f0' fill-opacity='1'/%3E%3Cpath d='M114.10,303.30 L279.10,303.30 L254.90,345.10 L89.90,345.10Z' fill='%238fa0ff' fill-opacity='1'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"BookinWord";font-style:italic;font-weight:900;src:url(data:font/woff2;base64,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) format("woff2")}
-:root{--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--bg:#f7f7f5;--card:#fff;--accent:#111827;--accent-ink:#fff;--ok:#059669;--err:#b91c1c;--r:14px;
+:root{--ink:#14161b;--muted:#6b7280;--bg:#eceef1;--card:#fff;--field:#f3f4f6;--line:#e3e6ea;--accent:#14161b;--accent-ink:#fff;--accent-soft:#eef0f3;--ok:#0f9d6b;--err:#c92a2a;
   --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased}
-button,input,textarea{font:inherit;color:inherit}
-.wrap{max-width:520px;margin:0 auto;padding:20px 16px 48px}
-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:8px 0 18px}
-header h1{margin:0;font-size:26px;letter-spacing:-.02em;line-height:1.15}
-header .sub{color:var(--muted);font-size:14px;margin-top:4px}
-.langs{display:flex;gap:2px;background:#ececea;border-radius:999px;padding:3px;flex:none}
-.langs button{border:0;background:none;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
-.langs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:12px}
-.step{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.step h2{margin:0;font-size:15px;font-weight:650}
-.step .val{color:var(--muted);font-size:14px}
-.step .edit{border:0;background:none;color:var(--ink);text-decoration:underline;font-size:14px;cursor:pointer;padding:0}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.chip{min-width:46px;height:44px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:12px;cursor:pointer;font-weight:600;font-variant-numeric:tabular-nums}
-.chip:hover{border-color:#c7c9cd}
-.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.chip:disabled{opacity:.35;cursor:default}
-.days{display:grid;grid-auto-flow:column;grid-auto-columns:64px;gap:8px;overflow-x:auto;padding:14px 2px 4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
-.day{scroll-snap-align:start;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 0;text-align:center;cursor:pointer}
-.day .dw{font-size:12px;color:var(--muted);text-transform:capitalize}
-.day .dn{font-size:20px;font-weight:650;line-height:1.2}
-.day .dm{font-size:11px;color:var(--muted);text-transform:capitalize}
-.day.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.day.on .dw,.day.on .dm{color:inherit;opacity:.8}
-.day:disabled{opacity:.3;cursor:default}
-.other{margin-top:10px;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px}
-.other input{border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff}
-.grp{margin-top:14px}.grp h3{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:600}
-.empty{margin-top:14px;color:var(--muted);font-size:14px}
-label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
-input[type=text],input[type=tel],input[type=email],textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;outline:none}
-input:focus,textarea:focus{border-color:var(--ink)}
-textarea{min-height:72px;resize:vertical}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:inherit}
+.wrap{max-width:540px;margin:0 auto;padding:14px 14px 40px}
+.hero{position:relative;border-radius:28px;overflow:hidden;background:#20242c center/cover no-repeat;min-height:190px;display:flex;align-items:flex-end;margin-bottom:12px}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,.08) 62%,rgba(0,0,0,.18))}
+.hero .hin{position:relative;z-index:1;display:flex;align-items:flex-end;gap:14px;padding:20px;color:#fff;width:100%}
+.hero h1{margin:0;font-size:27px;line-height:1.1;letter-spacing:-.02em;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+.hero .sub{font-size:14px;opacity:.9;margin-top:4px}
+.plain{display:flex;align-items:center;gap:14px;padding:10px 4px 16px}
+.plain h1{margin:0;font-size:27px;line-height:1.1;letter-spacing:-.02em}
+.plain .sub{color:var(--muted);font-size:14px;margin-top:3px}
+.logo{width:64px;height:64px;border-radius:20px;background:#fff center/contain no-repeat;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.langs{position:absolute;z-index:2;top:12px;right:12px;display:flex;gap:2px;background:rgba(255,255,255,.88);border-radius:999px;padding:3px;backdrop-filter:blur(6px)}
+.plainhd{position:relative}
+.plainhd .langs{position:static;background:#fff;margin-left:auto;flex:none;align-self:flex-start}
+.langs button{border:0;background:none;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#5c636b;cursor:pointer}
+.langs button.on{background:var(--ink);color:#fff}
+.card{background:var(--card);border-radius:26px;padding:20px;margin-bottom:12px}
+.card h2{margin:0 0 14px;font-size:19px;letter-spacing:-.01em}
+.note{background:#fff6dc;color:#6b4e00;border-radius:18px;padding:12px 16px;font-size:14.5px;margin-bottom:12px;white-space:pre-line}
+.tiles{display:grid;grid-template-columns:1fr 1.35fr;gap:10px}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;background:var(--field);border-radius:18px;height:72px;padding:0 16px;cursor:pointer;transition:box-shadow .12s}
+.tile:focus-within,.tile:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.tile::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid #9aa0a8;border-bottom:2px solid #9aa0a8;transform:translateY(-70%) rotate(45deg)}
+.tile .l{font-size:12.5px;color:var(--muted);font-weight:600}
+.tile .v{font-size:20px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:18px}
+.tile select,.tile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;font-size:16px}
+.tile input[type=date]{pointer-events:none}
+.more{font-size:13.5px;color:var(--muted);margin:10px 2px 0}
+.seg{display:flex;background:var(--field);border-radius:999px;padding:4px;gap:4px;margin:18px 0 12px}
+.seg button{flex:1;height:40px;border:0;background:none;border-radius:999px;font-weight:700;font-size:15px;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.ttl{font-size:13px;font-weight:700;color:var(--muted);margin:18px 2px 10px;text-transform:uppercase;letter-spacing:.04em}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.time{height:50px;border:0;border-radius:16px;background:var(--field);font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .12s,color .12s}
+.time:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.time.on{background:var(--accent);color:var(--accent-ink)}
+.empty{background:var(--field);border-radius:18px;padding:16px;color:#3f444b;font-size:15px}
+.nexts{display:grid;gap:8px;margin-top:10px}
+.nx{display:flex;align-items:center;justify-content:space-between;gap:10px;height:56px;border:0;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);padding:0 16px;font-weight:600;cursor:pointer;text-align:left}
+.nx:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.nx .from{color:var(--muted);font-weight:500;font-size:14px}
+.sum{display:flex;align-items:center;gap:10px;background:var(--field);border-radius:18px;padding:12px 14px 12px 16px;margin-bottom:16px}
+.sum b{font-size:16px}
+.sum .sp{flex:1}
+.link{border:0;background:none;padding:6px 4px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14.5px}
+label{display:block;font-size:13.5px;font-weight:600;margin:14px 2px 6px}
+.fld{width:100%;height:52px;border:1.5px solid transparent;border-radius:16px;padding:0 16px;background:var(--field);outline:none;font-size:16px}
+textarea.fld{height:92px;padding:13px 16px;resize:vertical}
+.fld:focus{border-color:var(--ink);background:#fff}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{display:block;width:100%;margin-top:16px;height:50px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:650;font-size:16px;cursor:pointer}
-.btn:disabled{opacity:.5;cursor:default}
-.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-.fine{font-size:12px;color:var(--muted);margin-top:10px}
-.err{color:var(--err);font-size:14px;margin-top:10px}
-.done{text-align:center;padding:26px 18px}
-.done .ok{width:54px;height:54px;border-radius:50%;background:#ecfdf5;color:var(--ok);display:grid;place-items:center;margin:0 auto 12px;font-size:26px}
-.done h2{margin:0 0 6px;font-size:22px}
-.summary{display:grid;gap:4px;margin:14px 0;font-size:15px}
-.note{background:#f3f4f6;border-radius:10px;padding:10px 12px;font-size:14px;color:#374151;margin-bottom:12px;white-space:pre-line}
-.foot{text-align:center;font-size:12px;color:#9ca3af;margin-top:24px}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+.occ{display:flex;flex-wrap:wrap;gap:8px}
+.oc{height:40px;border:0;border-radius:999px;background:var(--field);padding:0 16px;font-weight:600;font-size:14.5px;cursor:pointer}
+.oc.on{background:var(--accent);color:var(--accent-ink)}
+.chk{display:flex;gap:12px;align-items:flex-start;font-weight:500;font-size:14.5px;margin:16px 2px 0;cursor:pointer}
+.chk input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--accent)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;height:56px;border:0;border-radius:18px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:16.5px;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.ghost{background:var(--field);color:var(--ink)}
+.btn.sm{height:48px;font-size:15px;margin-top:10px}
+.fine{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.5}
+.fine a{color:var(--ink)}
+.err{color:var(--err);font-size:14.5px;margin-top:12px;font-weight:600}
+.done{text-align:center;padding:30px 20px 22px}
+.okc{width:68px;height:68px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;margin:0 auto 14px}
+.okc svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.done h2{margin:0 0 6px;font-size:24px}
+.det{display:grid;gap:2px;margin:12px 0 4px;font-size:16px}
+.det b{font-size:18px}
+.mail{font-size:14px;color:var(--muted);margin-top:8px}
+.st{display:inline-block;border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:700;background:var(--field)}
+.st.ok{background:#dff5ec;color:#0b6b48}.st.no{background:#fdecef;color:#a3203f}
+.foot{text-align:center;font-size:12px;color:#9aa0a8;margin-top:22px}
 .foot b{color:#4b5563;font-family:"BookinWord",Georgia,serif;font-style:italic;font-weight:900;font-size:14px}
-.sk{height:44px;border-radius:12px;background:linear-gradient(90deg,#f0f0ee,#e8e8e6,#f0f0ee);background-size:200% 100%;animation:sk 1.2s infinite}
+.sk{height:50px;border-radius:16px;background:linear-gradient(90deg,#f0f1f3,#e6e8eb,#f0f1f3);background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+:focus-visible{outline:3px solid #3b5bdb;outline-offset:2px}
+@media (max-width:380px){.tiles{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -70,141 +102,250 @@ textarea{min-height:72px;resize:vertical}
 "use strict";
 const C=window.RUSH_CONFIG||{};
 const sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:false}});
+const OCC=["Compleanno","Anniversario","Appuntamento","Cena di lavoro","Festa"];
 const T={
- fr:{closedOnline:"Les réservations en ligne sont fermées pour le moment.",callUs:"Appelez-nous",book:"Réserver une table",guests:"Personnes",date:"Date",time:"Heure",details:"Vos coordonnées",more:"Plus de {n} personnes ? Appelez-nous",other:"Autre date",lunch:"Midi",dinner:"Soir",none:"Plus de disponibilité ce jour-là. Essayez une autre date.",first:"Prénom",last:"Nom",phone:"Téléphone",email:"E-mail",note:"Demande particulière (allergies, poussette…)",confirm:"Confirmer la réservation",consent:"En réservant, vous acceptez que le restaurant conserve vos coordonnées pour gérer votre réservation.",change:"Modifier",ok:"Réservation confirmée",see:"À bientôt",pers:"{n} pers.",keep:"Gardez ce lien pour gérer votre réservation :",copy:"Copier le lien",copied:"Lien copié",cancel:"Annuler la réservation",cancelq:"Annuler cette réservation ?",canceled:"Réservation annulée",status:"Statut",notfound:"Restaurant introuvable.",rnotfound:"Réservation introuvable.",tooLate:"Pour modifier, appelez le restaurant.",errTaken:"Cet horaire vient d'être pris. Choisissez-en un autre.",errMax:"Trop de réservations à venir avec ce numéro.",errData:"Vérifiez prénom et téléphone.",errMail:"E-mail non valide.",errGen:"Une erreur est survenue. Réessayez.",new:"Nouvelle réservation",closed:"Fermé",st:{prenotata:"Confirmée",confermata:"Confirmée",annullata:"Annulée",no_show:"Absent",seduta:"À table",finita:"Terminée",pagata:"Terminée",conto:"À table",parziale:"À table",attesa:"Liste d'attente"}},
- nl:{closedOnline:"Online reserveren is momenteel gesloten.",callUs:"Bel ons",book:"Reserveer een tafel",guests:"Personen",date:"Datum",time:"Uur",details:"Uw gegevens",more:"Meer dan {n} personen? Bel ons",other:"Andere datum",lunch:"Middag",dinner:"Avond",none:"Geen plaats meer op deze dag. Probeer een andere datum.",first:"Voornaam",last:"Naam",phone:"Telefoon",email:"E-mail",note:"Speciale wens (allergieën, kinderwagen…)",confirm:"Reservering bevestigen",consent:"Door te reserveren gaat u ermee akkoord dat het restaurant uw gegevens bewaart om uw reservering te beheren.",change:"Wijzigen",ok:"Reservering bevestigd",see:"Tot binnenkort",pers:"{n} pers.",keep:"Bewaar deze link om uw reservering te beheren:",copy:"Link kopiëren",copied:"Link gekopieerd",cancel:"Reservering annuleren",cancelq:"Deze reservering annuleren?",canceled:"Reservering geannuleerd",status:"Status",notfound:"Restaurant niet gevonden.",rnotfound:"Reservering niet gevonden.",tooLate:"Bel het restaurant om te wijzigen.",errTaken:"Dit uur is net bezet. Kies een ander.",errMax:"Te veel komende reserveringen met dit nummer.",errData:"Controleer voornaam en telefoon.",errMail:"Ongeldig e-mailadres.",errGen:"Er ging iets mis. Probeer opnieuw.",new:"Nieuwe reservering",closed:"Gesloten",st:{prenotata:"Bevestigd",confermata:"Bevestigd",annullata:"Geannuleerd",no_show:"Niet gekomen",seduta:"Aan tafel",finita:"Afgelopen",pagata:"Afgelopen",conto:"Aan tafel",parziale:"Aan tafel",attesa:"Wachtlijst"}},
- en:{closedOnline:"Online booking is closed for now.",callUs:"Call us",book:"Book a table",guests:"Guests",date:"Date",time:"Time",details:"Your details",more:"More than {n} guests? Call us",other:"Other date",lunch:"Lunch",dinner:"Dinner",none:"No availability that day. Try another date.",first:"First name",last:"Last name",phone:"Phone",email:"Email",note:"Special request (allergies, pram…)",confirm:"Confirm booking",consent:"By booking you agree that the restaurant keeps your details to manage your booking.",change:"Change",ok:"Booking confirmed",see:"See you soon",pers:"{n} guests",keep:"Keep this link to manage your booking:",copy:"Copy link",copied:"Link copied",cancel:"Cancel booking",cancelq:"Cancel this booking?",canceled:"Booking cancelled",status:"Status",notfound:"Restaurant not found.",rnotfound:"Booking not found.",tooLate:"To change it, please call the restaurant.",errTaken:"That time was just taken. Please pick another.",errMax:"Too many upcoming bookings with this number.",errData:"Please check first name and phone.",errMail:"Invalid email.",errGen:"Something went wrong. Please try again.",new:"New booking",closed:"Closed",st:{prenotata:"Confirmed",confermata:"Confirmed",annullata:"Cancelled",no_show:"No-show",seduta:"Seated",finita:"Finished",pagata:"Finished",conto:"Seated",parziale:"Seated",attesa:"Waitlist"}},
- it:{closedOnline:"Le prenotazioni online sono chiuse al momento.",callUs:"Chiamaci",book:"Prenota un tavolo",guests:"Persone",date:"Data",time:"Orario",details:"I tuoi dati",more:"Più di {n} persone? Chiamaci",other:"Altra data",lunch:"Pranzo",dinner:"Cena",none:"Nessuna disponibilità in questo giorno. Prova un'altra data.",first:"Nome",last:"Cognome",phone:"Telefono",email:"E-mail",note:"Richieste particolari (allergie, passeggino…)",confirm:"Conferma la prenotazione",consent:"Prenotando accetti che il ristorante conservi i tuoi dati per gestire la prenotazione.",change:"Modifica",ok:"Prenotazione confermata",see:"A presto",pers:"{n} pers.",keep:"Conserva questo link per gestire la prenotazione:",copy:"Copia il link",copied:"Link copiato",cancel:"Annulla la prenotazione",cancelq:"Annullare questa prenotazione?",canceled:"Prenotazione annullata",status:"Stato",notfound:"Ristorante non trovato.",rnotfound:"Prenotazione non trovata.",tooLate:"Per modificarla chiama il ristorante.",errTaken:"Questo orario è appena stato preso. Scegline un altro.",errMax:"Troppe prenotazioni future con questo numero.",errData:"Controlla nome e telefono.",errMail:"E-mail non valida.",errGen:"Qualcosa è andato storto. Riprova.",new:"Nuova prenotazione",closed:"Chiuso",st:{prenotata:"Confermata",confermata:"Confermata",annullata:"Annullata",no_show:"Assente",seduta:"Al tavolo",finita:"Conclusa",pagata:"Conclusa",conto:"Al tavolo",parziale:"Al tavolo",attesa:"Lista d'attesa"}}
+ fr:{book:"Réserver une table",guests:"Personnes",date:"Date",today:"Aujourd'hui",tomorrow:"Demain",lunch:"Midi",dinner:"Soir",times:"Heures disponibles",
+   full:"Complet ce jour-là.",closedDay:"Fermé ce jour-là.",nextFree:"Prochaines disponibilités",from:"dès {t}",noneAtAll:"Aucune disponibilité dans les prochaines semaines.",
+   more:"Plus de {n} personnes ? Appelez-nous",callUs:"Appelez-nous",closedOnline:"Les réservations en ligne sont fermées pour le moment.",
+   details:"Vos coordonnées",change:"Modifier",first:"Prénom",last:"Nom",phone:"Téléphone",email:"E-mail",emailHelp:"Pour recevoir la confirmation.",
+   occasion:"Une occasion spéciale ?",note:"Allergies ou demandes particulières",allergy:"Si vous indiquez une allergie, vous acceptez que le restaurant l'utilise pour préparer votre repas.",
+   marketing:"Je souhaite recevoir les nouveautés et offres de {name}",consent:"En réservant, vous acceptez que le restaurant conserve vos coordonnées pour gérer votre réservation.",privacy:"Politique de confidentialité",
+   confirm:"Confirmer la réservation",ok:"Réservation confirmée",emailSent:"Nous vous avons envoyé un e-mail de confirmation.",addCal:"Ajouter au calendrier",gcal:"Google Agenda",
+   manage:"Gérer ma réservation",new:"Nouvelle réservation",pers:"{n} pers.",copy:"Copier le lien",copied:"Lien copié",
+   confirmPresence:"Je confirme ma venue",confirmed:"Merci, votre venue est confirmée !",cancel:"Annuler la réservation",cancelq:"Annuler cette réservation ?",canceled:"Réservation annulée",
+   tooLate:"Pour modifier, appelez le restaurant.",notfound:"Restaurant introuvable.",rnotfound:"Réservation introuvable.",
+   errTaken:"Cet horaire vient d'être pris. Choisissez-en un autre.",errMax:"Trop de réservations à venir avec ce numéro.",errData:"Vérifiez prénom et téléphone.",errMail:"Indiquez une adresse e-mail valide.",errGen:"Une erreur est survenue. Réessayez.",
+   occ:{"Compleanno":"Anniversaire","Anniversario":"Anniversaire de couple","Appuntamento":"En amoureux","Cena di lavoro":"Repas d'affaires","Festa":"Fête"},
+   st:{prenotata:"Confirmée",confermata:"Venue confirmée",arrivata:"Sur place",seduta:"À table",finita:"Terminée",no_show:"Absent",annullata:"Annulée"}},
+ nl:{book:"Reserveer een tafel",guests:"Personen",date:"Datum",today:"Vandaag",tomorrow:"Morgen",lunch:"Middag",dinner:"Avond",times:"Beschikbare uren",
+   full:"Volzet op deze dag.",closedDay:"Gesloten op deze dag.",nextFree:"Eerstvolgende beschikbaarheid",from:"vanaf {t}",noneAtAll:"Geen beschikbaarheid in de komende weken.",
+   more:"Meer dan {n} personen? Bel ons",callUs:"Bel ons",closedOnline:"Online reserveren is momenteel gesloten.",
+   details:"Uw gegevens",change:"Wijzigen",first:"Voornaam",last:"Naam",phone:"Telefoon",email:"E-mail",emailHelp:"Om de bevestiging te ontvangen.",
+   occasion:"Een speciale gelegenheid?",note:"Allergieën of speciale wensen",allergy:"Als u een allergie vermeldt, gaat u ermee akkoord dat het restaurant die gebruikt om uw maaltijd te bereiden.",
+   marketing:"Ik wil nieuws en aanbiedingen van {name} ontvangen",consent:"Door te reserveren gaat u ermee akkoord dat het restaurant uw gegevens bewaart om uw reservering te beheren.",privacy:"Privacybeleid",
+   confirm:"Reservering bevestigen",ok:"Reservering bevestigd",emailSent:"We hebben u een bevestigingsmail gestuurd.",addCal:"Toevoegen aan agenda",gcal:"Google Agenda",
+   manage:"Mijn reservering beheren",new:"Nieuwe reservering",pers:"{n} pers.",copy:"Link kopiëren",copied:"Link gekopieerd",
+   confirmPresence:"Ik bevestig mijn komst",confirmed:"Bedankt, uw komst is bevestigd!",cancel:"Reservering annuleren",cancelq:"Deze reservering annuleren?",canceled:"Reservering geannuleerd",
+   tooLate:"Bel het restaurant om te wijzigen.",notfound:"Restaurant niet gevonden.",rnotfound:"Reservering niet gevonden.",
+   errTaken:"Dit uur is net bezet. Kies een ander.",errMax:"Te veel komende reserveringen met dit nummer.",errData:"Controleer voornaam en telefoon.",errMail:"Vul een geldig e-mailadres in.",errGen:"Er ging iets mis. Probeer opnieuw.",
+   occ:{"Compleanno":"Verjaardag","Anniversario":"Jubileum","Appuntamento":"Romantisch etentje","Cena di lavoro":"Zakelijk","Festa":"Feest"},
+   st:{prenotata:"Bevestigd",confermata:"Komst bevestigd",arrivata:"Ter plaatse",seduta:"Aan tafel",finita:"Afgelopen",no_show:"Niet gekomen",annullata:"Geannuleerd"}},
+ en:{book:"Book a table",guests:"Guests",date:"Date",today:"Today",tomorrow:"Tomorrow",lunch:"Lunch",dinner:"Dinner",times:"Available times",
+   full:"Fully booked that day.",closedDay:"Closed that day.",nextFree:"Next available",from:"from {t}",noneAtAll:"No availability in the coming weeks.",
+   more:"More than {n} guests? Call us",callUs:"Call us",closedOnline:"Online booking is closed for now.",
+   details:"Your details",change:"Change",first:"First name",last:"Last name",phone:"Phone",email:"Email",emailHelp:"To receive your confirmation.",
+   occasion:"A special occasion?",note:"Allergies or special requests",allergy:"If you mention an allergy, you agree that the restaurant uses it to prepare your meal.",
+   marketing:"I'd like to receive news and offers from {name}",consent:"By booking you agree that the restaurant keeps your details to manage your booking.",privacy:"Privacy policy",
+   confirm:"Confirm booking",ok:"Booking confirmed",emailSent:"We've sent you a confirmation email.",addCal:"Add to calendar",gcal:"Google Calendar",
+   manage:"Manage my booking",new:"New booking",pers:"{n} guests",copy:"Copy link",copied:"Link copied",
+   confirmPresence:"I confirm I'm coming",confirmed:"Thanks, you're confirmed!",cancel:"Cancel booking",cancelq:"Cancel this booking?",canceled:"Booking cancelled",
+   tooLate:"To change it, please call the restaurant.",notfound:"Restaurant not found.",rnotfound:"Booking not found.",
+   errTaken:"That time was just taken. Please pick another.",errMax:"Too many upcoming bookings with this number.",errData:"Please check first name and phone.",errMail:"Please enter a valid email.",errGen:"Something went wrong. Please try again.",
+   occ:{"Compleanno":"Birthday","Anniversario":"Anniversary","Appuntamento":"Date night","Cena di lavoro":"Business meal","Festa":"Celebration"},
+   st:{prenotata:"Confirmed",confermata:"Attendance confirmed",arrivata:"Arrived",seduta:"Seated",finita:"Completed",no_show:"No-show",annullata:"Cancelled"}},
+ it:{book:"Prenota un tavolo",guests:"Persone",date:"Data",today:"Oggi",tomorrow:"Domani",lunch:"Pranzo",dinner:"Cena",times:"Orari disponibili",
+   full:"Tutto pieno in questo giorno.",closedDay:"Chiuso in questo giorno.",nextFree:"Primi giorni liberi",from:"dalle {t}",noneAtAll:"Nessuna disponibilità nelle prossime settimane.",
+   more:"Più di {n} persone? Chiamaci",callUs:"Chiamaci",closedOnline:"Le prenotazioni online sono chiuse al momento.",
+   details:"I tuoi dati",change:"Modifica",first:"Nome",last:"Cognome",phone:"Telefono",email:"E-mail",emailHelp:"Per ricevere la conferma.",
+   occasion:"Un'occasione speciale?",note:"Allergie o richieste particolari",allergy:"Indicando un'allergia accetti che il ristorante la usi per preparare il tuo pasto.",
+   marketing:"Voglio ricevere novità e offerte da {name}",consent:"Prenotando accetti che il ristorante conservi i tuoi dati per gestire la prenotazione.",privacy:"Informativa privacy",
+   confirm:"Conferma la prenotazione",ok:"Prenotazione confermata",emailSent:"Ti abbiamo mandato un'email di conferma.",addCal:"Aggiungi al calendario",gcal:"Google Calendar",
+   manage:"Gestisci la prenotazione",new:"Nuova prenotazione",pers:"{n} pers.",copy:"Copia il link",copied:"Link copiato",
+   confirmPresence:"Confermo la presenza",confirmed:"Grazie, presenza confermata!",cancel:"Annulla la prenotazione",cancelq:"Annullare questa prenotazione?",canceled:"Prenotazione annullata",
+   tooLate:"Per modificarla chiama il ristorante.",notfound:"Ristorante non trovato.",rnotfound:"Prenotazione non trovata.",
+   errTaken:"Questo orario è appena stato preso. Scegline un altro.",errMax:"Troppe prenotazioni future con questo numero.",errData:"Controlla nome e telefono.",errMail:"Inserisci un'e-mail valida.",errGen:"Qualcosa non ha funzionato. Riprova.",
+   occ:{"Compleanno":"Compleanno","Anniversario":"Anniversario","Appuntamento":"Appuntamento","Cena di lavoro":"Cena di lavoro","Festa":"Festa"},
+   st:{prenotata:"Confermata",confermata:"Presenza confermata",arrivata:"Arrivati",seduta:"Al tavolo",finita:"Conclusa",no_show:"Non presentati",annullata:"Annullata"}}
 };
 const LOC={fr:"fr-BE",nl:"nl-BE",en:"en-GB",it:"it-IT"};
 let lang="fr";
-const t=(k,v)=>{let s=(T[lang]||T.fr)[k]||T.fr[k]||k;if(v)for(const x in v)s=s.replace("{"+x+"}",v[x]);return s};
+const t=(k,v)=>{let s=(T[lang]||T.fr)[k];if(s==null)s=T.fr[k];if(s==null)s=k;if(v&&typeof s==="string")for(const x in v)s=s.replace("{"+x+"}",v[x]);return s};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hhmm=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const parseIso=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
-const fmtDay=(s,opt)=>parseIso(s).toLocaleDateString(LOC[lang],opt||{weekday:"long",day:"numeric",month:"long"});
-const isodow=d=>((d.getDay()+6)%7)+1;
+const parseIso=s=>{const [y,m,d]=String(s).slice(0,10).split("-").map(Number);return new Date(y,m-1,d)};
+const todayIso=()=>iso(new Date());
+const addDays=(s,n)=>{const d=parseIso(s);d.setDate(d.getDate()+n);return iso(d)};
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+const fmtDay=(s,opt)=>cap(parseIso(s).toLocaleDateString(LOC[lang],opt||{weekday:"long",day:"numeric",month:"long"}));
+const dayLabel=s=>s===todayIso()?t("today"):s===addDays(todayIso(),1)?t("tomorrow"):fmtDay(s,{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"");
+const isodow=s=>((parseIso(s).getDay()+6)%7)+1;
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const tel=p=>'<a href="tel:'+esc(String(p).replace(/[^0-9+]/g,""))+'">'+esc(p)+'</a>';
+const ICK='<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 
+// indirizzo: prenota.html?c=google#da-gino  ·  gestione: prenota.html#v=da-gino&r=TOKEN(&a=confirm)
 const hash=location.hash.slice(1);
-const params=new URLSearchParams(hash.includes("=")?hash:"");
-const slug=(params.get("v")||(!hash.includes("=")?hash:"")).toLowerCase();
-const token=params.get("r");
-let venue=null, st={party:null,day:null,time:null,times:null,loading:false,err:"",done:null,busy:false};
+const hp=new URLSearchParams(hash.includes("=")?hash:"");
+const slug=(hp.get("v")||(!hash.includes("=")?hash.split("&")[0]:"")).toLowerCase();
+const token=hp.get("r");
+const autoConfirm=hp.get("a")==="confirm";
+const channel=(()=>{let c=new URLSearchParams(location.search).get("c")||hp.get("c")||"";
+  if(!c){const r=document.referrer||"";c=/google\./.test(r)?"google":/instagram\./.test(r)?"instagram":/facebook\.|fb\.com/.test(r)?"facebook":""}
+  c=c.toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,20);
+  try{if(c)sessionStorage.setItem("bookin-ch",c);else c=sessionStorage.getItem("bookin-ch")||""}catch(e){}
+  return c})();
+
+let venue=null;
+let st={step:"pick",party:2,day:null,period:null,time:null,times:null,next:null,loading:false,form:{},occ:[],mk:false,err:"",busy:false,done:null,manage:null,msg:""};
 
 function pickLang(def){
   try{const s=localStorage.getItem("bookin-lang");if(s&&T[s])return s}catch(e){}
   const n=(navigator.language||"").slice(0,2);return T[n]?n:(T[def]?def:"fr");
 }
 function setLang(l){lang=l;try{localStorage.setItem("bookin-lang",l)}catch(e){}document.documentElement.lang=l;render()}
-const langBar=()=>'<div class="langs" role="group" aria-label="Language">'+["fr","nl","en","it"].map(l=>'<button data-lang="'+l+'" class="'+(l===lang?"on":"")+'">'+l.toUpperCase()+'</button>').join("")+'</div>';
-
-async function loadTimes(){
-  st.times=null;st.loading=true;render();
-  const {data,error}=await sb.rpc("bk_public_times",{p_slug:slug,p_day:st.day,p_party:st.party});
-  st.loading=false;st.times=error?[]:(data||[]);render();
+const langBar=()=>'<div class="langs" role="group" aria-label="Language">'+["fr","nl","en","it"].map(l=>'<button type="button" data-lang="'+l+'" class="'+(l===lang?"on":"")+'" aria-pressed="'+(l===lang)+'">'+l.toUpperCase()+'</button>').join("")+'</div>';
+function inkFor(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||"");if(!m)return "#fff";const n=parseInt(m[1],16),r=n>>16&255,g=n>>8&255,b=n&255;
+  const L=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};const lum=.2126*L(r)+.7152*L(g)+.0722*L(b);return lum>.45?"#14161b":"#fff"}
+function header(name,sub){
+  const v=venue||{};
+  if(v.cover)return '<div class="hero" style="background-image:url(\''+v.cover+'\')">'+langBar()+'<div class="hin">'+(v.logo?'<div class="logo" style="background-image:url(\''+v.logo+'\')" role="img" aria-label="Logo"></div>':'')+'<div><h1>'+esc(name)+'</h1>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+'</div></div></div>';
+  return '<div class="plain plainhd">'+(v.logo?'<div class="logo" style="background-image:url(\''+v.logo+'\')" role="img" aria-label="Logo"></div>':'')+'<div><h1>'+esc(name)+'</h1>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+'</div>'+langBar()+'</div>';
 }
+const foot=()=>'<div class="foot">Powered by <span><svg width="26" height="13" viewBox="0 0 48 24" aria-hidden="true" style="margin-right:-1px;vertical-align:-2px"><defs><linearGradient id="bkm3" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#3b5bdb" stop-opacity="0"/><stop offset=".55" stop-color="#3b5bdb" stop-opacity=".85"/><stop offset="1" stop-color="#3b5bdb"/></linearGradient></defs><path d="M21.00,5.00 L47.00,5.00 L46.12,8.40 L20.12,8.40Z" fill="url(#bkm3)"/><path d="M3.54,10.60 L45.54,10.60 L44.66,14.00 L2.66,14.00Z" fill="url(#bkm3)"/><path d="M24.09,16.20 L44.09,16.20 L43.20,19.60 L23.20,19.60Z" fill="url(#bkm3)"/></svg><b>Book-in</b></span></div>';
+const privacyLink=()=>"privacy.html#"+encodeURIComponent(slug||(st.manage&&st.manage.slug)||"");
 function errText(m){m=String(m||"");if(/non disponibile/.test(m))return t("errTaken");if(/troppe/.test(m))return t("errMax");if(/dati mancanti/.test(m))return t("errData");if(/email/.test(m))return t("errMail");return t("errGen")}
 
+/* ---------- orari ---------- */
+async function loadTimes(){
+  st.times=null;st.next=null;st.loading=true;render();
+  const {data,error}=await sb.rpc("bk_public_times",{p_slug:slug,p_day:st.day,p_party:st.party});
+  st.loading=false;st.times=error?[]:(data||[]);
+  const lunch=st.times.filter(m=>m<960),dinner=st.times.filter(m=>m>=960);
+  if(!st.period||(st.period==="lunch"&&!lunch.length)||(st.period==="dinner"&&!dinner.length))st.period=lunch.length&&!(st.day===todayIso()&&nowMin()>=900&&dinner.length)?"lunch":"dinner";
+  if(!st.times.length){const {data:nx}=await sb.rpc("bk_public_next",{p_slug:slug,p_party:st.party,p_from:st.day});st.next=nx||[]}
+  render();
+}
+
+/* ---------- calendario ---------- */
+function icsData(d,name,address,link){
+  const p=n=>String(n).padStart(2,"0");const s=parseIso(d.day);const start=d.start,end=d.start+(d.duration||90);
+  const dt=m=>{const x=new Date(s);x.setMinutes(m);return x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+"T"+p(x.getHours())+p(x.getMinutes())+"00"};
+  const now=new Date(),stamp=now.getUTCFullYear()+p(now.getUTCMonth()+1)+p(now.getUTCDate())+"T"+p(now.getUTCHours())+p(now.getUTCMinutes())+"00Z";
+  const e=v=>String(v||"").replace(/[\;,]/g,m=>"\\"+m).replace(/\n/g,"\\n");
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Book-in//EN","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+(d.token||Date.now())+"@book-in","DTSTAMP:"+stamp,"DTSTART:"+dt(start),"DTEND:"+dt(end),
+    "SUMMARY:"+e(name+" · "+t("pers",{n:d.party})),address?"LOCATION:"+e(address):"","DESCRIPTION:"+e(t("manage")+": "+link),"END:VEVENT","END:VCALENDAR"].filter(Boolean).join("\r\n");
+  const g="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(name+" · "+t("pers",{n:d.party}))+"&dates="+dt(start)+"/"+dt(end)+"&location="+encodeURIComponent(address||"")+"&details="+encodeURIComponent(link);
+  return {ics:"data:text/calendar;charset=utf-8,"+encodeURIComponent(ics),g};
+}
+const manageLink=(s,tok)=>location.origin+location.pathname+"#v="+encodeURIComponent(s)+"&r="+tok;
+
+/* ---------- pagina ---------- */
 function render(){
   const app=document.getElementById("app");
   if(token)return renderManage(app);
   if(!venue){app.innerHTML='<div class="card">'+esc(t("notfound"))+'</div>';return}
   document.title=t("book")+" · "+venue.name;
-  let h='<header><div><h1>'+esc(venue.name)+'</h1><div class="sub">'+esc(t("book"))+(venue.address?" · "+esc(venue.address):"")+'</div></div>'+langBar()+'</header>';
-  if(st.done){
-    const d=st.done, link=location.origin+location.pathname+"#v="+encodeURIComponent(slug)+"&r="+d.token;
-    h+='<div class="card done"><div class="ok">✓</div><h2>'+esc(t("ok"))+'</h2>'+
-      '<div class="summary"><div><b>'+esc(fmtDay(d.day))+'</b> · '+hhmm(d.start)+'</div><div>'+esc(t("pers",{n:d.party}))+'</div></div>'+
-      '<p class="fine" style="margin:0 0 6px">'+esc(t("keep"))+'</p><button class="btn ghost" data-act="copy" data-link="'+esc(link)+'">'+esc(t("copy"))+'</button>'+
-      '<button class="btn ghost" data-act="again">'+esc(t("new"))+'</button></div>';
+  let h=header(venue.name,venue.address);
+  if(st.step==="done"&&st.done){
+    const d=st.done,link=manageLink(slug,d.token),cal=icsData(d,venue.name,venue.address,link);
+    h+='<div class="card done" aria-live="polite"><div class="okc">'+ICK+'</div><h2>'+esc(t("ok"))+'</h2>'+
+      '<div class="det"><b>'+esc(fmtDay(d.day))+' · '+hhmm(d.start)+'</b><span>'+esc(t("pers",{n:d.party}))+(st.form.first?' · '+esc(st.form.first+" "+(st.form.last||"")):'')+'</span></div>'+
+      (d.emails&&st.form.email?'<div class="mail">'+esc(t("emailSent"))+'</div>':'')+
+      '<a class="btn" href="'+cal.ics+'" download="prenotazione.ics">'+esc(t("addCal"))+'</a>'+
+      '<a class="btn ghost sm" href="'+esc(cal.g)+'" target="_blank" rel="noopener">'+esc(t("gcal"))+'</a>'+
+      '<a class="btn ghost sm" href="'+esc(link)+'">'+esc(t("manage"))+'</a>'+
+      '<button class="link" type="button" data-act="again" style="margin-top:14px">'+esc(t("new"))+'</button></div>';
     app.innerHTML=h+foot();return;
   }
-  if(venue.open===false){app.innerHTML=h+'<div class="card"><b>'+esc(t("closedOnline"))+'</b>'+(venue.phone?'<p style="margin:10px 0 0">'+esc(t("callUs"))+': <a href="tel:'+esc(venue.phone.replace(/\s/g,""))+'">'+esc(venue.phone)+'</a></p>':'')+'</div>'+foot();return}
+  if(venue.open===false){app.innerHTML=h+'<div class="card"><h2>'+esc(t("closedOnline"))+'</h2>'+(venue.phone?'<p style="margin:0">'+esc(t("callUs"))+': '+tel(venue.phone)+'</p>':'')+'</div>'+foot();return}
   if(venue.message)h+='<div class="note">'+esc(venue.message)+'</div>';
-  // 1. persone
-  h+='<div class="card"><div class="step"><h2>'+esc(t("guests"))+'</h2>'+(st.party?'<span class="val">'+esc(t("pers",{n:st.party}))+'</span>':'')+'</div>';
-  h+='<div class="chips">';for(let n=1;n<=venue.maxParty;n++)h+='<button class="chip'+(st.party===n?" on":"")+'" data-party="'+n+'">'+n+'</button>';h+='</div>';
-  if(venue.phone)h+='<div class="fine">'+esc(t("more",{n:venue.maxParty}))+': <a href="tel:'+esc(venue.phone.replace(/\s/g,""))+'">'+esc(venue.phone)+'</a></div>';
+  if(st.step==="form"){app.innerHTML=h+formHtml()+foot();return}
+  // 1. persone e data
+  const max=Math.max(1,venue.maxParty||8);
+  h+='<div class="card"><h2>'+esc(t("book"))+'</h2><div class="tiles">'+
+    '<label class="tile"><span class="l">'+esc(t("guests"))+'</span><span class="v">'+st.party+'</span><select id="party" aria-label="'+esc(t("guests"))+'">'+Array.from({length:max},(_,i)=>'<option value="'+(i+1)+'"'+(st.party===i+1?" selected":"")+'>'+(i+1)+'</option>').join("")+'</select></label>'+
+    '<label class="tile" data-act="cal"><span class="l">'+esc(t("date"))+'</span><span class="v">'+esc(dayLabel(st.day))+'</span><input type="date" id="day" value="'+st.day+'" min="'+todayIso()+'" max="'+addDays(todayIso(),venue.maxDaysAhead||60)+'" aria-label="'+esc(t("date"))+'"></label></div>'+
+    (venue.phone?'<div class="more">'+esc(t("more",{n:max}))+': '+tel(venue.phone)+'</div>':'');
+  // 2. orari
+  if(st.loading||!st.times)h+='<div class="ttl">'+esc(t("times"))+'</div><div class="times">'+'<div class="sk"></div>'.repeat(6)+'</div>';
+  else if(!st.times.length){
+    const closed=!(venue.days||[]).includes(isodow(st.day));
+    h+='<div class="ttl">'+esc(t("times"))+'</div><div class="empty">'+esc(closed?t("closedDay"):t("full"))+'</div>';
+    if(st.next&&st.next.length)h+='<div class="ttl">'+esc(t("nextFree"))+'</div><div class="nexts">'+st.next.map(n=>'<button type="button" class="nx" data-goday="'+esc(n.day)+'"><span>'+esc(dayLabel(String(n.day).slice(0,10)))+'</span><span class="from">'+esc(t("from",{t:hhmm(n.first)}))+'</span></button>').join("")+'</div>';
+    else if(st.next)h+='<p class="more">'+esc(t("noneAtAll"))+(venue.phone?' '+esc(t("callUs"))+': '+tel(venue.phone):'')+'</p>';
+  }else{
+    const lunch=st.times.filter(m=>m<960),dinner=st.times.filter(m=>m>=960);
+    if(lunch.length&&dinner.length)h+='<div class="seg" role="tablist">'+[["lunch",t("lunch")],["dinner",t("dinner")]].map(([k,n])=>'<button type="button" role="tab" aria-selected="'+(st.period===k)+'" class="'+(st.period===k?"on":"")+'" data-period="'+k+'">'+esc(n)+'</button>').join("")+'</div>';
+    else h+='<div class="ttl">'+esc(t("times"))+'</div>';
+    const list=lunch.length&&dinner.length?(st.period==="lunch"?lunch:dinner):st.times;
+    h+='<div class="times">'+list.map(m=>'<button type="button" class="time'+(st.time===m?" on":"")+'" data-time="'+m+'">'+hhmm(m)+'</button>').join("")+'</div>';
+  }
   h+='</div>';
-  // 2. data
-  if(st.party){
-    const today=new Date();today.setHours(0,0,0,0);
-    const days=venue.days||[];const n=Math.min(venue.maxDaysAhead,30);
-    h+='<div class="card"><div class="step"><h2>'+esc(t("date"))+'</h2>'+(st.day?'<span class="val">'+esc(fmtDay(st.day,{weekday:"short",day:"numeric",month:"short"}))+'</span>':'')+'</div><div class="days">';
-    for(let i=0;i<=n;i++){const d=new Date(today);d.setDate(d.getDate()+i);const s=iso(d);const open=days.includes(isodow(d));
-      h+='<button class="day'+(st.day===s?" on":"")+'" data-day="'+s+'"'+(open?"":" disabled title=\""+esc(t("closed"))+"\"")+'><div class="dw">'+esc(d.toLocaleDateString(LOC[lang],{weekday:"short"}))+'</div><div class="dn">'+d.getDate()+'</div><div class="dm">'+esc(d.toLocaleDateString(LOC[lang],{month:"short"}))+'</div></button>'}
-    const max=new Date(today);max.setDate(max.getDate()+venue.maxDaysAhead);
-    h+='</div><div class="other">'+esc(t("other"))+' <input type="date" id="other" min="'+iso(today)+'" max="'+iso(max)+'" value="'+(st.day||"")+'"></div></div>';
-  }
-  // 3. orario
-  if(st.party&&st.day){
-    h+='<div class="card"><div class="step"><h2>'+esc(t("time"))+'</h2>'+(st.time!=null?'<span class="val">'+hhmm(st.time)+'</span>':'')+'</div>';
-    if(st.loading||!st.times)h+='<div class="chips"><div class="sk" style="width:100%"></div></div>';
-    else if(!st.times.length)h+='<div class="empty">'+esc(t("none"))+'</div>';
-    else{
-      const lunch=st.times.filter(m=>m<960),dinner=st.times.filter(m=>m>=960);
-      const grp=(name,list)=>list.length?'<div class="grp"><h3>'+esc(name)+'</h3><div class="chips" style="margin-top:0">'+list.map(m=>'<button class="chip'+(st.time===m?" on":"")+'" data-time="'+m+'">'+hhmm(m)+'</button>').join("")+'</div></div>':"";
-      h+=grp(t("lunch"),lunch)+grp(t("dinner"),dinner);
-    }
-    h+='</div>';
-  }
-  // 4. dati
-  if(st.party&&st.day&&st.time!=null){
-    const f=st.form||{};
-    h+='<form class="card" id="form" autocomplete="on"><div class="step"><h2>'+esc(t("details"))+'</h2></div>'+
-      '<div class="two"><div><label for="f-first">'+esc(t("first"))+' *</label><input type="text" id="f-first" autocomplete="given-name" required value="'+esc(f.first||"")+'"></div>'+
-      '<div><label for="f-last">'+esc(t("last"))+'</label><input type="text" id="f-last" autocomplete="family-name" value="'+esc(f.last||"")+'"></div></div>'+
-      '<label for="f-phone">'+esc(t("phone"))+' *</label><input type="tel" id="f-phone" autocomplete="tel" required inputmode="tel" value="'+esc(f.phone||"")+'">'+
-      '<label for="f-email">'+esc(t("email"))+'</label><input type="email" id="f-email" autocomplete="email" value="'+esc(f.email||"")+'">'+
-      '<label for="f-note">'+esc(t("note"))+'</label><textarea id="f-note" maxlength="500">'+esc(f.note||"")+'</textarea>'+
-      (st.err?'<div class="err" role="alert">'+esc(st.err)+'</div>':'')+
-      '<button class="btn" type="submit"'+(st.busy?" disabled":"")+'>'+esc(t("confirm"))+' · '+esc(fmtDay(st.day,{weekday:"short",day:"numeric",month:"short"}))+' '+hhmm(st.time)+'</button>'+
-      '<div class="fine">'+esc(t("consent"))+'</div></form>';
-  }
   app.innerHTML=h+foot();
 }
-const foot=()=>'<div class="foot">Powered by <span class="fw"><svg width="26" height="13" viewBox="0 0 48 24" aria-hidden="true" style="flex:none;margin-right:-1px;vertical-align:-2px"><defs><linearGradient id="bkm3" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#3b5bdb" stop-opacity="0"/><stop offset=".55" stop-color="#3b5bdb" stop-opacity=".85"/><stop offset="1" stop-color="#3b5bdb"/></linearGradient></defs><path d="M21.00,5.00 L47.00,5.00 L46.12,8.40 L20.12,8.40Z" fill="url(#bkm3)"/><path d="M3.54,10.60 L45.54,10.60 L44.66,14.00 L2.66,14.00Z" fill="url(#bkm3)"/><path d="M24.09,16.20 L44.09,16.20 L43.20,19.60 L23.20,19.60Z" fill="url(#bkm3)"/></svg><b>Book-in</b></span></div>';
+function formHtml(){
+  const f=st.form;
+  return '<form class="card" id="form" autocomplete="on" novalidate><h2>'+esc(t("details"))+'</h2>'+
+    '<div class="sum"><b>'+esc(t("pers",{n:st.party}))+' · '+esc(dayLabel(st.day))+' · '+hhmm(st.time)+'</b><span class="sp"></span><button type="button" class="link" data-act="back">'+esc(t("change"))+'</button></div>'+
+    '<div class="two"><div><label for="f-first">'+esc(t("first"))+' *</label><input class="fld" type="text" id="f-first" autocomplete="given-name" required value="'+esc(f.first||"")+'"></div>'+
+    '<div><label for="f-last">'+esc(t("last"))+'</label><input class="fld" type="text" id="f-last" autocomplete="family-name" value="'+esc(f.last||"")+'"></div></div>'+
+    '<label for="f-phone">'+esc(t("phone"))+' *</label><input class="fld" type="tel" id="f-phone" autocomplete="tel" inputmode="tel" required value="'+esc(f.phone||"")+'">'+
+    '<label for="f-email">'+esc(t("email"))+' *</label><input class="fld" type="email" id="f-email" autocomplete="email" inputmode="email" required value="'+esc(f.email||"")+'"><div class="hint">'+esc(t("emailHelp"))+'</div>'+
+    '<label>'+esc(t("occasion"))+'</label><div class="occ" role="group" aria-label="'+esc(t("occasion"))+'">'+OCC.map(o=>'<button type="button" class="oc'+(st.occ.includes(o)?" on":"")+'" data-occ="'+esc(o)+'" aria-pressed="'+st.occ.includes(o)+'">'+esc((t("occ")||{})[o]||o)+'</button>').join("")+'</div>'+
+    '<label for="f-note">'+esc(t("note"))+'</label><textarea class="fld" id="f-note" maxlength="500">'+esc(f.note||"")+'</textarea><div class="hint">'+esc(t("allergy"))+'</div>'+
+    '<label class="chk"><input type="checkbox" id="f-mk"'+(st.mk?" checked":"")+'><span>'+esc(t("marketing",{name:venue.name}))+'</span></label>'+
+    (st.err?'<div class="err" role="alert">'+esc(st.err)+'</div>':'')+
+    '<button class="btn" type="submit"'+(st.busy?" disabled":"")+'>'+esc(t("confirm"))+'</button>'+
+    '<div class="fine">'+esc(t("consent"))+' <a href="'+esc(privacyLink())+'" target="_blank" rel="noopener">'+esc(t("privacy"))+'</a></div></form>';
+}
 
+/* ---------- gestione della prenotazione (link dell'email) ---------- */
 async function renderManage(app){
   if(!st.manage){
-    app.innerHTML='<header><div><h1>…</h1></div>'+langBar()+'</header><div class="card"><div class="sk"></div></div>';
+    app.innerHTML='<div class="card"><div class="sk"></div></div>';
+    if(autoConfirm){const {data:okc}=await sb.rpc("bk_public_confirm",{p_token:token});if(okc)st.msg=t("confirmed")}
     const {data}=await sb.rpc("bk_public_manage",{p_token:token});
     st.manage=data||{missing:true};
+    if(data&&data.accent&&/^#[0-9a-f]{6}$/i.test(data.accent)){document.documentElement.style.setProperty("--accent",data.accent);document.documentElement.style.setProperty("--accent-ink",inkFor(data.accent))}
+    if(data&&data.slug&&!venue){const {data:v}=await sb.rpc("bk_public_venue",{p_slug:data.slug});venue=v}
   }
   const m=st.manage;
-  if(m.missing){app.innerHTML='<header><div><h1>Book-in</h1></div>'+langBar()+'</header><div class="card">'+esc(t("rnotfound"))+'</div>';return}
+  if(m.missing){app.innerHTML='<div class="plain plainhd"><div><h1>Book-in</h1></div>'+langBar()+'</div><div class="card">'+esc(t("rnotfound"))+'</div>'+foot();return}
   document.title=m.name;
-  let h='<header><div><h1>'+esc(m.name)+'</h1><div class="sub">'+esc(m.first_name)+'</div></div>'+langBar()+'</header><div class="card">'+
-    '<div class="summary"><div><b>'+esc(fmtDay(m.day))+'</b> · '+hhmm(m.start)+'</div><div>'+esc(t("pers",{n:m.party}))+'</div><div>'+esc(t("status"))+': <b>'+esc((t("st")||{})[m.status]||m.status)+'</b></div></div>';
-  if(m.can_cancel)h+='<button class="btn ghost" data-act="cancel">'+esc(t("cancel"))+'</button>';
-  else if(m.status!=="annullata")h+='<div class="fine">'+esc(t("tooLate"))+(m.phone?' <a href="tel:'+esc(m.phone.replace(/\s/g,""))+'">'+esc(m.phone)+'</a>':'')+'</div>';
-  h+='<a class="btn" style="display:grid;place-items:center;text-decoration:none" href="'+esc(location.pathname+"#"+m.slug)+'">'+esc(t("new"))+'</a></div>';
+  const ok=["confermata"].includes(m.status),no=["annullata","no_show"].includes(m.status);
+  const link=manageLink(m.slug,token),cal=icsData({day:m.day,start:m.start,party:m.party,token},m.name,m.address,link);
+  let h=header(m.name,m.address)+'<div class="card"'+(st.msg?' aria-live="polite"':'')+'>'+(st.msg?'<div class="okc">'+ICK+'</div><h2 style="text-align:center">'+esc(st.msg)+'</h2>':'<h2>'+esc(m.first_name||t("manage"))+'</h2>')+
+    '<div class="det"><b>'+esc(fmtDay(m.day))+' · '+hhmm(m.start)+'</b><span>'+esc(t("pers",{n:m.party}))+'</span></div>'+
+    '<div style="margin-top:8px"><span class="st'+(ok?" ok":no?" no":"")+'">'+esc((t("st")||{})[m.status]||m.status)+'</span></div>';
+  if(m.can_confirm)h+='<button class="btn" type="button" data-act="mconfirm">'+esc(t("confirmPresence"))+'</button>';
+  if(!no)h+='<a class="btn ghost sm" href="'+cal.ics+'" download="prenotazione.ics">'+esc(t("addCal"))+'</a>';
+  if(m.can_cancel)h+='<button class="btn ghost sm" type="button" data-act="cancel">'+esc(t("cancel"))+'</button>';
+  else if(!no)h+='<div class="fine">'+esc(t("tooLate"))+(m.phone?' '+tel(m.phone):'')+'</div>';
+  h+='<a class="link" style="display:inline-block;margin-top:14px" href="'+esc(location.pathname+"#"+m.slug)+'">'+esc(t("new"))+'</a></div>';
   app.innerHTML=h+foot();
 }
 
+/* ---------- eventi ---------- */
+function saveForm(){const g=id=>{const el=document.getElementById(id);return el?el.value:undefined};if(document.getElementById("form")){st.form={first:g("f-first"),last:g("f-last"),phone:g("f-phone"),email:g("f-email"),note:g("f-note")};const mk=document.getElementById("f-mk");st.mk=!!(mk&&mk.checked)}}
 document.addEventListener("click",async e=>{
-  const b=e.target.closest("button,[data-act]");if(!b)return;
-  if(b.dataset.lang){setLang(b.dataset.lang);return}
-  if(b.dataset.party){st.party=+b.dataset.party;st.time=null;if(st.day)loadTimes();else render();return}
-  if(b.dataset.day){st.day=b.dataset.day;st.time=null;loadTimes();return}
-  if(b.dataset.time){saveForm();st.time=+b.dataset.time;st.err="";render();setTimeout(()=>{const f=document.getElementById("form");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})},50);return}
+  const b=e.target.closest("button,[data-act],[data-goday]");if(!b)return;
+  if(b.dataset.lang){saveForm();setLang(b.dataset.lang);return}
+  if(b.dataset.period){st.period=b.dataset.period;render();return}
+  if(b.dataset.goday){st.day=String(b.dataset.goday).slice(0,10);st.time=null;loadTimes();return}
+  if(b.dataset.time){st.time=+b.dataset.time;st.err="";st.step="form";render();window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>{const f=document.getElementById("f-first");if(f&&!f.value)f.focus({preventScroll:true})},250);return}
+  if(b.dataset.occ){saveForm();const o=b.dataset.occ;st.occ=st.occ.includes(o)?st.occ.filter(x=>x!==o):[...st.occ,o];b.classList.toggle("on");b.setAttribute("aria-pressed",st.occ.includes(o));return}
   const act=b.dataset.act;
-  if(act==="copy"){try{await navigator.clipboard.writeText(b.dataset.link);b.textContent=t("copied")}catch(err){prompt(t("copy"),b.dataset.link)}return}
-  if(act==="again"){st={party:null,day:null,time:null,times:null,form:st.form};render();return}
-  if(act==="cancel"){if(!confirm(t("cancelq")))return;const {data}=await sb.rpc("bk_public_cancel",{p_token:token});if(data){st.manage=null;await renderManage(document.getElementById("app"))}return}
+  if(act==="cal"){const d=document.getElementById("day");if(e.target!==d){e.preventDefault();try{d.showPicker()}catch(_){d.focus()}}return}
+  if(act==="back"){saveForm();st.step="pick";st.err="";render();return}
+  if(act==="again"){st={...st,step:"pick",time:null,done:null,err:"",occ:[]};loadTimes();return}
+  if(act==="mconfirm"){b.disabled=true;const {data}=await sb.rpc("bk_public_confirm",{p_token:token});if(data){st.msg=t("confirmed");st.manage=null;await renderManage(document.getElementById("app"))}else b.disabled=false;return}
+  if(act==="cancel"){if(!confirm(t("cancelq")))return;const {data}=await sb.rpc("bk_public_cancel",{p_token:token});if(data){st.msg=t("canceled");st.manage=null;await renderManage(document.getElementById("app"))}return}
 });
-document.addEventListener("change",e=>{if(e.target.id==="other"&&e.target.value){st.day=e.target.value;st.time=null;loadTimes()}});
-function saveForm(){const g=id=>{const el=document.getElementById(id);return el?el.value:undefined};if(document.getElementById("form"))st.form={first:g("f-first"),last:g("f-last"),phone:g("f-phone"),email:g("f-email"),note:g("f-note")}}
+document.addEventListener("change",e=>{
+  if(e.target.id==="party"){st.party=+e.target.value;st.time=null;loadTimes();return}
+  if(e.target.id==="day"&&e.target.value){st.day=e.target.value;st.time=null;loadTimes();return}
+});
 document.addEventListener("submit",async e=>{
   if(e.target.id!=="form")return;e.preventDefault();saveForm();
   const f=st.form;st.err="";
-  if(!f.first.trim()||f.phone.replace(/\D/g,"").length<8){st.err=t("errData");render();return}
+  if(!String(f.first||"").trim()||String(f.phone||"").replace(/\D/g,"").length<8){st.err=t("errData");render();return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(f.email||"").trim())){st.err=t("errMail");render();return}
   st.busy=true;render();
-  const {data,error}=await sb.rpc("bk_public_book",{p_slug:slug,p_day:st.day,p_start:st.time,p_party:st.party,p_first:f.first,p_last:f.last,p_phone:f.phone,p_email:f.email,p_note:f.note,p_lang:lang});
+  const {data,error}=await sb.rpc("bk_public_book",{p_slug:slug,p_day:st.day,p_start:st.time,p_party:st.party,p_first:f.first,p_last:f.last,p_phone:f.phone,p_email:f.email.trim(),p_note:f.note,p_lang:lang,p_channel:channel,p_tags:st.occ,p_marketing:st.mk});
   st.busy=false;
-  if(error){st.err=errText(error.message);if(/non disponibile/.test(error.message)){st.time=null;loadTimes();return}render();return}
-  st.done=data;render();window.scrollTo({top:0,behavior:"smooth"});
+  if(error){st.err=errText(error.message);if(/non disponibile/.test(error.message)){st.step="pick";st.time=null;loadTimes();return}render();return}
+  st.done=data;st.step="done";render();window.scrollTo({top:0,behavior:"smooth"});
 });
 window.addEventListener("hashchange",()=>location.reload());
 
@@ -213,8 +354,12 @@ window.addEventListener("hashchange",()=>location.reload());
   if(!slug){document.getElementById("app").innerHTML='<div class="card">Book-in</div>';return}
   const {data}=await sb.rpc("bk_public_venue",{p_slug:slug});
   venue=data;lang=pickLang(venue?venue.lang:"fr");document.documentElement.lang=lang;
-  if(venue&&venue.accent&&/^#[0-9a-f]{6}$/i.test(venue.accent))document.documentElement.style.setProperty("--accent",venue.accent);
-  render();
+  if(venue&&venue.accent&&/^#[0-9a-f]{6}$/i.test(venue.accent)){document.documentElement.style.setProperty("--accent",venue.accent);document.documentElement.style.setProperty("--accent-ink",inkFor(venue.accent))}
+  if(!venue){render();return}
+  // primo giorno aperto da oggi
+  let d=todayIso();for(let i=0;i<14&&!(venue.days||[]).includes(isodow(d));i++)d=addDays(d,1);
+  st.day=d;st.party=Math.min(2,venue.maxParty||2);
+  await loadTimes();
 })();
 </script>
 </body>

@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#eceef1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Book-in">
 <title>Book-in</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2314161b'/%3E%3Cpath d='M136.10,166.90 L334.10,166.90 L309.90,208.70 L111.90,208.70Z' fill='%233b5bdb' fill-opacity='1'/%3E%3Cpath d='M191.10,235.10 L422.10,235.10 L397.90,276.90 L166.90,276.90Z' fill='%235b74f0' fill-opacity='1'/%3E%3Cpath d='M114.10,303.30 L279.10,303.30 L254.90,345.10 L89.90,345.10Z' fill='%238fa0ff' fill-opacity='1'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -374,12 +377,72 @@ textarea.i{min-height:64px;resize:vertical}
 .muted{color:var(--muted)}
 @media (max-width:1180px){.body{grid-template-columns:1fr}.side{position:static;max-height:none}.board{max-height:none}}
 @media (max-width:820px){.app{grid-template-columns:1fr;padding:10px}.rail{flex-direction:row;height:auto;position:static;border-radius:26px;padding:8px 12px;justify-content:space-between}.rail .logo{margin:0 6px}.rail .sp{display:none}.kpi .k{padding:0 14px}.kpi .k b{font-size:22px}.grid2,.ed{grid-template-columns:1fr}.search{order:9;flex-basis:100%}.tabs .sect{display:none}.pill{height:46px}.pill.round,.avatar{width:46px;height:46px}}
+.daynote{display:flex;align-items:center;gap:10px;background:#fff6dc;border-radius:16px;padding:4px 8px 4px 14px;margin-bottom:12px;color:#7a5600}
+.daynote.empty{background:#fff;color:var(--muted)}
+.daynote svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.daynote input{flex:1;min-width:0;border:0;background:none;height:40px;font:inherit;font-size:15px;font-weight:600;color:#5c4100;outline:none}
+.daynote.empty input{color:var(--ink);font-weight:400}
+.daynote input::placeholder{color:#9aa0a8;font-weight:400}
+.tbl.blocked{background:repeating-linear-gradient(45deg,#f1f3f5,#f1f3f5 6px,#e3e6ea 6px,#e3e6ea 12px)!important;border-color:#ced4da!important;color:#868e96!important}
+.tbl.blocked .ts,.tbl.blocked .bl{color:#868e96!important}
+.toast.undo{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 22px}
+.toast button{border:0;background:#fff;color:var(--ink);border-radius:999px;height:34px;padding:0 16px;font-weight:700;cursor:pointer;font-size:14px}
+.stat-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 18px}
+.stile{background:var(--panel);border-radius:18px;padding:16px 18px}
+.stile .l{font-size:13px;color:var(--muted);font-weight:500}
+.stile .v{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.stile .h{font-size:12.5px;color:var(--muted);margin-top:2px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.sbox{background:var(--panel);border-radius:18px;padding:16px 18px}
+.sbox h3{margin:0 0 10px;font-size:15px}
+.sbar{display:grid;grid-template-columns:minmax(96px,128px) 1fr 40px;gap:10px;align-items:center;font-size:13.5px;margin:7px 0}
+.sbar .t{height:12px;background:#e3e6ea;border-radius:999px;overflow:hidden}
+.sbar .t i{display:block;height:100%;background:#3b5bdb;border-radius:999px}
+.sbar .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.setup{background:linear-gradient(135deg,#eef1ff,#fff);border:1px solid #d9defc;border-radius:22px;padding:22px;margin-bottom:14px}
+.setup h3{margin:0 0 6px;font-size:19px}
+.setup .row{align-items:flex-end;max-width:620px}
+.media{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.mbx{background:#fff;border-radius:16px;padding:12px;display:grid;gap:8px;min-width:220px;align-content:start}
+.mbx img{max-height:70px;max-width:220px;border-radius:10px;object-fit:contain;background:#f1f3f5}
+.mbx img.cov{width:240px;height:90px;max-width:none;max-height:none;object-fit:cover}
+.mbx .ph{height:70px;border-radius:10px;background:#f1f3f5;display:grid;place-items:center;color:var(--muted);font-size:13px}
+.devrow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:6px}
+.chlinks{display:grid;gap:8px;margin-top:6px}
+.chlinks .row{align-items:center;margin:0}
+.chlinks .row b{flex:none;width:96px;font-weight:600;font-size:14px}
+[hidden]{display:none!important}
+.onday.off.neutral{color:var(--ink);background:#fff}
+.swrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}
+.swrow .btn{flex:none}
+#printarea{display:none}
+@media (max-width:600px){
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:14px 0;padding:14px 18px}
+.kpi .k{padding:0 14px}.kpi .k:nth-child(odd){padding-left:0;border-left:0}.kpi .k.prog{min-width:0}
+.daterow{gap:6px}.daterow .d{order:-1;flex-basis:100%;margin:0 0 2px 4px;font-size:17px}
+.daterow .spacer{flex:0 0 100%;height:0}.daterow .btn{height:42px}.daterow .btn.icon{width:42px}
+.daterow #day-pick{flex:1;min-width:0}.daterow [data-act=new-res]{flex:1;justify-content:center}.hm{display:none}
+.shchips{flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none}.shchips::-webkit-scrollbar{display:none}
+.shchips .chip{height:36px;padding:0 11px;font-size:14px;gap:6px;flex:none}.shchips .chip .n{min-width:20px;height:20px;font-size:11px}
+}
+@media print{
+  body{background:#fff!important}
+  body>*:not(#printarea){display:none!important}
+  #printarea{display:block;font:11pt/1.35 -apple-system,"Segoe UI",Arial,sans-serif;color:#000}
+  #printarea h1{font-size:16pt;margin:0 0 2pt}
+  #printarea .pn{border:1px solid #999;padding:6pt 8pt;margin:6pt 0 10pt;border-radius:6pt}
+  #printarea table{width:100%;border-collapse:collapse}
+  #printarea th,#printarea td{border-bottom:1px solid #bbb;padding:4pt 5pt;text-align:left;vertical-align:top}
+  #printarea th{font-size:9pt;text-transform:uppercase;color:#444}
+  #printarea .alg{font-weight:700}
+}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script src="../config.js"></script>
 <script src="../vendor/supabase.js"></script>
+<script src="../push-config.js"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -396,12 +459,19 @@ const IC={
   link:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
   walk:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="2"/><path d="m9 21 2.5-6 2.5 2.5V21M7 11l3-3.5 3.5 1 2 3 3 .5M10.5 7.5 9.5 13l2 2"/></svg>',
   check:'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  note:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>',
+  print:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></svg>',
+  chart:'<svg viewBox="0 0 24 24"><path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/></svg>',
   x:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9 9 6 6M15 9l-6 6"/></svg>',
   clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
   star:'<svg viewBox="0 0 24 24" width="18" height="18"><g fill="#d23f6b"><circle cx="5" cy="5" r="2.6"/><circle cx="12" cy="4" r="2"/><circle cx="19" cy="5" r="2.6"/><circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="19" r="2.6"/><circle cx="19" cy="19" r="2.6"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/><circle cx="12" cy="20" r="2"/></g></svg>'
 };
 // stati semplificati (gli altri valori del database vengono mostrati come il più vicino)
 const STATUS={prenotata:"Prenotato",arrivata:"Arrivato",seduta:"Seduto",finita:"Libero",no_show:"No-show",annullata:"Annullata"};
+// da dove arriva la prenotazione online (link con ?c=…)
+const CHANNELS={google:"Google",instagram:"Instagram",facebook:"Facebook",sito:"Sito",tiktok:"TikTok",whatsapp:"WhatsApp"};
+const chLabel=c=>CHANNELS[c]||(c?c.charAt(0).toUpperCase()+c.slice(1):"online");
 const NORM={confermata:"prenotata",parziale:"seduta",conto:"seduta",pagata:"seduta"};
 const st=s=>NORM[s]||s;
 const ACTIVE=["prenotata","confermata","arrivata","parziale","seduta","conto","pagata"];
@@ -465,12 +535,19 @@ const monday=s=>addDays(s,1-isodow(s));
 const fmtDay=s=>parseIso(s).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
 const fmtShort=s=>parseIso(s).toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"});
 const guestName=g=>g?((g.first_name||"")+" "+(g.last_name||"")).trim()||g.phone||"Cliente":"Senza nome";
-function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const el=document.createElement("div");el.className="toast";el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}
+function toast(t,undo){document.querySelectorAll(".toast").forEach(x=>x.remove());const el=document.createElement("div");el.className="toast"+(undo?" undo":"");el.setAttribute("role","status");
+  el.innerHTML='<span></span>'+(undo?'<button type="button">Annulla</button>':'');el.firstChild.textContent=t;document.body.appendChild(el);
+  if(undo)el.querySelector("button").onclick=async()=>{el.remove();try{await undo()}catch(e){toast("Non riuscito")}};
+  setTimeout(()=>el.remove(),undo?7000:2600)}
 function slugify(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)}
 
 /* ---------- stato ---------- */
 const S={user:null,venues:[],venue:null,areas:[],tables:[],combos:[],shifts:[],closures:[],guests:{},stats:{},
-  res:[],week:[],day:today(),shift:"all",zone:"all",mode:"day",page:"today",floorT:null,editArea:null,selTable:null,gq:"",dismissed:{},q:""};
+  res:[],week:[],day:today(),shift:"all",zone:"all",mode:"day",page:"today",floorT:null,editArea:null,selTable:null,gq:"",dismissed:{},q:"",
+  isAdmin:true,dayNote:"",blocks:[],statMonth:null,statRes:null};
+// tavolo bloccato (per tutto il giorno o per il turno dell'orario)
+function blockOf(tid,day,start){const list=day===S.day?S.blocks:((M&&M.blocks)||[]);
+  return list.find(b=>b.table_id===tid&&(!b.shift_id||(()=>{const s=S.shifts.find(x=>x.id===b.shift_id);return !s||start==null||(start>=s.first_min&&start<=s.last_min)})()))||null}
 const tableById=id=>S.tables.find(t=>t.id===id);
 const sortT=(a,b)=>a.sort-b.sort||String(a.name).localeCompare(String(b.name),"it",{numeric:true});
 const tableNames=ids=>(ids||[]).map(id=>(tableById(id)||{}).name||"?").join("+");
@@ -505,9 +582,12 @@ async function fetchGuests(list){const miss=[...new Set(list.filter(r=>r.guest_i
   if(miss.length){const {data:g}=await sb.from("bk_guests").select("*").in("id",miss);(g||[]).forEach(x=>S.guests[x.id]=x)}}
 async function loadDay(){
   if(S.mode==="week"){const a=monday(S.day);const {data}=await sb.from("bk_reservations").select("*").eq("venue_id",S.venue.id).gte("day",a).lte("day",addDays(a,6)).order("start_min");S.week=data||[];await fetchGuests(S.week)}
-  const {data,error}=await sb.from("bk_reservations").select("*").eq("venue_id",S.venue.id).eq("day",S.day).order("start_min");
+  const [{data,error},n,b]=await Promise.all([
+    sb.from("bk_reservations").select("*").eq("venue_id",S.venue.id).eq("day",S.day).order("start_min"),
+    sb.from("bk_day_notes").select("note").eq("venue_id",S.venue.id).eq("day",S.day),
+    sb.from("bk_blocks").select("*").eq("venue_id",S.venue.id).eq("day",S.day)]);
   if(error){toast("Errore di connessione");return}
-  S.res=data||[];await fetchGuests(S.res);
+  S.res=data||[];S.dayNote=(n.data&&n.data[0]&&n.data[0].note)||"";S.blocks=b.data||[];await fetchGuests(S.res);
 }
 async function saveRes(id,patch,quiet){
   const {data,error}=await sb.from("bk_reservations").update(patch).eq("id",id).select();
@@ -516,16 +596,41 @@ async function saveRes(id,patch,quiet){
 }
 
 /* ---------- avvio e login ---------- */
+function deviceName(){const u=navigator.userAgent;const n=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?"iPad":/iPhone/.test(u)?"iPhone":/Android/.test(u)?"Android":/Macintosh/.test(u)?"Mac":/Windows/.test(u)?"PC":"Dispositivo";
+  return n+" · "+new Date().toLocaleDateString("it-IT",{day:"numeric",month:"short"})}
+function renderMsg(title,text,btn){$("#root").innerHTML='<div class="login"><div class="page"><h1>'+esc(title)+'</h1><p class="muted">'+esc(text)+'</p>'+(btn||'')+'</div></div>'}
+async function loadRole(){const {data}=await sb.rpc("bk_is_venue_admin",{p_venue:S.venue.id});S.isAdmin=data===true}
+let LIVE=null,liveT=null;
+function subscribeLive(){
+  if((window.RUSH_CONFIG||{}).realtime===false||!sb.channel||!S.venue)return;
+  try{if(LIVE)sb.removeChannel(LIVE);
+    LIVE=sb.channel("bk-"+S.venue.id).on("postgres_changes",{event:"*",schema:"public",table:"bk_reservations",filter:"venue_id=eq."+S.venue.id},()=>{clearTimeout(liveT);liveT=setTimeout(liveRefresh,500)}).subscribe();
+  }catch(e){console.warn("tempo reale non disponibile",e)}
+}
+async function liveRefresh(){if(!S.venue||M||$("#glayer")||$("#tlayer")||busyTyping()||!["today","floor"].includes(S.page))return;await loadDay();render()}
+const busyTyping=()=>{const a=document.activeElement;return !!a&&(a.id==="q"||a.id==="day-note")};
 async function start(){
-  const {data:{session}}=await sb.auth.getSession();
+  let {data:{session}}=await sb.auth.getSession();
+  const staffKey=new URLSearchParams(location.search).get("staff");
+  if(staffKey){
+    if(!session||(session.user&&!session.user.is_anonymous&&!confirm("Collegare questo dispositivo come dispositivo dello staff? Uscirai dall'account attuale."))){
+      if(session&&!session.user.is_anonymous){history.replaceState(null,"",location.pathname+location.hash)}
+      else{const r=await sb.auth.signInAnonymously();if(r.error){renderMsg("Accesso staff non attivo","L'accesso dei dispositivi dello staff non è ancora attivo: chiedi al responsabile di attivarlo in Supabase (accessi anonimi).");return}session=r.data.session}
+    }else if(session&&!session.user.is_anonymous){await sb.auth.signOut();const r=await sb.auth.signInAnonymously();if(r.error){renderMsg("Accesso staff non attivo","L'accesso dei dispositivi dello staff non è ancora attivo: chiedi al responsabile di attivarlo in Supabase (accessi anonimi).");return}session=r.data.session}
+    if(session&&session.user.is_anonymous){
+      const {error}=await sb.rpc("bk_join_venue",{p_key:staffKey,p_name:deviceName()});
+      history.replaceState(null,"",location.pathname+location.hash);
+      if(error){renderMsg("Link non valido","Questo link per lo staff non è più valido. Chiedi un nuovo link al responsabile.");return}
+    }
+  }
   S.user=session&&session.user;
   if(!S.user)return renderLogin();
   const {data,error}=await sb.from("bk_venues").select("*").order("created_at");
   if(error){$("#root").innerHTML='<div class="login"><div class="page">Database non aggiornato o connessione assente.<div class="err">'+esc(error.message)+'</div></div></div>';return}
   S.venues=data||[];
-  if(!S.venues.length)return renderSetup();
+  if(!S.venues.length){if(S.user.is_anonymous)return renderMsg("Dispositivo non collegato","Apri su questo dispositivo il link per lo staff che ti ha mandato il responsabile.",'<button class="btn" data-act="logout">Esci</button>');return renderSetup()}
   const last=localStorage.getItem("bookin-venue");S.venue=S.venues.find(v=>v.id===last)||S.venues[0];
-  await loadVenueData();await loadDay();route();
+  await loadRole();await loadVenueData();await loadDay();subscribeLive();route();
 }
 function renderLogin(mode){
   mode=mode||"in";
@@ -555,7 +660,9 @@ function renderSetup(){
 }
 
 /* ---------- struttura ---------- */
-async function route(){const h=(location.hash||"#oggi").slice(1);S.page={elenco:"guests",clienti:"guests",sala:"floor",impostazioni:"settings"}[h]||"today";
+async function route(){const h=(location.hash||"#oggi").slice(1);S.page={elenco:"guests",clienti:"guests",sala:"floor",impostazioni:"settings",statistiche:"stats"}[h]||"today";
+  if(!S.isAdmin&&(S.page==="settings"||S.page==="stats"))S.page="today";
+  if(S.page==="stats")await loadStatMonth();
   if(S.page==="guests"){const {data}=await sb.from("bk_guests").select("*").eq("venue_id",S.venue.id);(data||[]).forEach(x=>S.guests[x.id]=x);await loadStats()}
   if(S.page==="today"||S.page==="floor")await loadDay();
   render()}
@@ -565,7 +672,7 @@ function shell(content){
   const P=S.page;
   const online=S.shifts.length&&S.tables.some(t=>t.online);
   const open=set().onlineOpen!==false;
-  const ini=(S.user.email||"?").slice(0,2).toUpperCase();
+  const ini=S.user.is_anonymous?"ST":(S.user.email||"?").slice(0,2).toUpperCase();
   const nav=(h,ic,on,t)=>'<a href="#'+h+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':'')+'>'+ic+'<span>'+t+'</span></a>';
   return '<div class="app"><header class="topnav">'+
     '<a class="brand" href="#oggi" aria-label="Book-in"><svg width="44" height="22" viewBox="0 0 48 24" aria-hidden="true" style="flex:none;margin-right:-3px"><defs><linearGradient id="bkmT" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#3b5bdb" stop-opacity="0"/><stop offset=".55" stop-color="#3b5bdb" stop-opacity=".85"/><stop offset="1" stop-color="#3b5bdb"/></linearGradient></defs><path d="M21.00,5.00 L47.00,5.00 L46.12,8.40 L20.12,8.40Z" fill="url(#bkmT)"/><path d="M3.54,10.60 L45.54,10.60 L44.66,14.00 L2.66,14.00Z" fill="url(#bkmT)"/><path d="M24.09,16.20 L44.09,16.20 L43.20,19.60 L23.20,19.60Z" fill="url(#bkmT)"/></svg><span>Book-in</span></a>'+
@@ -573,7 +680,8 @@ function shell(content){
     '<nav class="nav" aria-label="Menu">'+nav("oggi",IC.cal,P==="today","Prenotazioni")+nav("sala",IC.floor,P==="floor","Sala")+'</nav>'+
     '<div class="pill search">'+IC.search+'<input id="q" placeholder="Cerca un cliente" value="'+esc(S.q)+'" autocomplete="off" enterkeyhint="search"><div id="qres"></div></div>'+
     '<a class="clb'+(P==="guests"?" on":"")+'" href="#clienti"'+(P==="guests"?' aria-current="page"':'')+'>'+IC.ppl+'<span>Clienti</span></a>'+
-    '<a class="icb'+(P==="settings"?" on":"")+'" href="#impostazioni" title="Impostazioni" aria-label="Impostazioni">'+IC.gear+'</a>'+
+    (S.isAdmin?'<a class="icb'+(P==="stats"?" on":"")+'" href="#statistiche" title="Statistiche" aria-label="Statistiche">'+IC.chart+'</a>'+
+    '<a class="icb'+(P==="settings"?" on":"")+'" href="#impostazioni" title="Impostazioni" aria-label="Impostazioni">'+IC.gear+'</a>':'')+
     '<div style="position:relative"><button class="avatar" data-act="menu" aria-label="Account">'+esc(ini)+'</button><div id="menu"></div></div>'+
   '</header><main class="main">'+content+'</main></div>';
 }
@@ -584,11 +692,12 @@ function render(){
   if(S.page==="today")h=kpiBar()+dateRow()+todayList();
   else if(S.page==="floor")h=floorPage();
   else if(S.page==="guests")h=guestsPage();
+  else if(S.page==="stats")h=statsPage();
   else h=settingsPage();
   $("#root").innerHTML=shell(h);
   window.scrollTo(0,sy);
   if(S.page==="floor")afterFloor(false);
-  if(S.page==="settings")afterFloor(true);
+  if(S.page==="settings"){afterFloor(true);settingsExtras()}
 }
 
 /* ---------- numeri e filtri ---------- */
@@ -613,14 +722,14 @@ const shiftOfRes=r=>S.shifts.slice().sort((a,b)=>a.first_min-b.first_min).find(x
 function onlineDayChip(){
   if(S.day<today())return "";
   const glob=set().onlineOpen!==false,cl=onlineClosure(S.day),open=glob&&!cl,d=S.day===today()?"oggi":fmtShort(S.day);
-  return '<button class="btn onday'+(open?"":" off")+'" data-act="onl-day" role="switch" aria-checked="'+open+'" title="'+(!glob?"Le prenotazioni online sono chiuse per tutti i giorni (Impostazioni → Pagina per i clienti)":open?"Clic per chiudere le prenotazioni online solo per "+d:"Clic per riaprire le prenotazioni online per "+d)+'">'+(open?"Online aperto":"Online chiuso")+'<span class="sw sm'+(open?" on":"")+'"><i></i></span></button>';
+  return '<button class="btn onday'+(open?"":" off")+'" data-act="onl-day" role="switch" aria-checked="'+open+'" title="'+(!glob?"Le prenotazioni online sono chiuse per tutti i giorni (Impostazioni → Pagina per i clienti)":open?"Clic per chiudere le prenotazioni online solo per "+d:"Clic per riaprire le prenotazioni online per "+d)+'"><span>Online<span class="hm">'+(open?" aperto":" chiuso")+'</span></span><span class="sw sm'+(open?" on":"")+'"><i></i></span></button>';
 }
 function dateRow(){
   const cnt=f=>S.res.filter(r=>!["annullata","attesa"].includes(r.status)&&f(r)).length;
   const shifts=[["all","Tutto il giorno",cnt(()=>true)]].concat(S.shifts.map(s=>[s.id,s.name,cnt(r=>r.start_min>=s.first_min-60&&r.start_min<=s.last_min+60)]));
   return '<div class="daterow"><button class="btn icon" data-act="prev" aria-label="Giorno prima">‹</button><button class="btn" data-act="today">Oggi</button><button class="btn icon" data-act="next" aria-label="Giorno dopo">›</button>'+
-    '<span class="d">'+esc(fmtDay(S.day)+(S.day===today()?" · oggi":""))+'</span><input type="date" id="day-pick" value="'+S.day+'" class="btn" style="padding:0 12px;font-weight:500"><span class="spacer"></span>'+onlineDayChip()+'<button class="btn" data-act="walkin" title="Cliente arrivato senza prenotazione">'+IC.walk+'Walk-in</button><button class="btn dark" data-act="new-res">+ Nuova prenotazione</button></div>'+
-    (S.shifts.length>1?'<div class="chips">'+shifts.map(([id,n,c])=>{const col=id==="all"?null:shiftColor(id);return '<button class="chip'+(col?" sh":"")+(S.shift===id?" on":"")+'" data-shift="'+id+'"'+(col?' style="--c1:'+col[0]+';--c2:'+col[1]+';--c3:'+col[2]+'"':'')+'>'+esc(n)+' <span class="n">'+c+'</span></button>'}).join("")+'</div>':'');
+    '<span class="d">'+esc(fmtDay(S.day)+(S.day===today()?" · oggi":""))+'</span><input type="date" id="day-pick" value="'+S.day+'" class="btn" style="padding:0 12px;font-weight:500"><button class="btn icon" data-act="print" title="Stampa la lista del giorno" aria-label="Stampa la lista del giorno">'+IC.print+'</button><span class="spacer"></span>'+(S.isAdmin?onlineDayChip():'')+'<button class="btn" data-act="walkin" title="Cliente arrivato senza prenotazione">'+IC.walk+'Walk-in</button><button class="btn dark" data-act="new-res"><span>+ Nuova<span class="hm"> prenotazione</span></span></button></div>'+
+    (S.shifts.length>1?'<div class="chips shchips">'+shifts.map(([id,n,c])=>{const col=id==="all"?null:shiftColor(id);return '<button class="chip'+(col?" sh":"")+(S.shift===id?" on":"")+'" data-shift="'+id+'"'+(col?' style="--c1:'+col[0]+';--c2:'+col[1]+';--c3:'+col[2]+'"':'')+'>'+esc(n)+' <span class="n">'+c+'</span></button>'}).join("")+'</div>':'');
 }
 
 /* ---------- tag automatici ---------- */
@@ -648,7 +757,7 @@ function suggestion(){
   const now=nowMin();
   const late=S.res.filter(r=>["prenotata","confermata"].includes(r.status)&&now-r.start_min>=15&&now-r.start_min<120).sort((x,y)=>x.start_min-y.start_min)[0];
   if(late&&!S.dismissed["l"+late.id]){const g=S.guests[late.guest_id];
-    return {k:"l"+late.id,title:guestName(g)+" è in ritardo di "+(now-late.start_min)+" min",why:"Prenotazione delle "+hhmm(late.start_min)+" per "+late.party+" persone. "+(g&&g.phone?"Puoi chiamare il "+g.phone+" oppure segnarla come no-show per liberare il tavolo.":"Se non arriva, segnala il no-show per liberare il tavolo."),btn:"No-show",act:()=>saveRes(late.id,{status:"no_show"}).then(()=>toast("Segnata come no-show"))}}
+    return {k:"l"+late.id,title:guestName(g)+" è in ritardo di "+(now-late.start_min)+" min",why:"Prenotazione delle "+hhmm(late.start_min)+" per "+late.party+" persone. "+(g&&g.phone?"Puoi chiamare il "+g.phone+" oppure segnarla come no-show per liberare il tavolo.":"Se non arriva, segnala il no-show per liberare il tavolo."),btn:"No-show",act:()=>setStatusUndo(late.id,"no_show")}}
   return null;
 }
 let SUG=null;
@@ -675,15 +784,37 @@ function resRow(r){
   const sh=shiftOfRes(r);
   return '<div class="rrow'+(done?" dim":"")+'" data-open="'+r.id+'">'+
     '<div class="rt">'+(S.shifts.length>1?'<span class="shd" style="background:'+(sh?shiftColor(sh.id)[1]:"transparent")+'"></span>':'')+'<b>'+hhmm(r.start_min)+'</b>'+relTime(r)+'</div>'+
-    '<div class="rn"><b class="gname">'+esc(guestName(g))+'</b>'+tagsHtml(g,r)+(r.source==="online"?'<span class="src">online</span>':r.source==="walkin"?'<span class="src" style="background:#e5f5f1;color:#0f6b5c">walk-in</span>':'')+'<span class="rd'+(hasAllergy(r,g)?" alg":"")+'">'+esc([r.guest_note,g&&g.notes&&hasAllergy(null,g)?g.notes:""].filter(Boolean).join(" · ")||(g&&g.phone)||"")+'</span></div>'+
+    '<div class="rn"><b class="gname">'+esc(guestName(g))+'</b>'+tagsHtml(g,r)+(r.source==="online"?'<span class="src">'+esc(chLabel(r.channel))+'</span>':r.source==="walkin"?'<span class="src" style="background:#e5f5f1;color:#0f6b5c">walk-in</span>':'')+'<span class="rd'+(hasAllergy(r,g)?" alg":"")+'">'+esc([r.guest_note,g&&g.notes&&hasAllergy(null,g)?g.notes:""].filter(Boolean).join(" · ")||(g&&g.phone)||"")+'</span></div>'+
     '<div class="rp"><b>'+r.party+'</b><small>pers.</small></div>'+
     '<div class="rtab"><small>Tavolo</small><div>'+tbl+'</div></div>'+
     '<div class="rs">'+seg+'</div><div class="ra">'+fin+'</div></div>';
 }
+function dayNoteBar(){return '<div class="daynote'+(S.dayNote?"":" empty")+'">'+IC.note+'<input id="day-note" maxlength="500" enterkeyhint="done" placeholder="Nota del giorno per lo staff (es. evento privato, menu fisso)" value="'+esc(S.dayNote)+'" aria-label="Nota del giorno"></div>'}
+async function saveDayNote(note){
+  if(note===S.dayNote)return;
+  const {error}=note?await sb.from("bk_day_notes").upsert({venue_id:S.venue.id,day:S.day,note,updated_at:new Date().toISOString()},{onConflict:"venue_id,day"})
+    :await sb.from("bk_day_notes").delete().eq("venue_id",S.venue.id).eq("day",S.day);
+  if(error){toast("Nota non salvata");return}S.dayNote=note;toast(note?"Nota salvata":"Nota tolta");render();
+}
+function setupCard(){
+  if(S.tables.length||!S.isAdmin)return "";
+  return '<div class="setup"><h3>Configura la sala in un minuto</h3><p class="help" style="margin:0 0 12px">Quanti tavoli hai? Book-in li crea in fila: poi li sposti dove sono davvero in Impostazioni.</p>'+
+    '<div class="row"><div><label class="f" for="su-2">Tavoli da 2</label><input class="i" type="number" min="0" max="40" id="su-2" value="4"></div><div><label class="f" for="su-4">Tavoli da 4</label><input class="i" type="number" min="0" max="40" id="su-4" value="4"></div><div><label class="f" for="su-6">Tavoli da 6</label><input class="i" type="number" min="0" max="20" id="su-6" value="1"></div>'+
+    '<div style="flex:none"><button class="btn dark" data-act="setup-create" style="height:46px">Crea i tavoli</button></div></div></div>';
+}
+async function setupCreate(){
+  const n2=Math.max(0,Math.min(40,+$("#su-2").value||0)),n4=Math.max(0,Math.min(40,+$("#su-4").value||0)),n6=Math.max(0,Math.min(20,+$("#su-6").value||0));
+  const rows=[];let i=0;const area=(S.areas[0]||{}).id||null;
+  [[n2,2,60,60],[n4,4,70,70],[n6,6,110,70]].forEach(([n,seats,w,hh])=>{for(let k=0;k<n;k++){const col=i%8,row=Math.floor(i/8);
+    rows.push({venue_id:S.venue.id,area_id:area,name:String(i+1),min_seats:1,max_seats:seats,shape:seats===6?"rect":"square",x:40+col*130,y:40+row*120,w,h:hh,online:true,sort:i});i++}});
+  if(!rows.length){toast("Scegli almeno un tavolo");return}
+  const {error}=await sb.from("bk_tables").insert(rows);if(error){toast("Non riuscito: "+error.message);return}
+  await loadVenueData();render();toast(rows.length+" tavoli creati");
+}
 function todayList(){
   const list=visible().filter(r=>r.status!=="attesa").sort((a,b)=>a.start_min-b.start_min||String(a.created_at).localeCompare(String(b.created_at)));
   SUG=suggestion();
-  let h='';
+  let h=setupCard()+dayNoteBar();
   if(SUG)h+='<div class="sugg" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><div class="hd" style="margin-bottom:4px">'+IC.star+' Book-in suggerisce</div><h4 style="margin:0 0 4px">'+esc(SUG.title)+'</h4><p style="margin:0">'+esc(SUG.why)+'</p></div><button class="btn ghost" data-act="sugg-later">Più tardi</button><button class="btn dark" data-act="sugg-do">'+esc(SUG.btn)+'</button></div>';
   const rev=list.filter(r=>needsReview(r)&&r.table_ids.length);
   if(rev.length)h+='<div style="display:flex;justify-content:flex-end"><button class="btn small" data-act="review-all" title="Conferma i tavoli scelti da Book-in"><span class="wbang" style="width:20px;height:20px;font-size:12px">!</span>Conferma tutti ('+rev.length+')</button></div>';
@@ -707,6 +838,7 @@ function conflicts(r){
   others.filter(o=>o.table_ids.some(t=>r.table_ids.includes(t))&&o.start_min<r.start_min+r.duration&&r.start_min<o.start_min+o.duration)
     .forEach(o=>out.push({err:true,t:"Tavolo "+tableNames(o.table_ids.filter(t=>r.table_ids.includes(t)))+" già occupato da "+guestName(S.guests[o.guest_id])+" ("+hhmm(o.start_min)+"–"+hhmm(o.start_min+o.duration)+")"}));
   if(r.table_ids.length){const cap=tableSeats(r.table_ids);if(r.party>cap)out.push({err:true,t:r.party+" persone su "+cap+" posti"})}
+  r.table_ids.forEach(tid=>{if(blockOf(tid,r.day||S.day,r.start_min))out.push({err:true,t:"Tavolo "+tableNames([tid])+" bloccato per oggi"})});
   if(!shiftOf(r.start_min,r.day||S.day))out.push({t:"Fuori dagli orari o giorno chiuso"});
   return out;
 }
@@ -741,7 +873,7 @@ function drawModal(){
     '</div>'+
     '<label class="f" for="m-gnote">Note</label><textarea class="i" id="m-gnote" maxlength="500" placeholder="Allergie, richieste particolari…">'+esc(r.guest_note)+'</textarea>'+
     (!M.isNew?'<p class="muted" style="font-size:13px;margin:12px 0 0">'+({online:"Prenotata online",telefono:"Presa al telefono",walkin:"Walk-in",staff:"Inserita dallo staff"}[r.source]||"")+' · '+new Date(r.created_at).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+' · stato: '+esc(STATUS[st(r.status)]||"")+'</p>':'')+
-    '</div><div class="mf">'+(!M.isNew?'<button class="btn danger ghost" data-act="m-delete">Elimina</button>'+(WAITING.includes(r.status)?'<button class="btn ghost" data-act="m-cancel">Annullata</button><button class="btn ghost" data-act="m-noshow">No-show</button>':''):'')+'<span class="spacer"></span><button class="btn ghost" data-act="m-close">Chiudi</button><button class="btn dark" data-act="m-save">Salva</button></div></div></div>';
+    '</div><div class="mf">'+(!M.isNew?(S.isAdmin?'<button class="btn danger ghost" data-act="m-delete">Elimina</button>':'')+(WAITING.includes(r.status)?'<button class="btn ghost" data-act="m-cancel">Annullata</button><button class="btn ghost" data-act="m-noshow">No-show</button>':''):'')+'<span class="spacer"></span><button class="btn ghost" data-act="m-close">Chiudi</button><button class="btn dark" data-act="m-save">Salva</button></div></div></div>';
   const old=$("#mlayer");if(old)old.outerHTML=html;else document.body.insertAdjacentHTML("beforeend",html);
   bindModal();tfPos("m-tf");
 }
@@ -768,6 +900,7 @@ function mapBusy(){const r=M.r;const m={};S.res.filter(o=>o.id!==r.id&&o.day===r
 async function enterMap(){
   readModal();
   M.step="map";M.sel=M.r.table_ids.slice();M.sug=[];
+  if(M.r.day!==S.day){const {data:bb}=await sb.from("bk_blocks").select("*").eq("venue_id",S.venue.id).eq("day",M.r.day);M.blocks=bb||[]}else M.blocks=S.blocks;
   const first=S.tables.find(t=>t.id===M.sel[0]);
   M.area=first?(first.area_id||null):(S.areas[0]?S.areas[0].id:null);
   drawModal();
@@ -794,9 +927,9 @@ function drawMap(){
   const list=S.areas.length>1?S.tables.filter(t=>(t.area_id||null)===M.area):S.tables;
   const pad=24;let bw=320,bh=200;list.forEach(t=>{bw=Math.max(bw,+t.x+ +t.w+pad);bh=Math.max(bh,+t.y+ +t.h+pad)});
   const W=fl.clientWidth||800,kk=Math.min(1.4,W/bw,Math.max(260,window.innerHeight*0.55)/bh);fl.style.height=(bh*kk)+"px";
-  fl.innerHTML=list.map(t=>{const o=busy[t.id],pick=M.sel.includes(t.id),sug=M.sug.includes(t.id);
-    let cls="tbl"+(t.shape==="round"?" round":"")+(pick?" pick":o?" taken":"")+(sug?" sug":"")+(!o&&!pick&&t.max_seats<r.party&&!sug?" small":"");
-    const inner='<span class="tn">'+esc(t.name)+'</span>'+(o?'<span class="ts">'+esc(guestName(S.guests[o.guest_id]).split(" ")[0])+' · '+hhmm(o.start_min)+'</span>':'<span class="ts">'+t.max_seats+' posti</span>')+(sug&&!o?'<span class="badge">consigliato</span>':'');
+  fl.innerHTML=list.map(t=>{const o=busy[t.id],pick=M.sel.includes(t.id),sug=M.sug.includes(t.id),blk=!pick&&blockOf(t.id,r.day,r.start_min);
+    let cls="tbl"+(t.shape==="round"?" round":"")+(pick?" pick":blk?" taken blocked":o?" taken":"")+(sug&&!blk?" sug":"")+(!o&&!pick&&!blk&&t.max_seats<r.party&&!sug?" small":"");
+    const inner='<span class="tn">'+esc(t.name)+'</span>'+(blk?'<span class="ts">bloccato</span>':o?'<span class="ts">'+esc(guestName(S.guests[o.guest_id]).split(" ")[0])+' · '+hhmm(o.start_min)+'</span>':'<span class="ts">'+t.max_seats+' posti</span>')+(sug&&!o?'<span class="badge">consigliato</span>':'');
     return '<div class="'+cls+'" style="left:'+(t.x*kk)+'px;top:'+(t.y*kk)+'px;width:'+(t.w*kk)+'px;height:'+(t.h*kk)+'px;overflow:visible" data-mtable="'+t.id+'" role="button" aria-pressed="'+pick+'" aria-label="Tavolo '+esc(t.name)+(o?' occupato':'')+'">'+inner+'</div>'}).join("");
 }
 async function confirmMap(){
@@ -839,6 +972,10 @@ async function saveModal(fromMap){
   if(error){toast("Non salvata: "+error.message);return}
   const wasNew=M.isNew;closeModal();S.day=r.day;await loadDay();render();toast(wasNew?(st(r.status)==="seduta"?"Seduti al tavolo "+tableNames(row.table_ids):"Prenotazione creata · tavolo "+tableNames(row.table_ids)):"Salvata");loadStats();
 }
+async function freeRes(r){const prev={status:r.status,finished_at:r.finished_at||null};
+  if(await saveRes(r.id,{status:"finita",finished_at:new Date().toISOString()}))toast("Tavolo "+tableNames(r.table_ids)+" libero",()=>saveRes(r.id,prev));}
+async function setStatusUndo(id,stt){const r=S.res.find(x=>x.id===id);const prev=r?{status:r.status}:{status:"prenotata"};
+  if(await saveRes(id,{status:stt}))toast(stt==="annullata"?"Prenotazione annullata":"Segnata come no-show",()=>saveRes(id,prev));}
 async function seatNow(r){
   const start=Math.floor(nowMin()/15)*15;let tables=r.table_ids;
   if(!tables.length){openRes(r);M.seatOnConfirm=true;await enterMap();return}
@@ -849,7 +986,7 @@ async function seatNow(r){
 function floorBox(){const pad=30;let w=640,h=400;S.tables.forEach(t=>{w=Math.max(w,+t.x+ +t.w+pad);h=Math.max(h,+t.y+ +t.h+pad)});return {w,h}}
 function floorPage(){
   const isT=S.day===today();
-  return kpiBar()+dateRow()+'<div class="page">'+(S.tables.length?
+  return kpiBar()+dateRow()+setupCard()+dayNoteBar()+'<div class="page">'+(S.tables.length?
     '<div class="flhead">'+(isT?'<b>Adesso</b><span class="muted">'+hhmm(nowMin())+'</span>':'<b style="text-transform:capitalize">'+esc(fmtDay(S.day))+'</b>')+'<span class="spacer"></span><span class="muted" style="font-size:13px">Tocca un tavolo per vedere le sue prenotazioni</span></div>'+
     '<div class="floor" id="floor"></div>'+
     '<div class="flleg">'+(isT?'<span><i class="lgd seat"></i>Seduti adesso</span><span><i class="lgd soon"></i>Arrivano entro 30 min</span>':'')+'<span><i class="lgd book"></i>Prenotato</span><span><i class="lgd free"></i>Libero</span></div>'
@@ -864,13 +1001,20 @@ function openTable(id){
     return '<div class="tprow'+(["finita","no_show"].includes(r.status)?" dim":"")+'" data-tpopen="'+r.id+'"><b class="tpt">'+hhmm(r.start_min)+'</b><span class="tpn"><b>'+esc(guestName(g))+'</b>'+tagsHtml(g,r)+'<small class="muted">'+r.party+' pers. · fino alle '+hhmm(r.start_min+r.duration)+'</small></span><span class="spill st-'+s0+'">'+esc(STATUS[s0]||"")+'</span><span class="tpa">'+act+'</span></div>'};
   const html='<div class="layer" id="tlayer"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="tp-title" style="width:min(560px,100%)"><div class="mh"><h2 id="tp-title">Tavolo '+esc(t.name)+' <span class="muted" style="font-size:15px;font-weight:500">· '+t.max_seats+' posti · '+esc(isT?"oggi":fmtShort(S.day))+'</span></h2><button class="btn icon ghost" data-tpclose aria-label="Chiudi">✕</button></div><div class="mb">'+
     (bk.length?bk.map(row).join(""):'<p class="muted" style="margin:8px 0 4px">Nessuna prenotazione su questo tavolo.</p>')+
+    (()=>{const bks=S.blocks.filter(b=>b.table_id===id);
+      if(bks.length)return '<div class="warn" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+IC.lock+'<b>Bloccato '+esc(bks.map(b=>b.shift_id?((S.shifts.find(x=>x.id===b.shift_id)||{}).name||"turno"):"tutto il giorno").join(", "))+'</b><span class="spacer"></span>'+bks.map(b=>'<button class="btn small" data-tpunblock="'+b.id+'">Sblocca</button>').join("")+'</div>';
+      return '<div class="swrow" style="margin-top:14px"><span class="muted" style="font-size:13px">Non usare questo tavolo:</span><button class="btn small" data-tpblock="">Blocca '+(S.day===today()?"oggi":"tutto il giorno")+'</button>'+shiftsOn(S.day).map(sh=>'<button class="btn small ghost" data-tpblock="'+sh.id+'">Solo '+esc(sh.name)+'</button>').join("")+'</div>'})()+
     '</div><div class="mf"><span class="spacer"></span>'+(isT?'<button class="btn" data-tpwalk>'+IC.walk+'Siedi adesso</button>':'')+'<button class="btn dark" data-tpnew>+ Prenota questo tavolo</button></div></div></div>';
   const o=$("#tlayer");if(o)o.remove();document.body.insertAdjacentHTML("beforeend",html);
   const lay=$("#tlayer");
   lay.onclick=async e=>{e.stopPropagation();const close=()=>lay.remove();
     if(e.target===lay||e.target.closest("[data-tpclose]")){close();return}
     const se=e.target.closest("[data-tpseat]");if(se){close();const r=S.res.find(x=>x.id===se.dataset.tpseat);if(r)await seatNow(r);return}
-    const fr=e.target.closest("[data-tpfree]");if(fr){close();const r=S.res.find(x=>x.id===fr.dataset.tpfree);if(r){await saveRes(r.id,{status:"finita",finished_at:new Date().toISOString()});toast("Tavolo "+tableNames(r.table_ids)+" libero")}return}
+    const fr=e.target.closest("[data-tpfree]");if(fr){close();const r=S.res.find(x=>x.id===fr.dataset.tpfree);if(r)await freeRes(r);return}
+    const bl=e.target.closest("[data-tpblock]");if(bl){close();const sid=bl.dataset.tpblock||null;
+      const {error}=await sb.from("bk_blocks").insert({venue_id:S.venue.id,table_id:id,day:S.day,shift_id:sid});if(error){toast("Non riuscito");return}
+      await loadDay();render();toast("Tavolo "+t.name+" bloccato"+(sid?" per "+((S.shifts.find(x=>x.id===sid)||{}).name||"il turno"):" per tutto il giorno"));return}
+    const ub=e.target.closest("[data-tpunblock]");if(ub){close();const {error}=await sb.from("bk_blocks").delete().eq("id",ub.dataset.tpunblock);if(error){toast("Non riuscito");return}await loadDay();render();toast("Tavolo "+t.name+" sbloccato");return}
     if(e.target.closest("[data-tpwalk]")){close();openRes(null,{source:"walkin",status:"seduta",day:today(),start_min:Math.floor(nowMin()/15)*15,table_ids:[id]});return}
     if(e.target.closest("[data-tpnew]")){close();openRes(null,{day:S.day,table_ids:[id]});return}
     const op=e.target.closest("[data-tpopen]");if(op){close();const r=S.res.find(x=>x.id===op.dataset.tpopen);if(r)openRes(r);return}
@@ -886,9 +1030,10 @@ function afterFloor(edit){
     let cls="tbl"+(t.shape==="round"?" round":""),style="left:"+(t.x*k)+"px;top:"+(t.y*k)+"px;width:"+(t.w*k)+"px;height:"+(t.h*k)+"px",inner='<span class="tn">'+esc(t.name)+'</span><span class="ts">'+t.max_seats+' posti</span>';
     if(!edit){const bk=tableRes(t.id).filter(r=>inShift(r)&&r.status!=="no_show"),act=bk.filter(r=>r.status!=="finita"),W=t.w*k,H=t.h*k;
       const seated=isT&&act.find(r=>INROOM.includes(r.status)),soon=isT&&!seated&&act.find(r=>r.status==="arrivata"||(["prenotata","confermata"].includes(r.status)&&r.start_min>=nowM-20&&r.start_min<=nowM+30));
-      if(seated)cls+=" busy st-seduta";else if(soon)cls+=" soon";else if(act.length)cls+=" booked";
+      const blk=S.blocks.find(b=>b.table_id===t.id&&(!b.shift_id||S.shift==="all"||b.shift_id===S.shift));
+      if(blk)cls+=" blocked";else if(seated)cls+=" busy st-seduta";else if(soon)cls+=" soon";else if(act.length)cls+=" booked";
       const maxL=Math.max(1,Math.floor((H-26)/15)),fit=act.length>maxL?maxL-1:act.length,shown=act.slice(0,Math.max(0,fit)),more=act.length-shown.length;
-      inner='<span class="tn">'+esc(t.name)+'</span>'+(act.length?shown.map(r=>'<span class="bl'+(INROOM.includes(r.status)?" in":"")+'">'+hhmm(r.start_min)+(W>=118?' '+esc(guestName(S.guests[r.guest_id]).split(" ")[0]):'')+' · '+r.party+'</span>').join("")+(more>0?'<span class="bl more">+'+more+'</span>':''):'<span class="ts">'+t.max_seats+' posti</span>');
+      inner='<span class="tn">'+esc(t.name)+'</span>'+(blk&&!act.length?'<span class="ts">bloccato</span>':act.length?shown.map(r=>'<span class="bl'+(INROOM.includes(r.status)?" in":"")+'">'+hhmm(r.start_min)+(W>=118?' '+esc(guestName(S.guests[r.guest_id]).split(" ")[0]):'')+' · '+r.party+'</span>').join("")+(more>0?'<span class="bl more">+'+more+'</span>':''):'<span class="ts">'+t.max_seats+' posti</span>');
       h+='<div class="'+cls+'" style="'+style+'" data-ftable="'+t.id+'" role="button" aria-label="Tavolo '+esc(t.name)+', '+act.length+' prenotazioni">'+inner+'</div>';
     }else h+='<div class="'+cls+(S.selTable===t.id?" sel":"")+'" style="'+style+'" data-etable="'+t.id+'">'+inner+'<span class="rz"></span></div>';
   });
@@ -902,7 +1047,7 @@ function guestsPage(){
   const q=S.gq.trim().toLowerCase(),d=q.replace(/\D/g,"");
   const list=Object.values(S.guests).filter(g=>!q||guestName(g).toLowerCase().includes(q)||(d.length>=3&&g.phone.replace(/\D/g,"").includes(d))||g.email.toLowerCase().includes(q)||g.tags.some(t=>t.toLowerCase()===q))
     .sort((a,b)=>((S.stats[b.id]||{}).visits||0)-((S.stats[a.id]||{}).visits||0)||guestName(a).localeCompare(guestName(b)));
-  return '<div class="page"><div class="row" style="margin-bottom:14px;align-items:center"><h2 style="flex:none">Clienti <span class="muted" style="font-weight:400">'+Object.keys(S.guests).length+'</span></h2><input class="i" id="g-q" placeholder="Cerca nome, telefono o tag (es. VIP)" value="'+esc(S.gq)+'" style="max-width:380px"><span class="spacer"></span><button class="btn dark" data-act="g-new" style="flex:none">+ Cliente</button></div>'+
+  return '<div class="page"><div class="row" style="margin-bottom:14px;align-items:center"><h2 style="flex:none">Clienti <span class="muted" style="font-weight:400">'+Object.keys(S.guests).length+'</span></h2><input class="i" id="g-q" placeholder="Cerca nome, telefono o tag (es. VIP)" value="'+esc(S.gq)+'" style="max-width:380px"><span class="spacer"></span>'+(S.isAdmin?'<button class="btn" data-act="g-export" style="flex:none">Esporta CSV</button>':'')+'<button class="btn dark" data-act="g-new" style="flex:none">+ Cliente</button></div>'+
     '<table class="list"><thead><tr><th>Nome</th><th>Telefono</th><th>Tag</th><th>Visite</th><th>No-show</th><th>Ultima visita</th><th>Prossima</th></tr></thead><tbody>'+
     (list.length?list.slice(0,300).map(g=>{const s=S.stats[g.id]||{};return '<tr class="click" data-guest="'+g.id+'"><td><b style="font-weight:600">'+esc(guestName(g))+'</b></td><td>'+esc(g.phone)+'</td><td>'+tagsHtml(g,null)+'</td><td>'+(s.visits||0)+'</td><td'+(s.no_shows?' style="color:#a3203f;font-weight:600"':'')+'>'+(s.no_shows||0)+'</td><td class="muted">'+(s.last_visit?fmtShort(s.last_visit):"—")+'</td><td>'+(s.next_visit?fmtShort(s.next_visit):"—")+'</td></tr>'}).join(""):'<tr><td colspan="7" class="empty">Nessun cliente'+(q?" trovato":"")+'</td></tr>')+'</tbody></table></div>';
 }
@@ -918,11 +1063,15 @@ async function openGuest(id){
     '<div class="row"><div style="max-width:220px"><label class="f">Compleanno</label><input class="i" type="date" id="g-bday" value="'+esc(g.birthday||"")+'"></div></div>'+
     '<label class="f">Note (preferenze, allergie, tavolo preferito…)</label><textarea class="i" id="g-notes" maxlength="1000">'+esc(g.notes)+'</textarea>'+
     (id?'<label class="f">Storico</label>'+(hist.length?'<table class="list"><tbody>'+hist.map(r=>'<tr><td>'+fmtShort(r.day)+'</td><td>'+hhmm(r.start_min)+'</td><td>'+r.party+' pers.</td><td>'+esc(tableNames(r.table_ids))+'</td><td>'+(STATUS[st(r.status)]||"In attesa")+'</td></tr>').join("")+'</tbody></table>':'<div class="muted">Nessuna visita</div>'):'')+
-    '</div><div class="mf"><span class="spacer"></span><button class="btn ghost" data-act="g-close">Annulla</button><button class="btn dark" data-act="g-save">Salva</button></div></div></div>';
+    (id&&g.marketing_ok?'<p class="muted" style="font-size:13px;margin:12px 0 0">Ha accettato di ricevere novità dal locale'+(g.marketing_at?' il '+new Date(g.marketing_at).toLocaleDateString("it-IT"):'')+'.</p>':'')+
+    '</div><div class="mf">'+(id&&S.isAdmin?'<button class="btn danger ghost" data-act="g-delete">Elimina cliente</button>':'')+'<span class="spacer"></span><button class="btn ghost" data-act="g-close">Annulla</button><button class="btn dark" data-act="g-save">Salva</button></div></div></div>';
     const o=$("#glayer");if(o)o.outerHTML=html;else document.body.insertAdjacentHTML("beforeend",html);tfPos("g-tf");
     $("#glayer").onclick=async e=>{
       if(e.target.id==="glayer"||e.target.closest('[data-act="g-close"]')){$("#glayer").remove();return}
       if(tfClick(e,"g-tf",()=>g.tags,v=>{g.tags=v},"data-gtag"))return;
+      if(e.target.closest('[data-act="g-delete"]')){if(!confirm("Eliminare "+guestName(g)+" e i suoi dati personali? Le sue prenotazioni restano, senza nome."))return;
+        const {error}=await sb.from("bk_guests").delete().eq("id",id);if(error){toast("Non eliminato: "+error.message);return}
+        delete S.guests[id];$("#glayer").remove();render();toast("Cliente eliminato");return}
       if(e.target.closest('[data-act="g-save"]')){read();const row={first_name:g.first_name,last_name:g.last_name,phone:g.phone,email:g.email,tags:g.tags,notes:g.notes,birthday:g.birthday||null};
         const {data,error}=await (id?sb.from("bk_guests").update(row).eq("id",id).select():sb.from("bk_guests").insert({...row,venue_id:S.venue.id}).select());
         if(error){toast("Non salvato: "+error.message);return}S.guests[data[0].id]=data[0];$("#glayer").remove();render();toast("Cliente salvato")}
@@ -930,7 +1079,123 @@ async function openGuest(id){
   draw();
 }
 
+/* ---------- STATISTICHE ---------- */
+const monthKey=d=>d.slice(0,7);
+async function loadStatMonth(){
+  if(!S.statMonth)S.statMonth=monthKey(today());
+  const a=S.statMonth+"-01",z=addDays(monthKey(addDays(a,32))+"-01",-1);
+  const {data}=await sb.from("bk_reservations").select("*").eq("venue_id",S.venue.id).gte("day",a).lte("day",z).order("day");
+  S.statRes=data||[];await fetchGuests(S.statRes);
+}
+function statsPage(){
+  const list=(S.statRes||[]).filter(r=>r.status!=="attesa"),tod=today();
+  const booked=list.filter(r=>r.status!=="annullata");
+  const done=booked.filter(r=>["seduta","conto","pagata","finita","arrivata","parziale"].includes(r.status));
+  const past=booked.filter(r=>r.day<tod||["finita","no_show"].includes(r.status));
+  const ns=booked.filter(r=>r.status==="no_show");
+  const coming=booked.filter(r=>r.day>=tod&&WAITING.includes(r.status));
+  const sum=a=>a.reduce((x,r)=>x+r.party,0);
+  const pct=(a,b)=>b?Math.round(a*100/b):0;
+  const label=new Date(S.statMonth+"-15").toLocaleDateString("it-IT",{month:"long",year:"numeric"});
+  const tile=(l,v,h)=>'<div class="stile"><div class="l">'+l+'</div><div class="v">'+v+'</div>'+(h?'<div class="h">'+h+'</div>':'')+'</div>';
+  const bars=(rows,unit)=>{const mx=Math.max(1,...rows.map(x=>x[1]));return rows.map(([n,v])=>'<div class="sbar"><span>'+esc(n)+'</span><span class="t"><i style="width:'+Math.round(v*100/mx)+'%"></i></span><span class="n">'+v+(unit||"")+'</span></div>').join("")||'<p class="muted" style="margin:0">Ancora nessun dato.</p>'};
+  const ch={};booked.forEach(r=>{const k=r.source==="online"?chLabel(r.channel):r.source==="walkin"?"Walk-in":"Telefono / staff";ch[k]=(ch[k]||0)+1});
+  const chRows=Object.entries(ch).sort((a,b)=>b[1]-a[1]);
+  const dowN=["Lun","Mar","Mer","Gio","Ven","Sab","Dom"],dw=[0,0,0,0,0,0,0];done.concat(coming).forEach(r=>{dw[isodow(r.day)-1]+=r.party});
+  const hr={};done.concat(coming).forEach(r=>{const h=Math.floor(r.start_min/60);hr[h]=(hr[h]||0)+r.party});
+  const hrRows=Object.keys(hr).map(Number).sort((a,b)=>a-b).map(h=>[String(h).padStart(2,"0")+":00",hr[h]]);
+  const gv={};done.forEach(r=>{if(r.guest_id)gv[r.guest_id]=(gv[r.guest_id]||0)+1});
+  const top=Object.entries(gv).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([id,n])=>[guestName(S.guests[id]),n]);
+  return '<div class="page"><div class="row" style="align-items:center;margin-bottom:4px"><h2 style="flex:none;text-transform:capitalize">Statistiche · '+esc(label)+'</h2><span class="spacer"></span>'+
+    '<div style="display:flex;gap:6px;flex:none"><button class="btn icon" data-act="stat-prev" aria-label="Mese prima">‹</button><button class="btn" data-act="stat-now">Questo mese</button><button class="btn icon" data-act="stat-next" aria-label="Mese dopo">›</button></div></div>'+
+    '<div class="stat-tiles">'+tile("Coperti",sum(done),coming.length?"+ "+sum(coming)+" prenotati in arrivo":"")+tile("Prenotazioni",booked.length,list.length-booked.length?(list.length-booked.length)+" annullate":"")+
+      tile("No-show",pct(ns.length,past.length)+"%",ns.length+" su "+past.length+" passate")+tile("Online",pct(booked.filter(r=>r.source==="online").length,booked.length)+"%",booked.filter(r=>r.source==="online").length+" prenotazioni online")+'</div>'+
+    '<div class="sgrid"><div class="sbox"><h3>Da dove arrivano le prenotazioni</h3>'+bars(chRows)+'</div>'+
+    '<div class="sbox"><h3>Coperti per giorno della settimana</h3>'+bars(dowN.map((n,i)=>[n,dw[i]]))+'</div>'+
+    '<div class="sbox"><h3>Coperti per orario di arrivo</h3>'+bars(hrRows)+'</div>'+
+    '<div class="sbox"><h3>Clienti più fedeli del mese (visite)</h3>'+bars(top)+'</div></div></div>';
+}
+
+/* ---------- STAMPA ---------- */
+function printDay(){
+  const list=visible().filter(r=>!["attesa","annullata"].includes(r.status)).sort((a,b)=>a.start_min-b.start_min);
+  const sh=S.shift==="all"?"":" · "+((S.shifts.find(x=>x.id===S.shift)||{}).name||"");
+  const cov=list.filter(r=>r.status!=="no_show").reduce((a,r)=>a+r.party,0);
+  let p=document.getElementById("printarea");if(!p){p=document.createElement("div");p.id="printarea";document.body.appendChild(p)}
+  p.innerHTML='<h1>'+esc(S.venue.name)+' · <span style="text-transform:capitalize">'+esc(fmtDay(S.day))+'</span>'+esc(sh)+'</h1><div>'+list.length+' prenotazioni · '+cov+' coperti</div>'+
+    (S.dayNote?'<div class="pn"><b>Nota del giorno:</b> '+esc(S.dayNote)+'</div>':'')+
+    '<table><thead><tr><th>Ora</th><th>Nome</th><th>Pers.</th><th>Tavolo</th><th>Tag</th><th>Note</th><th>Stato</th></tr></thead><tbody>'+
+    list.map(r=>{const g=S.guests[r.guest_id];return '<tr><td><b>'+hhmm(r.start_min)+'</b></td><td>'+esc(guestName(g))+(g&&g.phone?'<br><small>'+esc(g.phone)+'</small>':'')+'</td><td>'+r.party+'</td><td>'+esc(tableNames(r.table_ids)||"—")+'</td><td>'+esc(autoTags(g,r).map(t=>t.replace("\u0000","")).join(", "))+'</td><td class="'+(hasAllergy(r,g)?"alg":"")+'">'+esc([r.guest_note,g&&g.notes&&hasAllergy(null,g)?g.notes:""].filter(Boolean).join(" · "))+'</td><td>'+esc(STATUS[st(r.status)]||"")+'</td></tr>'}).join("")+
+    '</tbody></table>';
+  window.print();
+}
+
+/* ---------- CLIENTI: esportazione ---------- */
+function exportGuests(){
+  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const head=["Nome","Cognome","Telefono","Email","Visite","No-show","Ultima visita","Compleanno","Tag","Note","Consenso novità"];
+  const rows=Object.values(S.guests).map(g=>{const s0=S.stats[g.id]||{};return [g.first_name,g.last_name,g.phone,g.email,s0.visits||0,s0.no_shows||0,s0.last_visit||"",g.birthday||"",(g.tags||[]).join(", "),g.notes,g.marketing_ok?"sì":""]});
+  const csv="\ufeff"+[head].concat(rows).map(r=>r.map(q).join(";")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="clienti-"+S.venue.slug+"-"+today()+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  toast(rows.length+" clienti esportati");
+}
+
+/* ---------- IMMAGINI DELLA PAGINA PUBBLICA ---------- */
+function shrinkImage(file,maxW,maxH,type){return new Promise((ok,ko)=>{const img=new Image();const url=URL.createObjectURL(file);
+  img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,maxW/w,maxH/h);w=Math.round(w*k);h=Math.round(h*k);
+    const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");if(type==="image/jpeg"){x.fillStyle="#fff";x.fillRect(0,0,w,h)}x.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+    let q=.85,d=c.toDataURL(type,q);while(d.length>420000&&q>.4){q-=.1;d=c.toDataURL(type,q)}ok(d)};
+  img.onerror=()=>{URL.revokeObjectURL(url);ko(new Error("immagine non leggibile"))};img.src=url})}
+async function uploadMedia(kind,file){
+  if(!file)return;if(!/^image\//.test(file.type)){toast("Scegli un'immagine");return}
+  try{const data=kind==="logo"?await shrinkImage(file,360,360,"image/png"):await shrinkImage(file,1400,600,"image/jpeg");
+    const {error}=await sb.from("bk_media").upsert({venue_id:S.venue.id,kind,data,updated_at:new Date().toISOString()},{onConflict:"venue_id,kind"});
+    if(error){toast("Non caricata: "+error.message);return}S._media=null;toast(kind==="logo"?"Logo caricato":"Foto caricata");settingsExtras()}
+  catch(e){toast("Immagine non leggibile")}
+}
+
+/* ---------- NOTIFICHE SU QUESTO DISPOSITIVO ---------- */
+const pushOK=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window&&!!(window.RUSH_CONFIG||{}).vapidPublicKey;
+function b64uToBytes(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o}
+async function pushSubscription(create){
+  const reg=await navigator.serviceWorker.register("../sw.js",{scope:"../"});await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub&&create)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToBytes(window.RUSH_CONFIG.vapidPublicKey)});
+  return sub;
+}
+const pushKey=()=>"bookin-push-"+S.venue.id;
+async function pushEnable(){
+  if(!pushOK()){toast("Questo browser non supporta le notifiche");return}
+  const perm=await Notification.requestPermission();if(perm!=="granted"){toast("Notifiche non permesse: attivale nelle impostazioni del browser");return}
+  try{const sub=await pushSubscription(true);const j=sub.toJSON();
+    const {error}=await sb.rpc("bk_push_register",{p_venue:S.venue.id,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+    if(error)throw error;localStorage.setItem(pushKey(),"1");toast("Notifiche attive su questo dispositivo");settingsExtras()}
+  catch(e){toast("Notifiche non attivate: "+(e.message||e))}
+}
+async function pushDisable(){
+  try{const sub=await pushSubscription(false);if(sub)await sb.rpc("bk_push_unregister",{p_venue:S.venue.id,p_endpoint:sub.endpoint})}catch(e){}
+  localStorage.removeItem(pushKey());toast("Notifiche disattivate su questo dispositivo");settingsExtras();
+}
+
 /* ---------- IMPOSTAZIONI ---------- */
+const staffLink=()=>location.origin+location.pathname.replace(/index\.html$/,"")+"?staff="+S.venue.staff_key;
+const chLink=c=>pubLink().replace("prenota.html#","prenota.html?c="+c+"#");
+const btnCode=()=>'<a href="'+chLink("sito")+'" style="display:inline-block;padding:14px 26px;border-radius:999px;background:'+(set().accent||"#111827")+';color:#fff;font:600 16px/1 system-ui,sans-serif;text-decoration:none">Prenota un tavolo</a>';
+async function settingsExtras(){
+  const box=$("#set-extras");if(!box)return;
+  const [d,m,c]=await Promise.all([sb.from("bk_staff_devices").select("*").eq("venue_id",S.venue.id).order("created_at"),
+    S._media?Promise.resolve({data:S._media}):sb.from("bk_media").select("kind,data").eq("venue_id",S.venue.id),
+    sb.rpc("bk_push_count",{p_venue:S.venue.id})]);
+  S._media=m.data||[];const md=k=>(S._media.find(x=>x.kind===k)||{}).data;
+  const lg=$("#media-logo"),cv=$("#media-cover");
+  if(lg)lg.innerHTML=md("logo")?'<img src="'+md("logo")+'" alt="Logo">':'<div class="ph">Nessun logo</div>';
+  if(cv)cv.innerHTML=md("cover")?'<img class="cov" src="'+md("cover")+'" alt="Foto">':'<div class="ph">Nessuna foto</div>';
+  ["logo","cover"].forEach(k=>{const b=$("#mdel-"+k);if(b)b.hidden=!md(k)});
+  const dv=$("#staff-devices");if(dv){const list=d.data||[];dv.innerHTML=list.length?list.map(x=>'<div class="devrow"><b style="font-weight:600">'+esc(x.name||"Dispositivo")+'</b><span class="muted" style="font-size:13px">collegato il '+new Date(x.created_at).toLocaleDateString("it-IT")+'</span><span class="spacer"></span><button class="btn small ghost danger" data-act="dev-del" data-id="'+x.id+'">Scollega</button></div>').join(""):'<p class="muted" style="margin:4px 0">Nessun dispositivo collegato.</p>'}
+  const ps=$("#push-state");if(ps){const on=localStorage.getItem(pushKey())==="1";const n=c.data||0;
+    ps.innerHTML='<div class="swrow">'+(pushOK()?(on?'<button class="btn onday" data-act="push-off" role="switch" aria-checked="true">Notifiche attive su questo dispositivo<span class="sw sm on"><i></i></span></button>':'<button class="btn onday neutral off" data-act="push-on" role="switch" aria-checked="false">Notifiche spente su questo dispositivo<span class="sw sm"><i></i></span></button>'):'<span class="muted">Questo browser non supporta le notifiche.</span>')+
+      '<span class="muted" style="font-size:13px">'+n+' dispositiv'+(n===1?"o riceve":"i ricevono")+' gli avvisi</span></div>'}
+}
 const pubLink=()=>location.origin+location.pathname.replace(/index\.html$/,"").replace(/\/?$/,"/")+"prenota.html#"+S.venue.slug;
 function settingsPage(){
   const v=S.venue,s=set();
@@ -965,7 +1230,27 @@ function settingsPage(){
     '<div class="row" style="align-items:center"><input class="i" readonly value="'+esc(pubLink())+'" id="pub-link"><button class="btn small dark" data-act="copy-link" style="flex:none">Copia</button><a class="btn small" href="'+esc(pubLink())+'" target="_blank" rel="noopener" style="flex:none">Apri</a></div>'+
     '<div class="grid2" style="margin-top:6px"><div><label class="f">Nome del locale</label><input class="i" data-v="name" value="'+esc(v.name)+'"></div><div><label class="f">Telefono</label><input class="i" data-s="phone" value="'+esc(s.phone||"")+'"></div></div>'+
     '<div class="grid2"><div><label class="f">Indirizzo</label><input class="i" data-s="address" value="'+esc(s.address||"")+'"></div><div><label class="f">Massimo persone online</label><input class="i" type="number" min="1" max="40" data-sn="maxPartyOnline" value="'+(s.maxPartyOnline||8)+'"></div></div>'+
-    '<label class="f">Messaggio sulla pagina</label><textarea class="i" data-s="publicMessage" maxlength="300" placeholder="Es. Per gruppi oltre 8 persone chiamateci">'+esc(s.publicMessage||"")+'</textarea></div>';
+    '<label class="f">Messaggio sulla pagina</label><textarea class="i" data-s="publicMessage" maxlength="300" placeholder="Es. Per gruppi oltre 8 persone chiamateci">'+esc(s.publicMessage||"")+'</textarea>'+
+    '<label class="f" style="margin-top:18px">Un link per ogni canale</label><p class="help" style="margin:0 0 6px">Così nelle statistiche vedi quante prenotazioni porta ognuno.</p><div class="chlinks">'+
+      [["google","Google Maps"],["instagram","Instagram"],["facebook","Facebook"],["sito","Sito web"]].map(([c,n])=>'<div class="row"><b>'+n+'</b><input class="i" readonly value="'+esc(chLink(c))+'" aria-label="Link per '+n+'"><button class="btn small" data-act="copy-ch" data-ch="'+c+'" style="flex:none">Copia</button></div>').join("")+'</div>'+
+    '<label class="f" style="margin-top:18px">Pulsante per il sito</label><p class="help" style="margin:0 0 6px">Dai questo codice a chi gestisce il sito: mostra un pulsante «Prenota un tavolo».</p><div class="row" style="align-items:center"><input class="i" readonly value="'+esc(btnCode())+'" aria-label="Codice del pulsante"><button class="btn small" data-act="copy-btn" style="flex:none">Copia codice</button></div>'+
+    '<label class="f" style="margin-top:18px">Logo, foto e colore</label><div class="media">'+
+      '<div class="mbx"><b style="font-size:14px">Logo</b><div id="media-logo"><div class="ph">…</div></div><div class="row" style="margin:0"><label class="btn small" style="flex:none">Carica<input type="file" accept="image/*" data-media="logo" hidden></label><button class="btn small ghost danger" data-act="media-del" data-kind="logo" id="mdel-logo" hidden>Togli</button></div></div>'+
+      '<div class="mbx"><b style="font-size:14px">Foto di copertina</b><div id="media-cover"><div class="ph">…</div></div><div class="row" style="margin:0"><label class="btn small" style="flex:none">Carica<input type="file" accept="image/*" data-media="cover" hidden></label><button class="btn small ghost danger" data-act="media-del" data-kind="cover" id="mdel-cover" hidden>Togli</button></div></div>'+
+      '<div class="mbx"><b style="font-size:14px">Colore dei pulsanti</b><input type="color" data-s="accent" value="'+esc(s.accent||"#111827")+'" style="width:100%;height:46px;border:0;background:none;cursor:pointer" aria-label="Colore dei pulsanti"></div></div></div>';
+  // 5. email
+  h+='<div class="sec" id="set-extras"><h3>5 · Email ai clienti</h3><p class="help">Conferma subito dopo la prenotazione, promemoria il giorno prima con «Confermo / Annullo». Partono solo dopo aver collegato il dominio email (vedi guida).</p>'+
+    '<div class="swrow"><button class="btn onday neutral'+(s.emailsOn?"":" off")+'" data-act="emails-toggle" role="switch" aria-checked="'+!!s.emailsOn+'">'+(s.emailsOn?"Email attive":"Email spente")+'<span class="sw sm'+(s.emailsOn?" on":"")+'"><i></i></span></button>'+
+      '<button class="btn onday neutral'+(s.remindersOn===false?" off":"")+'" data-act="rem-toggle" role="switch" aria-checked="'+(s.remindersOn!==false)+'">Promemoria il giorno prima<span class="sw sm'+(s.remindersOn===false?"":" on")+'"><i></i></span></button></div>'+
+    '<div class="grid2"><div><label class="f">Email del locale (per le risposte dei clienti)</label><input class="i" type="email" data-s="replyTo" value="'+esc(s.replyTo||"")+'" placeholder="info@tuolocale.be"></div>'+
+      '<div><label class="f">Link per lasciare una recensione Google</label><input class="i" type="url" data-s="reviewUrl" value="'+esc(s.reviewUrl||"")+'" placeholder="https://g.page/r/…/review"></div></div>'+
+    '<div class="swrow"><button class="btn onday neutral'+(s.reviewOn?"":" off")+'" data-act="review-toggle" role="switch" aria-checked="'+!!s.reviewOn+'">Email il giorno dopo per chiedere una recensione<span class="sw sm'+(s.reviewOn?" on":"")+'"><i></i></span></button></div>'+
+  // 6. notifiche
+    '<h3 style="margin-top:26px">6 · Avvisi delle nuove prenotazioni online</h3><p class="help">Una notifica sul telefono o sull\'iPad per ogni prenotazione online. Su iPhone e iPad prima aggiungi Book-in alla schermata Home (Condividi → Aggiungi alla schermata Home) e aprila da lì.</p><div id="push-state"></div>'+
+  // 7. staff
+    '<h3 style="margin-top:26px">7 · Accesso per lo staff</h3><p class="help">Apri questo link sull\'iPad della sala o sul telefono di un collaboratore: potrà gestire prenotazioni e clienti, ma non vedrà impostazioni e statistiche.</p>'+
+    '<div class="row" style="align-items:center"><input class="i" readonly value="'+esc(staffLink())+'" aria-label="Link per lo staff"><button class="btn small dark" data-act="staff-copy" style="flex:none">Copia</button><button class="btn small ghost" data-act="staff-regen" style="flex:none">Nuovo link</button></div>'+
+    '<div id="staff-devices" style="margin-top:10px"></div></div>';
   // avanzate
   const upcoming=S.closures.filter(c=>c.day>=today());
   h+='<details class="sec"'+(S._adv?" open":"")+' id="adv"><summary style="cursor:pointer;font-weight:600;font-size:17px">Altre opzioni</summary>'+
@@ -1025,14 +1310,14 @@ document.addEventListener("click",async e=>{
   if(!e.target.closest(".search")){const q=$("#qres");if(q)q.innerHTML=""}
   if(M&&e.target.closest("#mlayer")){
     if(tfClick(e,"m-tf",()=>M.r.tags,v=>{M.r.tags=v},"data-mtag"))return;
-    const mtb=e.target.closest("[data-mtable]");if(mtb){const id=mtb.dataset.mtable;M.sel=M.sel.includes(id)?M.sel.filter(x=>x!==id):[...M.sel,id];drawModal();return}
+    const mtb=e.target.closest("[data-mtable]");if(mtb){if(mtb.classList.contains("blocked")){toast("Tavolo bloccato: sbloccalo dalla Sala");return}const id=mtb.dataset.mtable;M.sel=M.sel.includes(id)?M.sel.filter(x=>x!==id):[...M.sel,id];drawModal();return}
     const ma=e.target.closest("[data-marea]");if(ma){M.area=ma.dataset.marea;drawModal();return}
     const pk=e.target.closest("[data-pick]");if(pk){readModal();const g=S.guests[pk.dataset.pick];M.guest=g;M.r.guest_id=g.id;M.gf={first_name:g.first_name,last_name:g.last_name,phone:g.phone,email:g.email};drawModal();return}
     if(!a)return;const act=a.dataset.act;
     if(act==="m-close"){closeModal();return}
     if(act==="m-review"){readModal();M.r.table_auto=false;drawModal();return}
     if(act==="m-guest-clear"){M.guest=null;M.r.guest_id=null;M.gf={first_name:"",last_name:"",phone:"",email:""};readModal();M.gf={first_name:"",last_name:"",phone:"",email:""};drawModal();return}
-    if(act==="m-cancel"||act==="m-noshow"){const id=M.r.id,stt=act==="m-cancel"?"annullata":"no_show";closeModal();await saveRes(id,{status:stt});toast(stt==="annullata"?"Prenotazione annullata":"Segnata come no-show");return}
+    if(act==="m-cancel"||act==="m-noshow"){const id=M.r.id,stt=act==="m-cancel"?"annullata":"no_show";closeModal();await setStatusUndo(id,stt);return}
     if(act==="m-map"){await enterMap();return}
     if(act==="m-cal"){const d=$("#m-day");if(e.target!==d){e.preventDefault();try{d.showPicker()}catch(_){d.focus()}}return}
     if(act==="m-back"){M.step=null;M.seatOnConfirm=false;drawModal();return}
@@ -1040,7 +1325,8 @@ document.addEventListener("click",async e=>{
     if(act==="m-save"){if(M.isNew&&S.tables.length&&ACTIVE.includes(M.r.status)){await enterMap();return}
       a.disabled=true;await saveModal();if(M&&a.isConnected)a.disabled=false;return}
     if(act==="m-delete"){if(!confirm("Eliminare definitivamente questa prenotazione? Se il cliente non viene, usa «No-show»."))return;
-      const {error}=await sb.from("bk_reservations").delete().eq("id",M.r.id);if(error){toast("Non eliminata");return}closeModal();await loadDay();render();toast("Eliminata");return}
+      const copy=S.res.find(x=>x.id===M.r.id);const {error}=await sb.from("bk_reservations").delete().eq("id",M.r.id);if(error){toast("Non eliminata");return}closeModal();await loadDay();render();
+      toast("Eliminata",copy?async()=>{const {error:e2}=await sb.from("bk_reservations").insert(copy);if(e2){toast("Non ripristinata");return}await loadDay();render();toast("Ripristinata")}:null);return}
     return;
   }
   const op=e.target.closest("[data-open]");if(op&&!a){const r=S.res.find(x=>x.id===op.dataset.open);if(r)openRes(r);return}
@@ -1057,7 +1343,7 @@ document.addEventListener("click",async e=>{
   if(!a)return;
   const act=a.dataset.act;
   if(act.startsWith("login-")){e.preventDefault();if(act==="login-reset"){const em=prompt("La tua email:");if(em){await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});alert("Se l'email esiste, riceverai un link per cambiare la password.")}return}renderLogin(act==="login-up"?"up":"in");return}
-  if(act==="menu"){$("#menu").innerHTML='<div class="menu"><div class="muted" style="padding:8px 12px;font-size:13px">'+esc(S.user.email||"")+'</div><a href="#impostazioni">Impostazioni</a><button data-act="logout">Esci</button></div>';return}
+  if(act==="menu"){$("#menu").innerHTML='<div class="menu"><div class="muted" style="padding:8px 12px;font-size:13px">'+esc(S.user.is_anonymous?"Dispositivo dello staff":(S.user.email||""))+'</div>'+(S.isAdmin?'<a href="#impostazioni">Impostazioni</a>':'')+'<button data-act="logout">Esci</button></div>';return}
   if(act==="logout"){e.preventDefault();await sb.auth.signOut();location.hash="";S.venue=null;renderLogin();return}
   if(act==="prev"||act==="next"||act==="today"){const step=S.mode==="week"&&S.page==="today"?7:1;S.day=act==="today"?today():addDays(S.day,act==="prev"?-step:step);S._scrolled=false;S.floorT=null;await loadDay();render();return}
   if(act==="new-res"){openRes(null,{});return}
@@ -1071,7 +1357,7 @@ document.addEventListener("click",async e=>{
     if(to==="seduta"){await seatNow(r);return}
     if(to==="arrivata"){await saveRes(r.id,{status:"arrivata",arrived_at:r.arrived_at&&cur==="seduta"?r.arrived_at:new Date().toISOString(),seated_at:null});toast(guestName(S.guests[r.guest_id])+" è arrivato");return}
     await saveRes(r.id,{status:"prenotata",arrived_at:null,seated_at:null});toast("Di nuovo prenotato");return}
-  if(act==="free"){const r=S.res.find(x=>x.id===a.dataset.id);if(r){await saveRes(r.id,{status:"finita",finished_at:new Date().toISOString()});toast("Tavolo "+tableNames(r.table_ids)+" libero")}return}
+  if(act==="free"){const r=S.res.find(x=>x.id===a.dataset.id);if(r)await freeRes(r);return}
   if(act==="sugg-later"){if(SUG)S.dismissed[SUG.k]=1;render();return}
   if(act==="sugg-do"){if(SUG){const s=SUG;S.dismissed[s.k]=1;await s.act()}return}
   if(act==="ft-now"){S.floorT=nowMin();render();return}
@@ -1085,6 +1371,21 @@ document.addEventListener("click",async e=>{
   if(act==="online-toggle"){const open=set().onlineOpen!==false;
     if(open&&!confirm("Chiudere le prenotazioni online? I clienti non potranno più prenotare dalla pagina (e in futuro da Google e dal sito) finché non le riapri."))return;
     if(await saveSetting("onlineOpen",!open)){render();toast(open?"Prenotazioni online chiuse":"Prenotazioni online aperte")}return}
+  if(act==="print"){printDay();return}
+  if(act==="setup-create"){a.disabled=true;await setupCreate();return}
+  if(act==="g-export"){exportGuests();return}
+  if(act==="stat-prev"||act==="stat-next"||act==="stat-now"){S.statMonth=act==="stat-now"?monthKey(today()):monthKey(addDays(S.statMonth+"-15",act==="stat-prev"?-30:30));await loadStatMonth();render();return}
+  if(act==="copy-ch"){const l=chLink(a.dataset.ch);try{await navigator.clipboard.writeText(l);toast("Link copiato")}catch(err){prompt("Link:",l)}return}
+  if(act==="copy-btn"){try{await navigator.clipboard.writeText(btnCode());toast("Codice copiato")}catch(err){prompt("Codice:",btnCode())}return}
+  if(act==="staff-copy"){try{await navigator.clipboard.writeText(staffLink());toast("Link per lo staff copiato")}catch(err){prompt("Link per lo staff:",staffLink())}return}
+  if(act==="staff-regen"){if(!confirm("Creare un nuovo link? Quello vecchio smette di funzionare (i dispositivi già collegati restano collegati)."))return;await saveVenue({staff_key:crypto.randomUUID()});render();return}
+  if(act==="dev-del"){if(!confirm("Scollegare questo dispositivo? Non potrà più vedere le prenotazioni."))return;const {error}=await sb.from("bk_staff_devices").delete().eq("id",a.dataset.id);toast(error?"Non riuscito":"Dispositivo scollegato");settingsExtras();return}
+  if(act==="media-del"){const {error}=await sb.from("bk_media").delete().eq("venue_id",S.venue.id).eq("kind",a.dataset.kind);S._media=null;toast(error?"Non riuscito":"Immagine tolta");settingsExtras();return}
+  if(act==="emails-toggle"){const on=!set().emailsOn;await saveVenue({settings:{...set(),emailsOn:on,emailsOnSince:on?new Date().toISOString():set().emailsOnSince||null}});render();return}
+  if(act==="rem-toggle"){await saveSetting("remindersOn",set().remindersOn===false);render();return}
+  if(act==="review-toggle"){const on=!set().reviewOn;if(on&&!/^https:\/\//.test(set().reviewUrl||"")){toast("Prima incolla il link per le recensioni Google");return}await saveSetting("reviewOn",on);render();return}
+  if(act==="push-on"){await pushEnable();return}
+  if(act==="push-off"){await pushDisable();return}
   if(act==="copy-link"){try{await navigator.clipboard.writeText(pubLink());toast("Link per i clienti copiato")}catch(err){prompt("Link per i clienti:",pubLink())}return}
   if(act==="dur-add"){const d={...(set().durations||{})};let k=2;while(d[k])k+=2;d[k]=90;await saveSetting("durations",d);render();return}
   if(act==="dur-del"){const arr=Object.entries(set().durations||{}).sort((x,y)=>+x[0]-+y[0]);arr.splice(+a.dataset.i,1);await saveSetting("durations",Object.fromEntries(arr));render();return}
@@ -1107,7 +1408,9 @@ document.addEventListener("toggle",e=>{if(e.target.id==="adv")S._adv=e.target.op
 document.addEventListener("change",async e=>{
   const el=e.target;
   if(el.id==="day-pick"&&el.value){S.day=el.value;S._scrolled=false;S.floorT=null;await loadDay();render();return}
-  if(el.id==="venue-sel"){S.venue=S.venues.find(v=>v.id===el.value);localStorage.setItem("bookin-venue",S.venue.id);await loadVenueData();await loadDay();render();return}
+  if(el.id==="venue-sel"){S.venue=S.venues.find(v=>v.id===el.value);localStorage.setItem("bookin-venue",S.venue.id);await loadRole();await loadVenueData();await loadDay();subscribeLive();render();return}
+  if(el.id==="day-note"){await saveDayNote(el.value.trim());return}
+  if(el.dataset.media){await uploadMedia(el.dataset.media,el.files&&el.files[0]);el.value="";return}
   if(el.dataset.v){await saveVenue({[el.dataset.v]:el.value.trim()});render();return}
   if(el.dataset.s){await saveSetting(el.dataset.s,el.value.trim());return}
   if(el.dataset.sn){const n=Math.max(+el.min||0,Math.min(+el.max||9999,Math.round(+el.value||0)));el.value=n;await saveSetting(el.dataset.sn,n);return}
@@ -1129,6 +1432,7 @@ document.addEventListener("input",e=>{
   if(e.target.id==="q"){S.q=e.target.value;drawSearch()}
 });
 document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.id==="day-note"){e.preventDefault();e.target.blur();return}
   if(e.key==="Enter"&&e.target.id==="q"){e.preventDefault();const first=document.querySelector("#qres [data-guest]");if(first)openGuest(first.dataset.guest);return}
   if(e.key==="Escape"){if($("#glayer"))$("#glayer").remove();else if(M)closeModal();return}
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||M||$("#glayer")||!S.venue)return;
@@ -1136,8 +1440,8 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="t"||e.key==="T"){S.day=today();S._scrolled=false;loadDay().then(render)}
   else if(e.key==="/"){e.preventDefault();const q=$("#q");if(q)q.focus()}
 });
-setInterval(async()=>{if(!S.venue||!["today","all","floor"].includes(S.page)||document.hidden||M||$("#glayer")||document.querySelector(".card.drag")||document.activeElement.id==="q")return;await loadDay();render()},20000);
-document.addEventListener("visibilitychange",async()=>{if(!document.hidden&&S.venue&&!M){await loadDay();render()}});
+setInterval(async()=>{if(!S.venue||!["today","all","floor"].includes(S.page)||document.hidden||M||$("#glayer")||document.querySelector(".card.drag")||$("#tlayer")||busyTyping())return;await loadDay();render()},20000);
+document.addEventListener("visibilitychange",async()=>{if(!document.hidden&&S.venue&&!M&&!busyTyping()&&["today","floor"].includes(S.page)){await loadDay();render()}});
 start();
 </script>
 </body>

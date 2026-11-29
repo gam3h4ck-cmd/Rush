@@ -94,6 +94,8 @@ table.grid thead th{position:sticky;top:0;background:var(--surface);font-size:13
 table.grid thead th .d{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--ink);display:block}
 table.grid thead th.today{box-shadow:inset 0 3px 0 var(--accent)}
 table.grid thead th.today .d{color:var(--accent)}
+.bkcov{display:inline-flex;align-items:center;gap:3px;margin-top:3px;font-size:11.5px;font-weight:700;color:#3b5bdb;background:#eef1ff;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.dbtn .bkcov{display:block;margin:2px auto 0;padding:0 5px;font-size:10px;width:max-content}
 table.grid th.name,table.grid td.name{position:sticky;left:0;background:var(--surface);z-index:1;width:210px;min-width:210px;padding:8px 10px}
 table.grid thead th.name{z-index:2}
 tr.group td{background:var(--bg);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.12em;padding:6px 10px;color:var(--muted)}
@@ -500,6 +502,7 @@ let srvShifts={}, srvStaff={}, srvOrg="";
 let dayIdx=null;
 let reqs=[], avail={}, availWeeks={}, reqReady=false;
 let swaps=[], swapReady=false;   // cambi turno tra colleghi
+let bkCov={};   // coperti previsti da Book-in: giorno -> {l: pranzo, d: cena}
 // badgeuse: timbrature del mese mostrato, PIN, tablet. ready: null = da caricare, false = database non aggiornato
 let att={ready:null,loading:false,month:"",punches:[],pins:{},kiosks:[],at:0};   // richieste ferie/giorni liberi e disponibilità studenti
 const isMobile=()=>window.innerWidth<700;
@@ -622,6 +625,13 @@ async function loadExtra(){
       oday:x.other_day?String(x.other_day).slice(0,10):"",ostart:x.other_start||"",oend:x.other_end||"",note:x.note||"",status:x.status,adminNote:x.admin_note||"",createdAt:x.created_at,colleagueAt:x.colleague_at,decidedAt:x.decided_at}));
     swapReady=true;
   }catch(e){console.warn("Cambi turno non disponibili",e);swaps=[];swapReady=false}
+  try{
+    // coperti prenotati su Book-in (stesso account): pranzo prima delle 16, cena dopo
+    const from=ymd(addDays(new Date(),-14)),to=ymd(addDays(new Date(),90));
+    const {data,error}=await sb.from("bk_reservations").select("day,start_min,party,status").gte("day",from).lte("day",to).limit(10000);
+    if(error)throw error;
+    bkCov={};for(const r of data||[]){if(["annullata","no_show","attesa"].includes(r.status))continue;const k=String(r.day).slice(0,10);const c=bkCov[k]||(bkCov[k]={l:0,d:0});if(r.start_min<960)c.l+=r.party;else c.d+=r.party}
+  }catch(e){bkCov={}}
 }
 function setStatus(kind,text){
   const el=document.getElementById("status");
@@ -749,6 +759,9 @@ function render(){
   main.innerHTML=html;
   renderClipbar();
 }
+function covHtml(i,mobile){const c=bkCov[ymd(addDays(curMonday,i))];if(!c||!(c.l+c.d))return "";
+  const t="Coperti prenotati su Book-in: pranzo "+c.l+" · cena "+c.d;
+  return mobile?'<small class="bkcov" title="'+t+'">'+(c.l+c.d)+' cop.</small>':'<span class="bkcov" title="'+t+'"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/></svg>'+(c.l?c.l+" / ":"")+c.d+' cop.</span>'}
 function weekHeader(){
   const k=curKey(),m=curMonday,e=addDays(m,6);
   return '<div class="weeknav"><button class="icon-btn" data-act="prev" aria-label="Settimana precedente">‹</button>'+
@@ -771,7 +784,7 @@ function viewPlanning(){
     '<div class="tile"><div class="lbl">Budget settimanale</div><div class="val num">'+(s.budget>0?Math.round(pct*100)+"%":"—")+'</div><div class="hint">'+(s.budget>0?eur(st.totC)+" su "+eur(s.budget):'Imposta un budget')+'</div>'+(s.budget>0?'<div class="bar '+bcls+'"><i style="width:'+Math.min(100,pct*100)+'%"></i></div>':"")+'</div>'+
   '</div>';
   const todayKey=weekKey(mondayOf(today))===k?(today.getDay()+6)%7:-1;
-  h+='<div class="panel gridwrap"><table class="grid"><thead><tr><th class="name">'+legendHtml()+'</th>'+DAYS.map((d,i)=>'<th class="'+(i===todayKey?"today":"")+'"><span class="d">'+d+' '+addDays(curMonday,i).getDate()+'</span><span class="num">'+hrs(st.dayH[i])+'</span>'+dayActs(i,false)+'</th>').join("")+'<th class="tot"><span class="d">Totale</span><span class="num">'+hrs(st.totH)+'</span></th></tr></thead><tbody>';
+  h+='<div class="panel gridwrap"><table class="grid"><thead><tr><th class="name">'+legendHtml()+'</th>'+DAYS.map((d,i)=>'<th class="'+(i===todayKey?"today":"")+'"><span class="d">'+d+' '+addDays(curMonday,i).getDate()+'</span><span class="num">'+hrs(st.dayH[i])+'</span>'+covHtml(i,false)+dayActs(i,false)+'</th>').join("")+'<th class="tot"><span class="d">Totale</span><span class="num">'+hrs(st.totH)+'</span></th></tr></thead><tbody>';
   for(const role of Object.keys(ROLES)){
     const ppl=cfg.staff.filter(p=>p.role===role);if(!ppl.length)continue;
     h+='<tr class="group g-'+role+'"><td class="name">'+ROLES[role]+'</td>'+'<td></td>'.repeat(7)+'<td class="tot"></td></tr>';
@@ -845,7 +858,7 @@ function viewPlanningMobile(k,st,s){
   h+=legendHtml();
   h+='<div class="daystrip" role="tablist" aria-label="Giorno">'+DAYS.map((n,i)=>{
     const f=false;
-    return '<button role="tab" class="dbtn'+(i===d?" on":"")+'" aria-selected="'+(i===d)+'" data-act="day" data-d="'+i+'"><span>'+n+'</span><b>'+addDays(curMonday,i).getDate()+'</b><small>'+(st.dayH[i]?hrs(st.dayH[i]):"—")+'</small>'+(f?'<i class="fdot"></i>':"")+'</button>'}).join("")+'</div>';
+    return '<button role="tab" class="dbtn'+(i===d?" on":"")+'" aria-selected="'+(i===d)+'" data-act="day" data-d="'+i+'"><span>'+n+'</span><b>'+addDays(curMonday,i).getDate()+'</b><small>'+(st.dayH[i]?hrs(st.dayH[i]):"—")+'</small>'+covHtml(i,true)+(f?'<i class="fdot"></i>':"")+'</button>'}).join("")+'</div>';
   h+='<div class="panel"><div class="hd"><h3>'+DAYS_LONG[d]+' '+fmtDay(addDays(curMonday,d))+'</h3><span class="spacer"></span><span class="num">'+hrs(st.dayH[d])+' · '+eur(st.dayC[d])+'</span>'+dayActs(d,true)+'</div>';
   for(const role of Object.keys(ROLES)){
     const ppl=cfg.staff.filter(p=>p.role===role);if(!ppl.length)continue;

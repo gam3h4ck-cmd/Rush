@@ -126,6 +126,73 @@ alter table public.bk_reservations add column if not exists table_auto boolean n
 create index if not exists bk_res_day_idx on public.bk_reservations (venue_id, day);
 create index if not exists bk_res_guest_idx on public.bk_reservations (guest_id);
 
+-- canale (google, instagram, sito…), lingua del cliente, email e notifiche già inviate
+alter table public.bk_reservations add column if not exists channel text not null default '' check (char_length(channel) <= 20);
+alter table public.bk_reservations add column if not exists lang text not null default '' check (char_length(lang) <= 5);
+alter table public.bk_reservations add column if not exists confirmed_at timestamptz;
+alter table public.bk_reservations add column if not exists confirm_sent_at timestamptz;
+alter table public.bk_reservations add column if not exists reminder_sent_at timestamptz;
+alter table public.bk_reservations add column if not exists review_sent_at timestamptz;
+alter table public.bk_reservations add column if not exists push_sent_at timestamptz;
+-- consenso a ricevere novità dal locale (facoltativo, dalla pagina pubblica)
+alter table public.bk_guests add column if not exists marketing_ok boolean not null default false;
+alter table public.bk_guests add column if not exists marketing_at timestamptz;
+-- link segreto per collegare i dispositivi dello staff
+alter table public.bk_venues add column if not exists staff_key uuid not null default gen_random_uuid();
+
+-- nota del giorno (briefing)
+create table if not exists public.bk_day_notes (
+  venue_id    uuid not null references public.bk_venues(id) on delete cascade,
+  day         date not null,
+  note        text not null default '' check (char_length(note) <= 500),
+  updated_at  timestamptz not null default now(),
+  primary key (venue_id, day)
+);
+
+-- tavoli bloccati per un giorno o per un turno (rotti, tenuti per il titolare…)
+create table if not exists public.bk_blocks (
+  id          uuid primary key default gen_random_uuid(),
+  venue_id    uuid not null references public.bk_venues(id) on delete cascade,
+  table_id    uuid not null references public.bk_tables(id) on delete cascade,
+  day         date not null,
+  shift_id    uuid references public.bk_shifts(id) on delete cascade,
+  note        text not null default '' check (char_length(note) <= 200),
+  created_at  timestamptz not null default now()
+);
+create index if not exists bk_blocks_idx on public.bk_blocks (venue_id, day);
+
+-- logo e foto della pagina pubblica (immagini già ridotte dall'app)
+create table if not exists public.bk_media (
+  venue_id    uuid not null references public.bk_venues(id) on delete cascade,
+  kind        text not null check (kind in ('logo','cover')),
+  data        text not null check (data ~ '^data:image/(png|jpeg|webp);base64,' and char_length(data) <= 450000),
+  updated_at  timestamptz not null default now(),
+  primary key (venue_id, kind)
+);
+
+-- dispositivi dello staff collegati con il link (iPad della sala, telefoni)
+create table if not exists public.bk_staff_devices (
+  id          uuid primary key default gen_random_uuid(),
+  venue_id    uuid not null references public.bk_venues(id) on delete cascade,
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  name        text not null default '' check (char_length(name) <= 60),
+  created_at  timestamptz not null default now(),
+  last_seen   timestamptz not null default now(),
+  unique (venue_id, user_id)
+);
+
+-- dispositivi che ricevono le notifiche delle nuove prenotazioni online
+create table if not exists public.bk_push_subs (
+  id          uuid primary key default gen_random_uuid(),
+  venue_id    uuid not null references public.bk_venues(id) on delete cascade,
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  endpoint    text not null check (endpoint ~ '^https://' and char_length(endpoint) <= 1000),
+  p256dh      text not null check (char_length(p256dh) between 80 and 100),
+  auth        text not null check (char_length(auth) between 16 and 30),
+  created_at  timestamptz not null default now(),
+  unique (venue_id, endpoint)
+);
+
 -- ---------- Sicurezza: ogni locale vede solo i propri dati ----------
 
 create or replace function public.bk_is_venue_admin(p_venue uuid)
@@ -136,6 +203,15 @@ as $$
                  where v.id = p_venue and public.is_org_admin(v.org_id));
 $$;
 
+-- admin oppure dispositivo dello staff collegato a questo locale
+create or replace function public.bk_is_venue_staff(p_venue uuid)
+returns boolean language sql stable security definer
+set search_path = public
+as $$
+  select public.bk_is_venue_admin(p_venue)
+      or exists (select 1 from public.bk_staff_devices d where d.venue_id = p_venue and d.user_id = auth.uid());
+$$;
+
 alter table public.bk_venues enable row level security;
 alter table public.bk_areas enable row level security;
 alter table public.bk_tables enable row level security;
@@ -144,6 +220,11 @@ alter table public.bk_shifts enable row level security;
 alter table public.bk_closures enable row level security;
 alter table public.bk_guests enable row level security;
 alter table public.bk_reservations enable row level security;
+alter table public.bk_day_notes enable row level security;
+alter table public.bk_blocks enable row level security;
+alter table public.bk_media enable row level security;
+alter table public.bk_staff_devices enable row level security;
+alter table public.bk_push_subs enable row level security;
 
 drop policy if exists bk_venues_admin on public.bk_venues;
 create policy bk_venues_admin on public.bk_venues for all to authenticated
@@ -152,10 +233,47 @@ create policy bk_venues_admin on public.bk_venues for all to authenticated
 do $$
 declare t text;
 begin
-  foreach t in array array['bk_areas','bk_tables','bk_combos','bk_shifts','bk_closures','bk_guests','bk_reservations'] loop
+  foreach t in array array['bk_areas','bk_tables','bk_combos','bk_shifts','bk_closures','bk_guests','bk_reservations','bk_day_notes','bk_blocks','bk_media','bk_staff_devices'] loop
     execute format('drop policy if exists %I on public.%I', t || '_admin', t);
     execute format('create policy %I on public.%I for all to authenticated using (public.bk_is_venue_admin(venue_id)) with check (public.bk_is_venue_admin(venue_id))', t || '_admin', t);
   end loop;
+  -- lo staff vede sala, tavoli, turni e chiusure, ma non li modifica
+  foreach t in array array['bk_areas','bk_tables','bk_combos','bk_shifts','bk_closures'] loop
+    execute format('drop policy if exists %I on public.%I', t || '_staff', t);
+    execute format('create policy %I on public.%I for select to authenticated using (public.bk_is_venue_staff(venue_id))', t || '_staff', t);
+  end loop;
+  -- lo staff gestisce clienti e prenotazioni (senza eliminarli), note del giorno e tavoli bloccati
+  foreach t in array array['bk_guests','bk_reservations'] loop
+    execute format('drop policy if exists %I on public.%I', t || '_staff', t);
+    execute format('drop policy if exists %I on public.%I', t || '_staff_ins', t);
+    execute format('drop policy if exists %I on public.%I', t || '_staff_upd', t);
+    execute format('create policy %I on public.%I for select to authenticated using (public.bk_is_venue_staff(venue_id))', t || '_staff', t);
+    execute format('create policy %I on public.%I for insert to authenticated with check (public.bk_is_venue_staff(venue_id))', t || '_staff_ins', t);
+    execute format('create policy %I on public.%I for update to authenticated using (public.bk_is_venue_staff(venue_id)) with check (public.bk_is_venue_staff(venue_id))', t || '_staff_upd', t);
+  end loop;
+  foreach t in array array['bk_day_notes','bk_blocks'] loop
+    execute format('drop policy if exists %I on public.%I', t || '_staff', t);
+    execute format('create policy %I on public.%I for all to authenticated using (public.bk_is_venue_staff(venue_id)) with check (public.bk_is_venue_staff(venue_id))', t || '_staff', t);
+  end loop;
+end $$;
+
+drop policy if exists bk_venues_staff on public.bk_venues;
+create policy bk_venues_staff on public.bk_venues for select to authenticated
+  using (public.bk_is_venue_staff(id));
+-- un dispositivo vede il proprio collegamento
+drop policy if exists bk_staff_devices_self on public.bk_staff_devices;
+create policy bk_staff_devices_self on public.bk_staff_devices for select to authenticated
+  using (user_id = auth.uid());
+-- le iscrizioni alle notifiche passano solo dalle funzioni bk_push_*
+revoke all on public.bk_push_subs from anon, authenticated;
+
+-- aggiornamento in tempo reale delle prenotazioni su tutti i dispositivi
+do $$ begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime'
+                     and schemaname = 'public' and tablename = 'bk_reservations') then
+    execute 'alter publication supabase_realtime add table public.bk_reservations';
+  end if;
 end $$;
 
 revoke all on public.bk_venues, public.bk_areas, public.bk_tables, public.bk_combos, public.bk_shifts,
@@ -205,7 +323,12 @@ as $$
     where r.venue_id = p_venue and r.day = p_day and r.id is distinct from p_skip
       and r.status not in ('annullata','no_show','finita','attesa')
       and r.table_ids && p_tables
-      and r.start_min < p_start + p_duration and p_start < r.start_min + r.duration);
+      and r.start_min < p_start + p_duration and p_start < r.start_min + r.duration)
+  and not exists (
+    select 1 from public.bk_blocks b
+    left join public.bk_shifts s on s.id = b.shift_id
+    where b.venue_id = p_venue and b.day = p_day and b.table_id = any(p_tables)
+      and (b.shift_id is null or p_start between s.first_min and s.last_min));
 $$;
 
 -- Miglior tavolo (o combinazione) libero: il più piccolo che basta; null se nessuno.
@@ -323,6 +446,10 @@ as $$
     'lang', coalesce(v.settings->>'defaultLang', 'fr'),
     'accent', coalesce(v.settings->>'accent', ''),
     'open', coalesce(v.settings->>'onlineOpen', 'true') <> 'false',
+    'email', coalesce(v.settings->>'replyTo', ''),
+    'emails', coalesce(v.settings->>'emailsOn', 'false') = 'true',
+    'logo', (select m.data from public.bk_media m where m.venue_id = v.id and m.kind = 'logo'),
+    'cover', (select m.data from public.bk_media m where m.venue_id = v.id and m.kind = 'cover'),
     'days', (select coalesce(json_agg(distinct d), '[]'::json) from public.bk_shifts s, unnest(s.days) d where s.venue_id = v.id))
   from public.bk_venues v where v.slug = lower(p_slug) and v.active;
 $$;
@@ -350,9 +477,12 @@ as $$
   from (select regexp_replace(coalesce(p, ''), '[^0-9+]', '', 'g') as x) q;
 $$;
 
+-- (versione con canale, occasione e consenso: sostituisce quella a 10 parametri)
+drop function if exists public.bk_public_book(text, date, int, int, text, text, text, text, text, text);
 create or replace function public.bk_public_book(
   p_slug text, p_day date, p_start int, p_party int,
-  p_first text, p_last text, p_phone text, p_email text, p_note text, p_lang text)
+  p_first text, p_last text, p_phone text, p_email text, p_note text, p_lang text,
+  p_channel text default '', p_tags text[] default '{}', p_marketing boolean default false)
 returns json language plpgsql volatile security definer
 set search_path = public
 as $$
@@ -360,6 +490,8 @@ declare
   v public.bk_venues%rowtype;
   v_phone text := public.bk_norm_phone(p_phone);
   v_email text := lower(trim(coalesce(p_email, '')));
+  v_channel text := left(regexp_replace(lower(coalesce(p_channel, '')), '[^a-z0-9-]', '', 'g'), 20);
+  v_tags text[];
   v_dur int;
   v_tables uuid[];
   v_guest uuid;
@@ -371,6 +503,9 @@ begin
     raise exception 'dati mancanti';
   end if;
   if v_email <> '' and v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'email non valida'; end if;
+  -- solo le occasioni previste dalla pagina pubblica diventano tag
+  select coalesce(array_agg(distinct t), '{}') into v_tags from unnest(coalesce(p_tags, '{}')) t
+   where t in ('Compleanno','Anniversario','Appuntamento','Cena di lavoro','Festa','Laurea','Proposta di matrimonio');
   -- serializza le prenotazioni dello stesso locale per evitare doppie assegnazioni
   perform pg_advisory_xact_lock(hashtext(v.id::text));
   if not exists (select 1 from public.bk_available_times(v.id, p_day, p_party) a where a.start_min = p_start) then
@@ -386,18 +521,43 @@ begin
   v_tables := public.bk_pick_tables(v.id, p_day, p_start, v_dur, p_party, true, null);
   select id into v_guest from public.bk_guests where venue_id = v.id and phone = v_phone order by created_at limit 1;
   if v_guest is null then
-    insert into public.bk_guests(venue_id, first_name, last_name, phone, email, lang)
-    values (v.id, left(trim(p_first), 60), left(trim(coalesce(p_last, '')), 60), v_phone, left(v_email, 120), left(coalesce(p_lang, ''), 5))
+    insert into public.bk_guests(venue_id, first_name, last_name, phone, email, lang, marketing_ok, marketing_at)
+    values (v.id, left(trim(p_first), 60), left(trim(coalesce(p_last, '')), 60), v_phone, left(v_email, 120), left(coalesce(p_lang, ''), 5),
+            coalesce(p_marketing, false), case when coalesce(p_marketing, false) then now() end)
     returning id into v_guest;
   else
     update public.bk_guests set email = case when v_email <> '' then left(v_email, 120) else email end,
-      lang = case when coalesce(p_lang, '') <> '' then left(p_lang, 5) else lang end
+      lang = case when coalesce(p_lang, '') <> '' then left(p_lang, 5) else lang end,
+      marketing_ok = marketing_ok or coalesce(p_marketing, false),
+      marketing_at = case when coalesce(p_marketing, false) and not marketing_ok then now() else marketing_at end
     where id = v_guest;
   end if;
-  insert into public.bk_reservations(venue_id, guest_id, day, start_min, duration, party, table_ids, table_auto, status, source, guest_note)
-  values (v.id, v_guest, p_day, p_start, v_dur, p_party, coalesce(v_tables, '{}'), v_tables is not null, 'prenotata', 'online', left(coalesce(p_note, ''), 500))
+  insert into public.bk_reservations(venue_id, guest_id, day, start_min, duration, party, table_ids, table_auto, status, source, channel, lang, tags, guest_note)
+  values (v.id, v_guest, p_day, p_start, v_dur, p_party, coalesce(v_tables, '{}'), v_tables is not null, 'prenotata', 'online',
+          v_channel, left(coalesce(p_lang, ''), 5), v_tags, left(coalesce(p_note, ''), 500))
   returning * into r;
-  return json_build_object('token', r.manage_token, 'day', r.day, 'start', r.start_min, 'party', r.party, 'name', v.name);
+  return json_build_object('token', r.manage_token, 'day', r.day, 'start', r.start_min, 'party', r.party, 'name', v.name,
+    'emails', coalesce(v.settings->>'emailsOn', 'false') = 'true');
+end;
+$$;
+
+-- Primi giorni con posti liberi (quando il giorno scelto è pieno)
+create or replace function public.bk_public_next(p_slug text, p_party int, p_from date)
+returns json language plpgsql stable security definer
+set search_path = public
+as $$
+declare v public.bk_venues%rowtype; d date; v_first int; v_out json[] := '{}'; v_max int;
+begin
+  select * into v from public.bk_venues where slug = lower(p_slug) and active;
+  if not found then return '[]'::json; end if;
+  v_max := public.bk_setting_int(v.settings, 'maxDaysAhead', 60);
+  d := greatest(p_from + 1, public.bk_now_local()::date);
+  while d <= least(p_from + 31, public.bk_now_local()::date + v_max) and coalesce(array_length(v_out, 1), 0) < 3 loop
+    select min(a.start_min) into v_first from public.bk_available_times(v.id, d, p_party) a;
+    if v_first is not null then v_out := v_out || json_build_object('day', d, 'first', v_first); end if;
+    d := d + 1;
+  end loop;
+  return coalesce(array_to_json(v_out), '[]'::json);
 end;
 $$;
 
@@ -409,7 +569,11 @@ as $$
   select json_build_object('day', r.day, 'start', r.start_min, 'party', r.party, 'status', r.status,
     'name', v.name, 'slug', v.slug, 'phone', coalesce(v.settings->>'phone', ''),
     'first_name', coalesce(g.first_name, ''),
+    'address', coalesce(v.settings->>'address', ''),
+    'accent', coalesce(v.settings->>'accent', ''),
     'can_cancel', r.status in ('prenotata','confermata')
+       and (r.day + make_interval(mins => r.start_min)) > public.bk_now_local(),
+    'can_confirm', r.status = 'prenotata'
        and (r.day + make_interval(mins => r.start_min)) > public.bk_now_local())
   from public.bk_reservations r join public.bk_venues v on v.id = r.venue_id
   left join public.bk_guests g on g.id = r.guest_id
@@ -428,7 +592,67 @@ begin
 end;
 $$;
 
+-- Il cliente conferma la presenza dal link del promemoria
+create or replace function public.bk_public_confirm(p_token uuid)
+returns boolean language plpgsql volatile security definer
+set search_path = public
+as $$
+begin
+  update public.bk_reservations set status = 'confermata', confirmed_at = now()
+   where manage_token = p_token and status = 'prenotata'
+     and (day + make_interval(mins => start_min)) > public.bk_now_local();
+  return found or exists (select 1 from public.bk_reservations where manage_token = p_token and status = 'confermata');
+end;
+$$;
+
 -- ---------- Admin ----------
+
+-- Un dispositivo dello staff si collega al locale con il link segreto
+create or replace function public.bk_join_venue(p_key uuid, p_name text)
+returns json language plpgsql volatile security definer
+set search_path = public
+as $$
+declare v public.bk_venues%rowtype;
+begin
+  if auth.uid() is null then raise exception 'non autorizzato'; end if;
+  select * into v from public.bk_venues where staff_key = p_key and active;
+  if not found then raise exception 'link non valido'; end if;
+  insert into public.bk_staff_devices(venue_id, user_id, name)
+  values (v.id, auth.uid(), left(coalesce(nullif(trim(p_name), ''), 'Dispositivo'), 60))
+  on conflict (venue_id, user_id) do update set last_seen = now(), name = excluded.name;
+  return json_build_object('venue_id', v.id, 'name', v.name);
+end;
+$$;
+
+-- Notifiche: iscrizione / cancellazione di questo dispositivo, numero di dispositivi iscritti
+create or replace function public.bk_push_register(p_venue uuid, p_endpoint text, p_p256dh text, p_auth text)
+returns boolean language plpgsql volatile security definer
+set search_path = public
+as $$
+begin
+  if not public.bk_is_venue_staff(p_venue) then raise exception 'non autorizzato'; end if;
+  delete from public.bk_push_subs where venue_id = p_venue and endpoint = p_endpoint;
+  insert into public.bk_push_subs(venue_id, user_id, endpoint, p256dh, auth) values (p_venue, auth.uid(), p_endpoint, p_p256dh, p_auth);
+  return true;
+end;
+$$;
+create or replace function public.bk_push_unregister(p_venue uuid, p_endpoint text)
+returns boolean language plpgsql volatile security definer
+set search_path = public
+as $$
+begin
+  if not public.bk_is_venue_staff(p_venue) then raise exception 'non autorizzato'; end if;
+  delete from public.bk_push_subs where venue_id = p_venue and endpoint = p_endpoint;
+  return found;
+end;
+$$;
+create or replace function public.bk_push_count(p_venue uuid)
+returns int language sql stable security definer
+set search_path = public
+as $$
+  select case when public.bk_is_venue_staff(p_venue)
+    then (select count(*)::int from public.bk_push_subs where venue_id = p_venue) else 0 end;
+$$;
 
 -- Crea il primo locale dell'account (riusa l'organizzazione di Rush, se c'è)
 create or replace function public.bk_create_venue(p_name text, p_slug text)
@@ -457,7 +681,7 @@ returns uuid[] language plpgsql stable security definer
 set search_path = public
 as $$
 begin
-  if not public.bk_is_venue_admin(p_venue) then raise exception 'non autorizzato'; end if;
+  if not public.bk_is_venue_staff(p_venue) then raise exception 'non autorizzato'; end if;
   return public.bk_pick_tables(p_venue, p_day, p_start, p_duration, p_party, false, p_skip);
 end;
 $$;
@@ -475,8 +699,120 @@ as $$
     max(r.day) filter (where r.status in ('seduta','conto','pagata','finita')),
     min(r.day) filter (where r.day >= public.bk_now_local()::date and r.status in ('prenotata','confermata'))
   from public.bk_reservations r
-  where r.venue_id = p_venue and r.guest_id is not null and public.bk_is_venue_admin(p_venue)
+  where r.venue_id = p_venue and r.guest_id is not null and public.bk_is_venue_staff(p_venue)
   group by r.guest_id;
+$$;
+
+-- ---------- Lavori automatici della funzione "bookin" (chiave di servizio) ----------
+
+-- Notifiche per le nuove prenotazioni online (una volta sola per prenotazione)
+create or replace function public.bk_job_push()
+returns json language plpgsql volatile security definer
+set search_path = public
+as $$
+declare v_out json;
+begin
+  with fresh as (
+    update public.bk_reservations r set push_sent_at = now()
+     where r.source = 'online' and r.push_sent_at is null
+    returning r.*
+  ), msgs as (
+    select s.endpoint, s.p256dh, s.auth,
+      'Nuova prenotazione online' as title,
+      trim(coalesce(g.first_name, '') || ' ' || coalesce(g.last_name, '')) || ' · ' || f.party || ' pers. · '
+        || to_char(f.day, 'DD/MM') || ' ' || lpad((f.start_min / 60)::text, 2, '0') || ':' || lpad((f.start_min % 60)::text, 2, '0')
+        || case when f.channel <> '' then ' · ' || initcap(f.channel) else '' end as body,
+      'bookin/#oggi' as url,
+      'bk-' || f.id as tag
+    from fresh f
+    join public.bk_push_subs s on s.venue_id = f.venue_id
+    left join public.bk_guests g on g.id = f.guest_id
+    where f.created_at > now() - interval '30 minutes'
+  )
+  select coalesce(json_agg(msgs), '[]'::json) into v_out from msgs;
+  return v_out;
+end;
+$$;
+
+create or replace function public.bk_job_push_gone(p_endpoints text[])
+returns int language sql volatile security definer
+set search_path = public
+as $$
+  with d as (delete from public.bk_push_subs where endpoint = any(p_endpoints) returning 1) select count(*)::int from d;
+$$;
+
+-- Email da inviare: le prende e le segna come inviate (se l'invio fallisce, bk_job_email_unclaim le rimette in coda)
+create or replace function public.bk_job_email_claim(p_kind text, p_limit int default 40)
+returns json language plpgsql volatile security definer
+set search_path = public
+as $$
+declare v_now timestamp := public.bk_now_local(); v_ids uuid[]; v_out json;
+begin
+  if p_kind = 'confirm' then
+    select array_agg(id) into v_ids from (
+      select r.id from public.bk_reservations r
+      join public.bk_venues v on v.id = r.venue_id and v.active
+      join public.bk_guests g on g.id = r.guest_id
+      where r.confirm_sent_at is null and r.status in ('prenotata','confermata') and g.email <> ''
+        and coalesce(v.settings->>'emailsOn', 'false') = 'true'
+        and r.created_at >= coalesce(nullif(v.settings->>'emailsOnSince', '')::timestamptz, now())
+        and (r.day + make_interval(mins => r.start_min)) > v_now
+      order by r.created_at limit p_limit for update of r skip locked) q;
+    update public.bk_reservations set confirm_sent_at = now() where id = any(v_ids);
+  elsif p_kind = 'reminder' then
+    if extract(hour from v_now) < 10 then return '[]'::json; end if;
+    select array_agg(id) into v_ids from (
+      select r.id from public.bk_reservations r
+      join public.bk_venues v on v.id = r.venue_id and v.active
+      join public.bk_guests g on g.id = r.guest_id
+      where r.reminder_sent_at is null and r.status = 'prenotata' and g.email <> ''
+        and coalesce(v.settings->>'emailsOn', 'false') = 'true'
+        and coalesce(v.settings->>'remindersOn', 'true') <> 'false'
+        and r.day = v_now::date + 1 and r.created_at < now() - interval '12 hours'
+      order by r.start_min limit p_limit for update of r skip locked) q;
+    update public.bk_reservations set reminder_sent_at = now() where id = any(v_ids);
+  elsif p_kind = 'review' then
+    if extract(hour from v_now) < 11 then return '[]'::json; end if;
+    select array_agg(id) into v_ids from (
+      select r.id from public.bk_reservations r
+      join public.bk_venues v on v.id = r.venue_id and v.active
+      join public.bk_guests g on g.id = r.guest_id
+      where r.review_sent_at is null and r.status = 'finita' and g.email <> ''
+        and coalesce(v.settings->>'emailsOn', 'false') = 'true'
+        and coalesce(v.settings->>'reviewOn', 'false') = 'true' and coalesce(v.settings->>'reviewUrl', '') ~ '^https://'
+        and r.day = v_now::date - 1
+        and r.day >= coalesce(nullif(v.settings->>'emailsOnSince', '')::timestamptz, now())::date
+      order by r.start_min limit p_limit for update of r skip locked) q;
+    update public.bk_reservations set review_sent_at = now() where id = any(v_ids);
+  else
+    raise exception 'tipo sconosciuto';
+  end if;
+  if v_ids is null then return '[]'::json; end if;
+  select coalesce(json_agg(json_build_object(
+    'id', r.id, 'kind', p_kind, 'email', g.email, 'first_name', g.first_name, 'last_name', g.last_name,
+    'lang', coalesce(nullif(r.lang, ''), nullif(g.lang, ''), v.settings->>'defaultLang', 'fr'),
+    'day', r.day, 'start', r.start_min, 'party', r.party, 'token', r.manage_token,
+    'venue', v.name, 'slug', v.slug, 'address', coalesce(v.settings->>'address', ''),
+    'phone', coalesce(v.settings->>'phone', ''), 'reply_to', coalesce(v.settings->>'replyTo', ''),
+    'accent', coalesce(nullif(v.settings->>'accent', ''), '#3b5bdb'), 'review_url', coalesce(v.settings->>'reviewUrl', ''),
+    'duration', r.duration)), '[]'::json) into v_out
+  from public.bk_reservations r join public.bk_venues v on v.id = r.venue_id join public.bk_guests g on g.id = r.guest_id
+  where r.id = any(v_ids);
+  return v_out;
+end;
+$$;
+
+create or replace function public.bk_job_email_unclaim(p_kind text, p_ids uuid[])
+returns int language plpgsql volatile security definer
+set search_path = public
+as $$
+begin
+  if p_kind = 'confirm' then update public.bk_reservations set confirm_sent_at = null where id = any(p_ids);
+  elsif p_kind = 'reminder' then update public.bk_reservations set reminder_sent_at = null where id = any(p_ids);
+  elsif p_kind = 'review' then update public.bk_reservations set review_sent_at = null where id = any(p_ids);
+  end if;
+  return coalesce(array_length(p_ids, 1), 0);
+end;
 $$;
 
 -- ---------- Permessi ----------
@@ -492,7 +828,18 @@ revoke execute on function public.bk_suggest_tables(uuid, date, int, int, int, u
 revoke execute on function public.bk_guest_stats(uuid) from public, anon;
 revoke execute on function public.bk_public_venue(text) from public;
 revoke execute on function public.bk_public_times(text, date, int) from public;
-revoke execute on function public.bk_public_book(text, date, int, int, text, text, text, text, text, text) from public;
+revoke execute on function public.bk_public_book(text, date, int, int, text, text, text, text, text, text, text, text[], boolean) from public;
+revoke execute on function public.bk_public_next(text, int, date) from public;
+revoke execute on function public.bk_public_confirm(uuid) from public;
+revoke execute on function public.bk_is_venue_staff(uuid) from public, anon;
+revoke execute on function public.bk_join_venue(uuid, text) from public, anon;
+revoke execute on function public.bk_push_register(uuid, text, text, text) from public, anon;
+revoke execute on function public.bk_push_unregister(uuid, text) from public, anon;
+revoke execute on function public.bk_push_count(uuid) from public, anon;
+revoke execute on function public.bk_job_push() from public, anon, authenticated;
+revoke execute on function public.bk_job_push_gone(text[]) from public, anon, authenticated;
+revoke execute on function public.bk_job_email_claim(text, int) from public, anon, authenticated;
+revoke execute on function public.bk_job_email_unclaim(text, uuid[]) from public, anon, authenticated;
 revoke execute on function public.bk_public_manage(uuid) from public;
 revoke execute on function public.bk_public_cancel(uuid) from public;
 
@@ -502,6 +849,17 @@ grant execute on function public.bk_suggest_tables(uuid, date, int, int, int, uu
 grant execute on function public.bk_guest_stats(uuid) to authenticated;
 grant execute on function public.bk_public_venue(text) to anon, authenticated;
 grant execute on function public.bk_public_times(text, date, int) to anon, authenticated;
-grant execute on function public.bk_public_book(text, date, int, int, text, text, text, text, text, text) to anon, authenticated;
+grant execute on function public.bk_public_book(text, date, int, int, text, text, text, text, text, text, text, text[], boolean) to anon, authenticated;
+grant execute on function public.bk_public_next(text, int, date) to anon, authenticated;
+grant execute on function public.bk_public_confirm(uuid) to anon, authenticated;
+grant execute on function public.bk_is_venue_staff(uuid) to authenticated;
+grant execute on function public.bk_join_venue(uuid, text) to authenticated;
+grant execute on function public.bk_push_register(uuid, text, text, text) to authenticated;
+grant execute on function public.bk_push_unregister(uuid, text) to authenticated;
+grant execute on function public.bk_push_count(uuid) to authenticated;
+grant execute on function public.bk_job_push() to service_role;
+grant execute on function public.bk_job_push_gone(text[]) to service_role;
+grant execute on function public.bk_job_email_claim(text, int) to service_role;
+grant execute on function public.bk_job_email_unclaim(text, uuid[]) to service_role;
 grant execute on function public.bk_public_manage(uuid) to anon, authenticated;
 grant execute on function public.bk_public_cancel(uuid) to anon, authenticated;

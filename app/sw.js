@@ -30,8 +30,8 @@ self.addEventListener("push", e => {
     tag: d.tag || undefined,
     renotify: !!d.tag,
     lang: "it",
-    icon: "icons/icon-192.png",
-    badge: "icons/badge-96.png",
+    icon: d.icon || "icons/icon-192.png",
+    badge: d.badge || "icons/badge-96.png",
     data: { url: d.url || "staff.html" }
   }));
 });
