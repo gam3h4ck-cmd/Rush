@@ -153,7 +153,8 @@ a{color:inherit}
 .wchip.err{background:#fdecef;color:#a3203f}
 .spill{display:inline-block;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;background:var(--bg2);color:var(--tx);border:1.5px solid var(--bd)}
 .ra{text-align:right}
-.rtab .btn{border:1px solid #d3d7dc;height:30px;padding:0 12px}
+.wbang{width:24px;height:24px;border-radius:50%;border:0;background:#f0b429;color:#fff;font-weight:800;font-size:14px;line-height:1;display:grid;place-items:center;padding:0;flex:none}
+.wbang:hover{background:#d99a0b}
 .review{display:flex;align-items:center;gap:12px;background:#fff4d6;color:#6b4700;border-radius:18px;padding:14px 18px;flex-wrap:wrap}
 .review b{font-weight:600}
 .wicon{width:28px;height:28px;border-radius:50%;background:#f0b429;color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
@@ -419,7 +420,8 @@ function render(){
 function kpiBar(){
   const list=S.res.filter(r=>!["annullata","attesa"].includes(r.status));
   const inroom=list.filter(r=>INROOM.includes(r.status)).length;
-  return '<div class="kpi"><div class="k"><b>'+list.length+'</b><span>prenotazioni</span></div><div class="k"><b>'+inroom+'</b><span>in sala</span></div>'+(shiftsOn(S.day).length?'':'<div class="k"><span style="color:#fca5a5">Chiuso</span></div>')+'</div>';
+  const cov=list.filter(r=>r.status!=="no_show").reduce((a,r)=>a+r.party,0);
+  return '<div class="kpi"><div class="k"><b>'+list.length+'</b><span>prenotazioni</span></div><div class="k"><b>'+cov+'</b><span>coperti</span></div><div class="k"><b>'+inroom+'</b><span>in sala</span></div>'+(shiftsOn(S.day).length?'':'<div class="k"><span style="color:#fca5a5">Chiuso</span></div>')+'</div>';
 }
 function dateRow(){
   const cnt=f=>S.res.filter(r=>!["annullata","attesa"].includes(r.status)&&f(r)).length;
@@ -446,13 +448,13 @@ function todayList(){
   let h='';
   if(SUG)h+='<div class="sugg" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><div class="hd" style="margin-bottom:4px">'+IC.star+' Book-in suggerisce</div><h4 style="margin:0 0 4px">'+esc(SUG.title)+'</h4><p style="margin:0">'+esc(SUG.why)+'</p></div><button class="btn ghost" data-act="sugg-later">Più tardi</button><button class="btn dark" data-act="sugg-do">'+esc(SUG.btn)+'</button></div>';
   const rev=list.filter(r=>needsReview(r)&&r.table_ids.length);
-  if(rev.length)h+='<div class="review"><span class="wicon">!</span><div style="flex:1"><b>'+rev.length+(rev.length===1?" prenotazione ha":" prenotazioni hanno")+' il tavolo scelto da Book-in.</b> Ricontrolla e conferma.</div><button class="btn small" data-act="review-all">Va bene, conferma tutti</button></div>';
+  if(rev.length)h+='<div style="display:flex;justify-content:flex-end"><button class="btn small" data-act="review-all" title="Conferma i tavoli scelti da Book-in"><span class="wbang" style="width:20px;height:20px;font-size:12px">!</span>Conferma tutti ('+rev.length+')</button></div>';
   if(!list.length)return h+'<div class="page" style="text-align:center;padding:50px 20px"><h2>Nessuna prenotazione</h2><p class="help" style="margin:6px 0 16px">'+(S.day===today()?"Per oggi non c'è ancora nessuno.":"Nessuna prenotazione per questo giorno.")+'</p><button class="btn dark" data-act="new-res">+ Nuova prenotazione</button></div>';
   h+='<div class="page rl">'+list.map(r=>{
     const g=S.guests[r.guest_id],s=st(r.status),tags=[...new Set([...(g?g.tags:[]),...r.tags])];
     let tbl;
     if(!r.table_ids.length)tbl=ACTIVE.includes(r.status)?'<span class="wchip err">Nessun tavolo libero</span>':'<span class="muted">—</span>';
-    else tbl='<b class="tname">Tavolo '+esc(tableNames(r.table_ids))+'</b>'+(needsReview(r)?'<span class="wchip" title="Tavolo scelto automaticamente da Book-in">! Da controllare</span><button class="btn small" data-act="review" data-id="'+r.id+'">Ok</button>':'');
+    else tbl='<b class="tname">Tavolo '+esc(tableNames(r.table_ids))+'</b>'+(needsReview(r)?'<button class="wbang" data-act="review" data-id="'+r.id+'" title="Tavolo scelto da Book-in: clic per confermarlo" aria-label="Tavolo scelto da Book-in, conferma">!</button>':'');
     const act=["prenotata","confermata"].includes(r.status)?'<button class="btn small dark" data-act="seat" data-id="'+r.id+'">Siedi</button>':INROOM.includes(r.status)?'<button class="btn small" data-act="free" data-id="'+r.id+'">Libera</button>':'';
     return '<div class="rrow'+(["finita","no_show"].includes(r.status)?" dim":"")+'" data-open="'+r.id+'"><span class="rt">'+hhmm(r.start_min)+'</span>'+
       '<span class="rn"><b>'+esc(guestName(g))+'</b>'+(r.source==="online"?'<span class="src">online</span>':'')+'<span class="rd">'+esc([tags.join(", "),r.guest_note].filter(Boolean).join(" · ")||(g&&g.phone)||"")+'</span></span>'+
