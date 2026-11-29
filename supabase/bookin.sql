@@ -75,6 +75,8 @@ create table if not exists public.bk_closures (
   note        text not null default '' check (char_length(note) <= 120)
 );
 create index if not exists bk_closures_idx on public.bk_closures (venue_id, day);
+-- chiusura solo delle prenotazioni online (es. privatizzazione): lo staff può comunque prenotare
+alter table public.bk_closures add column if not exists online_only boolean not null default false;
 
 create table if not exists public.bk_guests (
   id          uuid primary key default gen_random_uuid(),

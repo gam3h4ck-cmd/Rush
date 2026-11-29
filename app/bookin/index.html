@@ -72,6 +72,8 @@ select.venue{cursor:pointer;outline:none;color:var(--ink)}
 .sw{width:42px;height:24px;border-radius:999px;background:#d3d7dc;position:relative;flex:none;transition:background .15s}
 .sw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
 .sw.on{background:#2f9e6b}.sw.on i{left:21px}
+.sw.sm{width:34px;height:20px}.sw.sm i{width:14px;height:14px}.sw.sm.on i{left:17px}
+.onday{gap:10px;font-weight:500}.onday.off{color:#a3203f;background:#fdecef}
 .dotr.off{background:#9aa0a8;box-shadow:0 0 0 4px #e9ebee}
 .avatar{width:52px;height:52px;border-radius:50%;background:#dfe3ff;color:#2f3fa8;display:grid;place-items:center;font-weight:700;border:0}
 .results{position:absolute;left:0;right:0;top:58px;background:#fff;border-radius:18px;box-shadow:0 14px 40px rgba(15,17,21,.14);z-index:40;padding:6px;max-height:360px;overflow:auto}
@@ -442,7 +444,8 @@ const tableSeats=ids=>(ids||[]).reduce((a,id)=>a+((tableById(id)||{}).max_seats|
 const set=()=>S.venue.settings||{};
 function durationFor(p){const d=set().durations||{};const keys=Object.keys(d).map(Number).filter(n=>n>0).sort((a,b)=>a-b);
   for(const k of keys)if(k>=p)return +d[k];return keys.length?+d[keys[keys.length-1]]:90}
-function shiftsOn(day){const dw=isodow(day);return S.shifts.filter(s=>s.days.includes(dw)&&!S.closures.some(c=>c.day===day&&(!c.shift_id||c.shift_id===s.id))).sort((a,b)=>a.first_min-b.first_min)}
+function shiftsOn(day){const dw=isodow(day);return S.shifts.filter(s=>s.days.includes(dw)&&!S.closures.some(c=>!c.online_only&&c.day===day&&(!c.shift_id||c.shift_id===s.id))).sort((a,b)=>a.first_min-b.first_min)}
+const onlineClosure=day=>S.closures.find(c=>c.online_only&&c.day===day&&!c.shift_id)||null;
 function shiftOf(min,day){return shiftsOn(day).find(s=>min>=s.first_min&&min<=s.last_min)||null}
 function inShift(r){if(S.shift==="all")return true;const s=S.shifts.find(x=>x.id===S.shift);return !s||(r.start_min>=s.first_min-60&&r.start_min<=s.last_min+60)}
 const visible=()=>S.res.filter(r=>r.status!=="annullata"&&inShift(r));
@@ -572,11 +575,16 @@ function shiftColor(id){const list=S.shifts.slice().sort((a,b)=>a.first_min-b.fi
   const base=sh.first_min<960?0:1;const same=list.filter(x=>(x.first_min<960?0:1)===base);const k=same.indexOf(sh);
   return SHIFT_COLORS[k===0?base:(2+((base+k)%2))];}
 const shiftOfRes=r=>S.shifts.slice().sort((a,b)=>a.first_min-b.first_min).find(x=>r.start_min>=x.first_min-60&&r.start_min<=x.last_min+60);
+function onlineDayChip(){
+  if(S.day<today())return "";
+  const glob=set().onlineOpen!==false,cl=onlineClosure(S.day),open=glob&&!cl,d=S.day===today()?"oggi":fmtShort(S.day);
+  return '<button class="btn onday'+(open?"":" off")+'" data-act="onl-day" role="switch" aria-checked="'+open+'" title="'+(!glob?"Le prenotazioni online sono chiuse per tutti i giorni (interruttore in alto)":open?"Clic per chiudere le prenotazioni online solo per "+d:"Clic per riaprire le prenotazioni online per "+d)+'">'+(open?"Online aperto":"Online chiuso")+'<span class="sw sm'+(open?" on":"")+'"><i></i></span></button>';
+}
 function dateRow(){
   const cnt=f=>S.res.filter(r=>!["annullata","attesa"].includes(r.status)&&f(r)).length;
   const shifts=[["all","Tutto il giorno",cnt(()=>true)]].concat(S.shifts.map(s=>[s.id,s.name,cnt(r=>r.start_min>=s.first_min-60&&r.start_min<=s.last_min+60)]));
   return '<div class="daterow"><button class="btn icon" data-act="prev" aria-label="Giorno prima">‹</button><button class="btn" data-act="today">Oggi</button><button class="btn icon" data-act="next" aria-label="Giorno dopo">›</button>'+
-    '<span class="d">'+esc(fmtDay(S.day)+(S.day===today()?" · oggi":""))+'</span><input type="date" id="day-pick" value="'+S.day+'" class="btn" style="padding:0 12px;font-weight:500"><span class="spacer"></span><button class="btn" data-act="walkin" title="Cliente arrivato senza prenotazione">'+IC.walk+'Walk-in</button><button class="btn dark" data-act="new-res">+ Nuova prenotazione</button></div>'+
+    '<span class="d">'+esc(fmtDay(S.day)+(S.day===today()?" · oggi":""))+'</span><input type="date" id="day-pick" value="'+S.day+'" class="btn" style="padding:0 12px;font-weight:500"><span class="spacer"></span>'+onlineDayChip()+'<button class="btn" data-act="walkin" title="Cliente arrivato senza prenotazione">'+IC.walk+'Walk-in</button><button class="btn dark" data-act="new-res">+ Nuova prenotazione</button></div>'+
     (S.shifts.length>1?'<div class="chips">'+shifts.map(([id,n,c])=>{const col=id==="all"?null:shiftColor(id);return '<button class="chip'+(col?" sh":"")+(S.shift===id?" on":"")+'" data-shift="'+id+'"'+(col?' style="--c1:'+col[0]+';--c2:'+col[1]+';--c3:'+col[2]+'"':'')+'>'+esc(n)+' <span class="n">'+c+'</span></button>'}).join("")+'</div>':'');
 }
 
@@ -882,7 +890,7 @@ function settingsPage(){
   // avanzate
   const upcoming=S.closures.filter(c=>c.day>=today());
   h+='<details class="sec"'+(S._adv?" open":"")+' id="adv"><summary style="cursor:pointer;font-weight:600;font-size:17px">Altre opzioni</summary>'+
-    '<label class="f">Chiusure (ferie, eventi privati)</label>'+(upcoming.length?upcoming.map(c=>'<div class="row" style="align-items:center;margin-bottom:6px"><b style="flex:none;text-transform:capitalize;font-weight:600">'+esc(fmtDay(c.day))+'</b><span class="muted" style="flex:none">'+(c.shift_id?esc((S.shifts.find(x=>x.id===c.shift_id)||{}).name||""):"tutto il giorno")+(c.note?" · "+esc(c.note):"")+'</span><span class="spacer"></span><button class="btn small ghost danger" data-act="close-del" data-id="'+c.id+'" style="flex:none">Elimina</button></div>').join(""):'<div class="muted" style="font-size:14px">Nessuna chiusura in programma.</div>')+
+    '<label class="f">Chiusure (ferie, eventi privati)</label>'+(upcoming.length?upcoming.map(c=>'<div class="row" style="align-items:center;margin-bottom:6px"><b style="flex:none;text-transform:capitalize;font-weight:600">'+esc(fmtDay(c.day))+'</b><span class="muted" style="flex:none">'+(c.online_only?"solo online":c.shift_id?esc((S.shifts.find(x=>x.id===c.shift_id)||{}).name||""):"tutto il giorno")+(c.note?" · "+esc(c.note):"")+'</span><span class="spacer"></span><button class="btn small ghost danger" data-act="close-del" data-id="'+c.id+'" style="flex:none">Elimina</button></div>').join(""):'<div class="muted" style="font-size:14px">Nessuna chiusura in programma.</div>')+
     '<div class="row" style="margin-top:6px"><div><input class="i" type="date" id="cl-day" min="'+today()+'"></div><div><select class="i" id="cl-shift"><option value="">Tutto il giorno</option>'+S.shifts.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("")+'</select></div><div style="flex:2"><input class="i" id="cl-note" maxlength="120" placeholder="Nota (facoltativa)"></div><button class="btn small" data-act="close-add" style="flex:none">+ Chiusura</button></div>'+
     '<label class="f" style="margin-top:18px">Limite di arrivi ogni 15 minuti</label><p class="help" style="margin:0 0 6px">Evita che arrivino troppe persone insieme. Vuoto = nessun limite.</p>'+
     S.shifts.map(sh=>'<div class="row" data-shiftrow="'+sh.id+'" style="align-items:center;margin-bottom:6px;max-width:420px"><span style="flex:none;min-width:90px">'+esc(sh.name)+'</span><input class="i" type="number" min="1" max="500" data-sh="pacing" value="'+(sh.pacing||"")+'" placeholder="nessun limite"><span class="muted" style="flex:none">persone</span></div>').join("")+
@@ -986,6 +994,12 @@ document.addEventListener("click",async e=>{
   if(act==="sugg-do"){if(SUG){const s=SUG;S.dismissed[s.k]=1;await s.act()}return}
   if(act==="ft-now"){S.floorT=nowMin();render();return}
   if(act==="g-new"){openGuest(null);return}
+  if(act==="onl-day"){
+    if(set().onlineOpen===false){toast("Le prenotazioni online sono chiuse per tutti i giorni: riaprile dall'interruttore in alto");return}
+    const cl=onlineClosure(S.day),d=S.day===today()?"oggi":fmtShort(S.day);
+    if(cl){const {error}=await sb.from("bk_closures").delete().eq("id",cl.id);if(error){toast("Non riuscito: "+error.message);return}S.closures=S.closures.filter(c=>c.id!==cl.id);render();toast("Prenotazioni online riaperte per "+d);return}
+    const {data,error}=await sb.from("bk_closures").insert({venue_id:S.venue.id,day:S.day,online_only:true,note:""}).select();
+    if(error){toast("Non riuscito: "+error.message);return}S.closures=[...S.closures,data[0]];render();toast("Prenotazioni online chiuse solo per "+d);return}
   if(act==="online-toggle"){const open=set().onlineOpen!==false;
     if(open&&!confirm("Chiudere le prenotazioni online? I clienti non potranno più prenotare dalla pagina (e in futuro da Google e dal sito) finché non le riapri."))return;
     if(await saveSetting("onlineOpen",!open)){render();toast(open?"Prenotazioni online chiuse":"Prenotazioni online aperte")}return}
