@@ -103,6 +103,14 @@ a{color:inherit}
 .chip.on{background:#fff;border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .chip.on .n{background:var(--ink);color:#fff}
 .chip.sm{height:34px;padding:0 12px;font-size:13px}
+/* colori dei turni */
+.chip.sh{border-color:transparent;background:var(--c1);color:var(--c3)}
+.chip.sh .n{background:rgba(255,255,255,.7);color:var(--c3)}
+.chip.sh:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c2)}
+.chip.sh.on{background:var(--c2);color:#fff;box-shadow:none}
+.chip.sh.on:before{background:#fff}
+.chip.sh.on .n{background:rgba(255,255,255,.25);color:#fff}
+.shd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:2px}
 /* corpo */
 .body{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
 .board{background:var(--card);border-radius:var(--r);overflow:auto;max-height:calc(100vh - 330px);min-height:420px;position:relative}
@@ -444,12 +452,19 @@ function kpiBar(){
     '<div class="k prog" title="'+came+' coperti arrivati su '+cov+' previsti"><div class="pl"><b>'+came+'</b><span>su '+cov+' arrivati</span></div><div class="pb"><i style="width:'+pc+'%"></i></div></div>'+
     (shiftsOn(S.day).length?'':'<div class="k"><span style="color:#fca5a5">Chiuso</span></div>')+'<div class="brandm" aria-label="Book-in"><svg width="48" height="24" viewBox="0 0 48 24" aria-hidden="true" style="flex:none;margin-right:-3px"><defs><linearGradient id="bkm1" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#6f86ff" stop-opacity="0"/><stop offset=".55" stop-color="#6f86ff" stop-opacity=".85"/><stop offset="1" stop-color="#6f86ff"/></linearGradient></defs><path d="M21.00,5.00 L47.00,5.00 L46.12,8.40 L20.12,8.40Z" fill="url(#bkm1)"/><path d="M3.54,10.60 L45.54,10.60 L44.66,14.00 L2.66,14.00Z" fill="url(#bkm1)"/><path d="M24.09,16.20 L44.09,16.20 L43.20,19.60 L23.20,19.60Z" fill="url(#bkm1)"/></svg><span>Book-in</span></div></div>';
 }
+const SHIFT_COLORS=[["#fff1d6","#f08c00","#8a4b00"],["#ece8ff","#5f3dc4","#3f2a8c"],["#dff5ee","#0c8f6e","#065c46"],["#ffe3e8","#d6336c","#8a1f45"]];
+function shiftColor(id){const list=S.shifts.slice().sort((a,b)=>a.first_min-b.first_min);const i=list.findIndex(x=>x.id===id);
+  const sh=list[i];if(!sh)return SHIFT_COLORS[0];
+  // il turno che inizia prima delle 16 è il pranzo (caldo), quello dopo è la cena (notte)
+  const base=sh.first_min<960?0:1;const same=list.filter(x=>(x.first_min<960?0:1)===base);const k=same.indexOf(sh);
+  return SHIFT_COLORS[k===0?base:(2+((base+k)%2))];}
+const shiftOfRes=r=>S.shifts.slice().sort((a,b)=>a.first_min-b.first_min).find(x=>r.start_min>=x.first_min-60&&r.start_min<=x.last_min+60);
 function dateRow(){
   const cnt=f=>S.res.filter(r=>!["annullata","attesa"].includes(r.status)&&f(r)).length;
   const shifts=[["all","Tutto il giorno",cnt(()=>true)]].concat(S.shifts.map(s=>[s.id,s.name,cnt(r=>r.start_min>=s.first_min-60&&r.start_min<=s.last_min+60)]));
   return '<div class="daterow"><button class="btn icon" data-act="prev" aria-label="Giorno prima">‹</button><button class="btn" data-act="today">Oggi</button><button class="btn icon" data-act="next" aria-label="Giorno dopo">›</button>'+
     '<span class="d">'+esc(fmtDay(S.day)+(S.day===today()?" · oggi":""))+'</span><input type="date" id="day-pick" value="'+S.day+'" class="btn" style="padding:0 12px;font-weight:500"></div>'+
-    (S.shifts.length>1?'<div class="chips">'+shifts.map(([id,n,c])=>'<button class="chip'+(S.shift===id?" on":"")+'" data-shift="'+id+'">'+esc(n)+' <span class="n">'+c+'</span></button>').join("")+'</div>':'');
+    (S.shifts.length>1?'<div class="chips">'+shifts.map(([id,n,c])=>{const col=id==="all"?null:shiftColor(id);return '<button class="chip'+(col?" sh":"")+(S.shift===id?" on":"")+'" data-shift="'+id+'"'+(col?' style="--c1:'+col[0]+';--c2:'+col[1]+';--c3:'+col[2]+'"':'')+'>'+esc(n)+' <span class="n">'+c+'</span></button>'}).join("")+'</div>':'');
 }
 
 /* ---------- tag automatici ---------- */
@@ -493,7 +508,7 @@ function todayList(){
     if(!r.table_ids.length)tbl=ACTIVE.includes(r.status)?'<span class="wchip err">Nessun tavolo libero</span>':'<span class="muted">—</span>';
     else tbl='<b class="tname">Tavolo '+esc(tableNames(r.table_ids))+'</b>'+(needsReview(r)?'<button class="wbang" data-act="review" data-id="'+r.id+'" title="Tavolo scelto da Book-in: clic per confermarlo" aria-label="Tavolo scelto da Book-in, conferma">!</button>':'');
     const act=["prenotata","confermata"].includes(r.status)?'<button class="btn small dark" data-act="seat" data-id="'+r.id+'">Siedi</button>':INROOM.includes(r.status)?'<button class="btn small" data-act="free" data-id="'+r.id+'">Libera</button>':'';
-    return '<div class="rrow'+(["finita","no_show"].includes(r.status)?" dim":"")+'" data-open="'+r.id+'"><span class="rt">'+hhmm(r.start_min)+'</span>'+
+    return '<div class="rrow'+(["finita","no_show"].includes(r.status)?" dim":"")+'" data-open="'+r.id+'"><span class="rt">'+(shiftOfRes(r)&&S.shifts.length>1?'<span class="shd" style="background:'+shiftColor(shiftOfRes(r).id)[1]+'"></span>':'')+hhmm(r.start_min)+'</span>'+
       '<span class="rn"><b>'+esc(guestName(g))+'</b>'+tagsHtml(g,r)+(r.source==="online"?'<span class="src">online</span>':r.source==="walkin"?'<span class="src" style="background:#e5f5f1;color:#0f6b5c">walk-in</span>':'')+'<span class="rd'+(hasAllergy(r,g)?" alg":"")+'">'+esc([r.guest_note,g&&g.notes&&hasAllergy(null,g)?g.notes:""].filter(Boolean).join(" · ")||(g&&g.phone)||"")+'</span></span>'+
       '<span class="rp">'+r.party+' pers.</span><span class="rtab">'+tbl+'</span>'+
       '<span><span class="spill st-'+s+'">'+esc(STATUS[s]||"")+'</span></span><span class="ra">'+act+'</span></div>'}).join("")+'</div>';
