@@ -83,6 +83,11 @@ a{color:inherit}
 .kpi .k:first-child{padding-left:0;border:0}
 .kpi .k b{font-size:30px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .kpi .k span{color:#c6cad1}
+.kpi .k.prog{flex-direction:column;align-items:stretch;gap:9px;min-width:230px}
+.kpi .pl{display:flex;align-items:baseline;gap:8px}
+.kpi .pl em{font-style:normal;margin-left:auto;color:#8fa0ff;font-weight:600;font-size:14px}
+.kpi .pb{height:7px;border-radius:999px;background:#2c3038;overflow:hidden}
+.kpi .pb i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3b5bdb,#8fa0ff);transition:width .4s}
 /* riga data */
 .daterow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .daterow .d{font-weight:500;margin-left:6px;text-transform:capitalize}
@@ -270,6 +275,7 @@ const IC={
   gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   search:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   link:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
+  walk:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="2"/><path d="m9 21 2.5-6 2.5 2.5V21M7 11l3-3.5 3.5 1 2 3 3 .5M10.5 7.5 9.5 13l2 2"/></svg>',
   check:'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   x:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9 9 6 6M15 9l-6 6"/></svg>',
   clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
@@ -406,7 +412,7 @@ function shell(content){
     ((P==="today"||P==="guests")?'<div class="tabs"><span class="sect"><i>'+IC.clock.replace('<svg','<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"')+'</i>Prenotazioni</span>'+
       '<a class="tab'+(P==="today"?" on":"")+'" href="#oggi">'+(S.day===today()?"Oggi":esc(fmtShort(S.day)))+'</a>'+
       '<a class="tab'+(P==="guests"?" on":"")+'" href="#elenco">Elenco</a>'+
-      '<span class="spacer"></span><button class="btn dark" data-act="new-res">+ Nuova prenotazione</button></div>':'')+
+      '<span class="spacer"></span><button class="btn" data-act="walkin" title="Cliente arrivato senza prenotazione">'+IC.walk+'Walk-in</button><button class="btn dark" data-act="new-res">+ Nuova prenotazione</button></div>':'')+
     content+'</div></div>';
 }
 function render(){
@@ -425,10 +431,15 @@ function render(){
 
 /* ---------- numeri e filtri ---------- */
 function kpiBar(){
-  const list=S.res.filter(r=>!["annullata","attesa"].includes(r.status));
-  const inroom=list.filter(r=>INROOM.includes(r.status)).reduce((a,r)=>a+r.party,0);
-  const cov=list.filter(r=>r.status!=="no_show").reduce((a,r)=>a+r.party,0);
-  return '<div class="kpi"><div class="k"><b>'+list.length+'</b><span>prenotazioni</span></div><div class="k"><b>'+cov+'</b><span>coperti</span></div><div class="k"><b>'+inroom+'</b><span>in sala</span></div>'+(shiftsOn(S.day).length?'':'<div class="k"><span style="color:#fca5a5">Chiuso</span></div>')+'</div>';
+  const list=S.res.filter(r=>!["attesa","annullata"].includes(r.status)&&inShift(r));
+  const P=f=>list.filter(f).reduce((a,r)=>a+r.party,0);
+  const inroom=P(r=>INROOM.includes(r.status));
+  const cov=P(r=>r.status!=="no_show");
+  const came=P(r=>INROOM.includes(r.status)||r.status==="finita");
+  const pc=cov?Math.min(100,Math.round(100*came/cov)):0;
+  return '<div class="kpi"><div class="k"><b>'+list.length+'</b><span>prenotazioni</span></div><div class="k"><b>'+cov+'</b><span>coperti</span></div><div class="k"><b>'+inroom+'</b><span>in sala</span></div>'+
+    '<div class="k prog" title="'+came+' coperti arrivati su '+cov+' previsti"><div class="pl"><b>'+came+'</b><span>su '+cov+' arrivati</span><em>'+pc+' %</em></div><div class="pb"><i style="width:'+pc+'%"></i></div></div>'+
+    (shiftsOn(S.day).length?'':'<div class="k"><span style="color:#fca5a5">Chiuso</span></div>')+'</div>';
 }
 function dateRow(){
   const cnt=f=>S.res.filter(r=>!["annullata","attesa"].includes(r.status)&&f(r)).length;
@@ -438,23 +449,6 @@ function dateRow(){
     (S.shifts.length>1?'<div class="chips">'+shifts.map(([id,n,c])=>'<button class="chip'+(S.shift===id?" on":"")+'" data-shift="'+id+'">'+esc(n)+' <span class="n">'+c+'</span></button>').join("")+'</div>':'');
 }
 
-/* ---------- riepilogo del giorno ---------- */
-function summary(list){
-  const all=S.res.filter(r=>r.status!=="attesa"&&inShift(r));
-  const sum=f=>all.filter(f).reduce((a,r)=>a+r.party,0),cnt=f=>all.filter(f).length;
-  const came=r=>INROOM.includes(r.status)||r.status==="finita";
-  const by=k=>cnt(r=>r.source===k&&r.status!=="annullata");
-  const tot=cnt(r=>r.status!=="annullata");
-  const pct=tot?Math.round(100*by("online")/tot):0;
-  return '<div class="page" style="margin-top:14px"><h3 style="margin:0;font-size:18px;font-weight:600">Riepilogo '+(S.day===today()?"di oggi":"del giorno")+(S.shift!=="all"?" · "+esc((S.shifts.find(x=>x.id===S.shift)||{}).name||""):"")+'</h3>'+
-    '<div class="sum"><div><b>'+sum(came)+'</b><span>coperti arrivati</span></div>'+
-    '<div><b>'+sum(r=>!["annullata","no_show"].includes(r.status))+'</b><span>coperti previsti</span></div>'+
-    '<div><b style="color:'+(cnt(r=>r.status==="no_show")?"#a3203f":"inherit")+'">'+cnt(r=>r.status==="no_show")+'</b><span>no-show · '+sum(r=>r.status==="no_show")+' coperti persi</span></div>'+
-    '<div><b>'+cnt(r=>r.status==="annullata")+'</b><span>annullate</span></div>'+
-    '<div><b>'+by("online")+'</b><span>online ('+pct+' %)</span></div>'+
-    '<div><b>'+(by("telefono")+by("staff"))+'</b><span>al telefono</span></div>'+
-    (by("walkin")?'<div><b>'+by("walkin")+'</b><span>senza prenotazione</span></div>':'')+'</div></div>';
-}
 /* ---------- tag automatici ---------- */
 const ALLERGY=/allerg|celiac|c(oe|œ)liaq|glut[ei]n|glutine|lactos|lattosio|intoll|intol[ée]r|noci|noix|nuts|arachid|cacahu|peanut|crostac|crustac|fruits de mer|shellfish|s[ée]same|sesamo|soia|soja/i;
 const hasAllergy=(r,g)=>!!((r&&(r.tags.includes("Allergia")||ALLERGY.test(r.guest_note||"")))||(g&&(g.tags.includes("Allergia")||ALLERGY.test(g.notes||""))));
@@ -497,10 +491,10 @@ function todayList(){
     else tbl='<b class="tname">Tavolo '+esc(tableNames(r.table_ids))+'</b>'+(needsReview(r)?'<button class="wbang" data-act="review" data-id="'+r.id+'" title="Tavolo scelto da Book-in: clic per confermarlo" aria-label="Tavolo scelto da Book-in, conferma">!</button>':'');
     const act=["prenotata","confermata"].includes(r.status)?'<button class="btn small dark" data-act="seat" data-id="'+r.id+'">Siedi</button>':INROOM.includes(r.status)?'<button class="btn small" data-act="free" data-id="'+r.id+'">Libera</button>':'';
     return '<div class="rrow'+(["finita","no_show"].includes(r.status)?" dim":"")+'" data-open="'+r.id+'"><span class="rt">'+hhmm(r.start_min)+'</span>'+
-      '<span class="rn"><b>'+esc(guestName(g))+'</b>'+tagsHtml(g,r)+(r.source==="online"?'<span class="src">online</span>':'')+'<span class="rd'+(hasAllergy(r,g)?" alg":"")+'">'+esc([r.guest_note,g&&g.notes&&hasAllergy(null,g)?g.notes:""].filter(Boolean).join(" · ")||(g&&g.phone)||"")+'</span></span>'+
+      '<span class="rn"><b>'+esc(guestName(g))+'</b>'+tagsHtml(g,r)+(r.source==="online"?'<span class="src">online</span>':r.source==="walkin"?'<span class="src" style="background:#e5f5f1;color:#0f6b5c">walk-in</span>':'')+'<span class="rd'+(hasAllergy(r,g)?" alg":"")+'">'+esc([r.guest_note,g&&g.notes&&hasAllergy(null,g)?g.notes:""].filter(Boolean).join(" · ")||(g&&g.phone)||"")+'</span></span>'+
       '<span class="rp">'+r.party+' pers.</span><span class="rtab">'+tbl+'</span>'+
       '<span><span class="spill st-'+s+'">'+esc(STATUS[s]||"")+'</span></span><span class="ra">'+act+'</span></div>'}).join("")+'</div>';
-  return h+summary(list);
+  return h;
 }
 
 function range(list,day){
@@ -540,7 +534,7 @@ function drawModal(){
     :'<input class="i" id="m-gq" placeholder="Cerca per nome o telefono, oppure scrivi un cliente nuovo" autocomplete="off"><div id="m-sugg"></div>'+
      '<div class="row"><div><label class="f">Nome</label><input class="i" id="m-first" value="'+esc((M.ng.first_name+" "+M.ng.last_name).trim())+'"></div><div><label class="f">Telefono</label><input class="i" id="m-phone" type="tel" value="'+esc(M.ng.phone)+'"></div></div>';
   const warns=conflicts(r);
-  const html='<div class="layer" id="mlayer"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="mh"><h2 id="m-title">'+(M.isNew?(r.status==="attesa"?"Lista d'attesa":r.source==="walkin"?"Cliente senza prenotazione":"Nuova prenotazione"):"Prenotazione")+'</h2><button class="btn icon ghost" data-act="m-close" aria-label="Chiudi">✕</button></div><div class="mb">'+
+  const html='<div class="layer" id="mlayer"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="mh"><h2 id="m-title">'+(M.isNew?(r.status==="attesa"?"Lista d'attesa":r.source==="walkin"?"Walk-in":"Nuova prenotazione"):"Prenotazione")+'</h2><button class="btn icon ghost" data-act="m-close" aria-label="Chiudi">✕</button></div><div class="mb">'+
     gh+
     '<div class="row"><div style="max-width:100px"><label class="f">Persone</label><input class="i" type="number" min="1" max="80" id="m-party" value="'+r.party+'"></div>'+
     '<div><label class="f">Giorno</label><input class="i" type="date" id="m-day" value="'+r.day+'"></div>'+
@@ -791,6 +785,7 @@ document.addEventListener("click",async e=>{
   if(act==="logout"){e.preventDefault();await sb.auth.signOut();location.hash="";S.venue=null;renderLogin();return}
   if(act==="prev"||act==="next"||act==="today"){const step=S.mode==="week"&&S.page==="today"?7:1;S.day=act==="today"?today():addDays(S.day,act==="prev"?-step:step);S._scrolled=false;S.floorT=null;await loadDay();render();return}
   if(act==="new-res"){openRes(null,{});return}
+  if(act==="walkin"){if(S.day!==today()){S.day=today();await loadDay();render()}openRes(null,{source:"walkin",status:"seduta",day:today(),start_min:Math.floor(nowMin()/15)*15});return}
   if(act==="wait-add"){if(S.day!==today()){S.day=today();await loadDay();render()}openRes(null,{source:"walkin",status:"attesa",day:today(),start_min:Math.floor(nowMin()/15)*15});return}
   if(act==="seat-wait"||act==="seat"){const r=S.res.find(x=>x.id===a.dataset.id);if(r)seatNow(r);return}
   if(act==="review"){await saveRes(a.dataset.id,{table_auto:false});toast("Tavolo confermato");return}
