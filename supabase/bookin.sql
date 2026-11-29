@@ -104,7 +104,7 @@ create table if not exists public.bk_reservations (
   party        int not null check (party between 1 and 80),
   table_ids    uuid[] not null default '{}',
   status       text not null default 'prenotata' check (status in
-                 ('attesa','prenotata','confermata','parziale','seduta','conto','pagata','finita','no_show','annullata')),
+                 ('attesa','prenotata','confermata','arrivata','parziale','seduta','conto','pagata','finita','no_show','annullata')),
   source       text not null default 'staff' check (source in ('online','telefono','walkin','staff')),
   guest_note   text not null default '' check (char_length(guest_note) <= 500),
   staff_note   text not null default '' check (char_length(staff_note) <= 500),
@@ -116,6 +116,11 @@ create table if not exists public.bk_reservations (
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now()
 );
+-- stato "arrivata": il cliente è arrivato ma non è ancora seduto
+alter table public.bk_reservations add column if not exists arrived_at timestamptz;
+alter table public.bk_reservations drop constraint if exists bk_reservations_status_check;
+alter table public.bk_reservations add constraint bk_reservations_status_check check (status in
+  ('attesa','prenotata','confermata','arrivata','parziale','seduta','conto','pagata','finita','no_show','annullata'));
 -- tavolo scelto automaticamente da Book-in, da ricontrollare
 alter table public.bk_reservations add column if not exists table_auto boolean not null default false;
 create index if not exists bk_res_day_idx on public.bk_reservations (venue_id, day);
