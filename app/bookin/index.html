@@ -240,6 +240,39 @@ textarea.i{min-height:64px;resize:vertical}
 .modal .mf{display:flex;gap:8px;align-items:center;padding:14px 22px;border-top:1px solid var(--line2);position:sticky;bottom:0;background:#fff}
 .sugglist{border:1px solid var(--line);border-radius:14px;margin-top:6px;max-height:190px;overflow:auto}
 .sugglist div{padding:9px 12px;cursor:pointer}.sugglist div:hover{background:var(--panel)}
+.msearch{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:999px;padding:0 16px;height:48px;position:relative;margin-top:6px}
+.msearch input{flex:1;border:0;background:transparent;outline:none;height:100%}
+.msearch #m-sugg{position:absolute;left:0;right:0;top:52px;z-index:5;background:#fff;border-radius:16px}
+.msearch .sugglist{margin:0;box-shadow:0 14px 40px rgba(15,17,21,.14);border:0;background:#fff}
+.gsel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}
+.gsel .btn{margin-left:auto}
+.mg{gap:0 12px}
+.mbox{background:var(--panel);border-radius:18px;padding:4px 16px 16px;margin-top:16px}
+.mbox h3{margin:12px 0 0;font-size:15px;font-weight:600}
+.tgroups{display:grid;gap:10px;margin-top:4px}
+.tgn{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.tgc{display:flex;flex-wrap:wrap;gap:6px}
+.tgroup.solo{padding-bottom:10px;border-bottom:1px solid var(--line2)}
+.tgroup.solo .tg{height:34px;font-size:14px;padding:0 16px}
+.tg{height:30px;border-radius:999px;border:1.5px solid transparent;background:var(--p);color:var(--s);font-size:13px;font-weight:600;padding:0 12px;cursor:pointer;transition:background .12s,color .12s}
+.tg:hover{border-color:var(--s)}
+.tg.on{background:var(--s);color:#fff}
+.tg.on::before{content:"✓ ";font-weight:700}
+.modal.wide{width:min(900px,100%)}
+.tline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:10px 12px;margin-top:6px}
+.tline b{font-size:15px}
+.mapfloor{position:relative;background:var(--panel);border-radius:18px;overflow:hidden;background-image:radial-gradient(#dadde2 1px,transparent 1px);background-size:22px 22px;margin-top:10px}
+.mapfloor .tbl.taken{background:#eceef1;border-color:#d5d9de;color:#868e96;cursor:not-allowed}
+.mapfloor .tbl.taken .ts{color:#868e96}
+.mapfloor .tbl.small{opacity:.55}
+.mapfloor .tbl.pick{background:var(--ink);border-color:var(--ink);color:#fff;opacity:1}
+.mapfloor .tbl.pick .ts{color:#d0d4da}
+.mapfloor .tbl.sug:not(.pick){border-color:#3b5bdb;border-width:2px;box-shadow:0 0 0 4px rgba(59,91,219,.15)}
+.mapfloor .tbl .badge{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#3b5bdb;color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.maphd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.maphd b{color:var(--ink)}
+.tagx{display:inline-flex;align-items:center;gap:6px;height:32px;border-radius:999px;background:#fff;border:1px solid var(--line);padding:0 6px 0 12px;font-size:13px;font-weight:600}
+.tagx button{border:0;background:var(--line2);width:20px;height:20px;border-radius:50%;font-size:10px;padding:0;color:var(--muted)}
 .gcard{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:16px;padding:12px 14px}
 .toast{pointer-events:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:13px 22px;border-radius:999px;z-index:80;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 /* sala */
@@ -298,7 +331,21 @@ const NORM={confermata:"prenotata",parziale:"seduta",conto:"seduta",pagata:"sedu
 const st=s=>NORM[s]||s;
 const ACTIVE=["prenotata","confermata","parziale","seduta","conto","pagata"];
 const INROOM=["parziale","seduta","conto","pagata"];
-const TAGS=["VIP","Habitué","Allergia","Compleanno","Seggiolone"];
+const TAG_GROUPS=[
+  {k:"first",n:"",c:["#dff6f4","#0b7a75"],t:["Prima visita"]},
+  {k:"occ",n:"Occasione",c:["#fde7f1","#c2255c"],t:["Compleanno","Anniversario","Appuntamento","Cena di lavoro","Festa","Laurea","Proposta di matrimonio"]},
+  {k:"cli",n:"Cliente",c:["#efe9ff","#6741d9"],t:["VIP","Habitué","Amico del titolare","Stampa","Influencer","Settore horeca","Staff","Grande spesa"]},
+  {k:"alg",n:"Allergie",c:["#ffe8e8","#e03131"],t:["Allergia","Frutta a guscio","Arachidi","Crostacei","Pesce","Uova","Sesamo","Soia"]},
+  {k:"diet",n:"Alimentazione",c:["#e3f6e8","#2b8a3e"],t:["Vegetariano","Vegano","Pescetariano","Senza glutine","Senza lattosio","Senza maiale","Halal","Kosher"]},
+  {k:"seat",n:"Posto",c:["#e3f0fd","#1c6fc4"],t:["Tavolo tranquillo","Finestra","Terrazza","Bancone","Divanetto","Seggiolone","Passeggino","Sedia a rotelle","Cane"]},
+  {k:"att",n:"Attenzione",c:["#fff0e0","#d9480f"],t:["Cliente difficile","Spesso in ritardo","Ha fretta","Reclamo precedente"]}
+];
+const TAG_GROUP={};for(const g of TAG_GROUPS)for(const t of g.t)TAG_GROUP[t]=g;
+const TAGS=TAG_GROUPS.flatMap(g=>g.t);
+function tagSpan(t){const g=TAG_GROUP[t];if(!g)return '<span class="tag" style="background:#eef0f3;color:#495057">'+esc(t)+'</span>';
+  return g.k==="alg"?'<span class="tag" style="background:'+g.c[1]+';color:#fff">'+esc(t)+'</span>':'<span class="tag" style="background:'+g.c[0]+';color:'+g.c[1]+'">'+esc(t)+'</span>'}
+function tagPicker(sel,attr){
+  return '<div class="tgroups">'+TAG_GROUPS.map(g=>'<div class="tgroup'+(g.n?'':' solo')+'">'+(g.n?'<div class="tgn" style="color:'+g.c[1]+'">'+g.n+'</div>':'')+'<div class="tgc">'+g.t.map(t=>'<button type="button" class="tg'+(sel.includes(t)?" on":"")+'" style="--p:'+g.c[0]+';--s:'+g.c[1]+'" '+attr+'="'+esc(t)+'" aria-pressed="'+sel.includes(t)+'">'+esc(t)+'</button>').join("")+'</div></div>').join("")+'</div>'}
 const DOW=["L","M","M","G","V","S","D"];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -468,21 +515,24 @@ function dateRow(){
 }
 
 /* ---------- tag automatici ---------- */
-const ALLERGY=/allerg|celiac|c(oe|œ)liaq|glut[ei]n|glutine|lactos|lattosio|intoll|intol[ée]r|noci|noix|nuts|arachid|cacahu|peanut|crostac|crustac|fruits de mer|shellfish|s[ée]same|sesamo|soia|soja/i;
-const hasAllergy=(r,g)=>!!((r&&(r.tags.includes("Allergia")||ALLERGY.test(r.guest_note||"")))||(g&&(g.tags.includes("Allergia")||ALLERGY.test(g.notes||""))));
+const ALLERGY=/allerg|guscio|celiac|c(oe|œ)liaq|glut[ei]n|glutine|lactos|lattosio|intoll|intol[ée]r|noci|noix|nuts|arachid|cacahu|peanut|crostac|crustac|fruits de mer|shellfish|s[ée]same|sesamo|soia|soja/i;
+const isAlgTag=t=>!!(TAG_GROUP[t]&&TAG_GROUP[t].k==="alg");
+const hasAllergy=(r,g)=>!!((r&&(r.tags.some(isAlgTag)||ALLERGY.test(r.guest_note||"")))||(g&&(g.tags.some(isAlgTag)||ALLERGY.test(g.notes||""))));
 const isBirthday=(g,day)=>!!(g&&g.birthday&&day&&g.birthday.slice(5)===day.slice(5));
 function autoTags(g,r){
   const out=[],st0=g?S.stats[g.id]||{}:{},seen=new Set();
-  const add=(t,c)=>{if(!seen.has(t)){seen.add(t);out.push([t,c])}};
-  if(hasAllergy(r,g))add("Allergia","allergia");
-  if((g&&g.tags.includes("VIP"))||(r&&r.tags.includes("VIP")))add("VIP","vip");
-  if(isBirthday(g,r?r.day:today())||(r&&r.tags.includes("Compleanno")))add("Compleanno","compleanno");
-  if((st0.visits||0)>=3||(g&&g.tags.includes("Habitué")))add("Habitué","habitue");
-  if((st0.no_shows||0)>=2)add("No-show ×"+st0.no_shows,"noshow");
-  [...(g?g.tags:[]),...(r?r.tags:[])].forEach(t=>{if(!["Allergia","VIP","Compleanno","Habitué"].includes(t))add(t,"")});
+  const add=t=>{if(!seen.has(t)){seen.add(t);out.push(t)}};
+  const all=[...(r?r.tags:[]),...(g?g.tags:[])];
+  const alg=all.filter(isAlgTag);
+  if(alg.length)alg.forEach(add);else if(hasAllergy(r,g))add("Allergia");
+  if(all.includes("VIP"))add("VIP");
+  if(isBirthday(g,r?r.day:today())||all.includes("Compleanno"))add("Compleanno");
+  if((st0.visits||0)>=3||all.includes("Habitué"))add("Habitué");
+  if((st0.no_shows||0)>=2)add("\u0000No-show ×"+st0.no_shows);
+  all.forEach(add);
   return out;
 }
-const tagsHtml=(g,r)=>autoTags(g,r).map(([t,c])=>'<span class="tag '+c+'">'+esc(t)+'</span>').join("");
+const tagsHtml=(g,r)=>autoTags(g,r).map(t=>t[0]==="\u0000"?'<span class="tag noshow">'+esc(t.slice(1))+'</span>':tagSpan(t)).join("");
 /* ---------- OGGI: elenco delle prenotazioni ---------- */
 function suggestion(){
   if(S.day!==today())return null;
@@ -539,79 +589,116 @@ function openRes(r,preset){
   r=r?{...r}:{id:null,day:S.day,start_min:null,duration:null,party:2,table_ids:[],status:"prenotata",source:"telefono",guest_note:"",staff_note:"",tags:[],guest_id:null,...preset};
   if(r.start_min==null){const sh=shiftsOn(r.day);r.start_min=r.day===today()?Math.ceil(nowMin()/15)*15:(sh.length?sh[sh.length-1].first_min+60:1170)}
   if(r.duration==null)r.duration=durationFor(r.party);
-  M={r,isNew,guest:r.guest_id?S.guests[r.guest_id]:null,ng:{first_name:"",last_name:"",phone:"",email:""},durTouched:!isNew};
-  drawModal();setTimeout(()=>{const q=$("#m-gq");if(q)q.focus()},30);
+  const g=r.guest_id?S.guests[r.guest_id]:null;
+  M={r,isNew,guest:g,gf:g?{first_name:g.first_name,last_name:g.last_name,phone:g.phone,email:g.email}:{first_name:"",last_name:"",phone:"",email:""},durTouched:!isNew};
+  drawModal();setTimeout(()=>{const q=$(M&&M.guest?"#m-party":"#m-gq");if(q)q.focus()},30);
 }
 function timeOptions(sel){let h="";for(let m=360;m<=1560;m+=15)h+='<option value="'+m+'"'+(m===sel?" selected":"")+'>'+hhmm(m)+'</option>';return h}
 function durOptions(sel){return Array.from({length:23},(_,i)=>30+i*15).map(d=>'<option value="'+d+'"'+(d===sel?" selected":"")+'>'+Math.floor(d/60)+" h "+String(d%60).padStart(2,"0")+'</option>').join("")}
 function drawModal(){
-  const r=M.r,g=M.guest,s=st(r.status);
-  const busy=new Set(S.res.filter(o=>o.id!==r.id&&o.day===r.day&&ACTIVE.includes(o.status)&&o.start_min<r.start_min+r.duration&&r.start_min<o.start_min+o.duration).flatMap(o=>o.table_ids));
-  const sts=S.stats[r.guest_id];
-  const gh=g?'<div class="gcard"><span class="tav">'+esc(guestName(g).split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())+'</span><div style="flex:1;min-width:0"><b>'+esc(guestName(g))+'</b> '+tagsHtml(g,M.r)+'<div class="muted" style="font-size:13px">'+esc([g.phone,g.email].filter(Boolean).join(" · "))+(sts?' · '+sts.visits+' visite'+(sts.no_shows?' · <b style="color:#a3203f">'+sts.no_shows+' no-show</b>':''):'')+(g.notes?'<br>'+esc(g.notes):'')+'</div></div><button class="btn small" data-act="m-guest-clear">Cambia</button></div>'
-    :'<input class="i" id="m-gq" placeholder="Cerca per nome o telefono, oppure scrivi un cliente nuovo" autocomplete="off"><div id="m-sugg"></div>'+
-     '<div class="row"><div><label class="f">Nome</label><input class="i" id="m-first" value="'+esc((M.ng.first_name+" "+M.ng.last_name).trim())+'"></div><div><label class="f">Telefono</label><input class="i" id="m-phone" type="tel" value="'+esc(M.ng.phone)+'"></div></div>';
-  const warns=conflicts(r);
-  const html='<div class="layer" id="mlayer"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="mh"><h2 id="m-title">'+(M.isNew?(r.status==="attesa"?"Lista d'attesa":r.source==="walkin"?"Walk-in":"Nuova prenotazione"):"Prenotazione")+'</h2><button class="btn icon ghost" data-act="m-close" aria-label="Chiudi">✕</button></div><div class="mb">'+
-    gh+
-    '<div class="row"><div style="max-width:100px"><label class="f">Persone</label><input class="i" type="number" min="1" max="80" id="m-party" value="'+r.party+'"></div>'+
-    '<div><label class="f">Giorno</label><input class="i" type="date" id="m-day" value="'+r.day+'"></div>'+
-    '<div><label class="f">Ora</label><select class="i" id="m-start">'+timeOptions(r.start_min)+'</select></div>'+
-    '<div><label class="f">Durata</label><select class="i" id="m-dur">'+durOptions(r.duration)+'</select></div></div>'+
-    '<label class="f">Tavolo</label><div class="tchips">'+
-      (S.tables.slice().sort(sortT).map(t=>'<button class="tchip'+(r.table_ids.includes(t.id)?" on":"")+(busy.has(t.id)&&!r.table_ids.includes(t.id)?" busy":"")+'" data-mtable="'+t.id+'" title="'+t.min_seats+'–'+t.max_seats+' posti'+(busy.has(t.id)?" · occupato":"")+'">'+esc(t.name)+'</button>').join("")||'<span class="muted">Nessun tavolo</span>')+'</div>'+
-    (r.table_auto&&r.table_ids.length?'<div class="warn" style="display:flex;align-items:center;gap:10px"><span style="flex:1">Tavolo scelto automaticamente da Book-in: controllalo.</span><button class="btn small" data-act="m-review">Va bene</button></div>':'')+
-    (!r.table_ids.length?'<div class="muted" style="font-size:13px;margin-top:6px">Se non scegli il tavolo, Book-in lo assegna da solo in base al numero di persone.</div>':'')+
-    warns.map(w=>'<div class="warn'+(w.err?" err":"")+'">'+esc(w.t)+'</div>').join("")+
-    (r.status!=="attesa"?'<label class="f">Stato</label><div class="sbar">'+Object.keys(STATUS).map(k=>'<button class="st-'+k+(s===k?" on":"")+'" data-mstatus="'+k+'">'+STATUS[k]+'</button>').join("")+'</div>':'<div class="row"><div style="max-width:220px"><label class="f">Attesa stimata (minuti)</label><input class="i" type="number" id="m-wait" min="0" max="240" value="'+(r.quoted_wait||"")+'"></div></div>')+
-    '<label class="f">Note</label><textarea class="i" id="m-gnote" maxlength="500" placeholder="Allergie, compleanno, seggiolone…">'+esc(r.guest_note)+'</textarea>'+
-    '<div class="tchips" style="margin-top:8px">'+TAGS.map(t=>'<button class="tchip'+(r.tags.includes(t)?" on":"")+'" data-mtag="'+esc(t)+'">'+esc(t)+'</button>').join("")+'</div>'+
-    (!M.isNew?'<p class="muted" style="font-size:13px;margin:12px 0 0">'+({online:"Prenotata online",telefono:"Presa al telefono",walkin:"Senza prenotazione",staff:"Inserita dallo staff"}[r.source]||"")+' · '+new Date(r.created_at).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</p>':'')+
-    '</div><div class="mf">'+(!M.isNew?'<button class="btn danger ghost" data-act="m-delete">Elimina</button>':'')+'<span class="spacer"></span><button class="btn ghost" data-act="m-close">Annulla</button><button class="btn dark" data-act="m-save">Salva</button></div></div></div>';
+  if(M.step==="map")return drawMap();
+  const r=M.r,g=M.guest,f=M.gf;
+  const sts=g?S.stats[g.id]:null;
+  const warns=M.isNew?[]:conflicts(r);
+  const tline=!M.isNew?'<label class="f">Tavolo</label><div class="tline">'+(r.table_ids.length?'<b>Tavolo '+esc(tableNames(r.table_ids))+'</b><span class="muted">'+tableSeats(r.table_ids)+' posti</span>'+(r.table_auto?'<span class="wbang" style="width:22px;height:22px;font-size:12px" title="Scelto da Book-in">!</span><button class="btn small" data-act="m-review">Va bene</button>':''):'<span class="muted">Nessun tavolo</span>')+'<span class="spacer"></span><button class="btn small" data-act="m-map">'+IC.floor+(r.table_ids.length?'Cambia tavolo':'Scegli tavolo')+'</button></div>':'';
+  const html='<div class="layer" id="mlayer"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="mh"><h2 id="m-title">'+(M.isNew?(r.source==="walkin"?"Walk-in":"Nuova prenotazione"):"Prenotazione")+'</h2><button class="btn icon ghost" data-act="m-close" aria-label="Chiudi">✕</button></div><div class="mb">'+
+    '<div class="msearch">'+IC.search+'<input id="m-gq" placeholder="Cerca" autocomplete="off" aria-label="Cerca un cliente"><div id="m-sugg"></div></div>'+
+    (g?'<div class="gsel"><span>Cliente in archivio'+(sts?' · '+sts.visits+' visite'+(sts.no_shows?' · <b style="color:#a3203f">'+sts.no_shows+' no-show</b>':''):'')+'</span> '+tagsHtml(g,null)+'<button class="btn small ghost" data-act="m-guest-clear">Nuovo cliente</button></div>':'')+
+    '<div class="grid2 mg"><div><label class="f" for="m-first">Nome</label><input class="i" id="m-first" value="'+esc(f.first_name)+'" autocomplete="off"></div><div><label class="f" for="m-last">Cognome</label><input class="i" id="m-last" value="'+esc(f.last_name)+'" autocomplete="off"></div>'+
+    '<div><label class="f" for="m-phone">Telefono</label><input class="i" id="m-phone" type="tel" value="'+esc(f.phone)+'" autocomplete="off"></div><div><label class="f" for="m-email">Email</label><input class="i" id="m-email" type="email" value="'+esc(f.email)+'" autocomplete="off"></div></div>'+
+    '<div class="mbox"><h3>Prenotazione</h3>'+
+      '<div class="row"><div style="max-width:100px"><label class="f" for="m-party">Persone</label><input class="i" type="number" min="1" max="80" id="m-party" value="'+r.party+'"></div>'+
+      '<div><label class="f" for="m-day">Giorno</label><input class="i" type="date" id="m-day" value="'+r.day+'"></div>'+
+      '<div><label class="f" for="m-start">Ora</label><select class="i" id="m-start">'+timeOptions(r.start_min)+'</select></div>'+
+      '<div><label class="f" for="m-dur">Durata</label><select class="i" id="m-dur">'+durOptions(r.duration)+'</select></div></div>'+
+      tline+warns.map(w=>'<div class="warn'+(w.err?" err":"")+'">'+esc(w.t)+'</div>').join("")+
+      '<label class="f">Tag</label>'+tagPicker(r.tags,"data-mtag")+
+    '</div>'+
+    '<label class="f" for="m-gnote">Note</label><textarea class="i" id="m-gnote" maxlength="500" placeholder="Allergie, richieste particolari…">'+esc(r.guest_note)+'</textarea>'+
+    (!M.isNew?'<p class="muted" style="font-size:13px;margin:12px 0 0">'+({online:"Prenotata online",telefono:"Presa al telefono",walkin:"Walk-in",staff:"Inserita dallo staff"}[r.source]||"")+' · '+new Date(r.created_at).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+' · stato: '+esc(STATUS[st(r.status)]||"")+'</p>':'')+
+    '</div><div class="mf">'+(!M.isNew?'<button class="btn danger ghost" data-act="m-delete">Elimina</button>'+(["prenotata","confermata"].includes(r.status)?'<button class="btn ghost" data-act="m-cancel">Annullata</button><button class="btn ghost" data-act="m-noshow">No-show</button>':''):'')+'<span class="spacer"></span><button class="btn ghost" data-act="m-close">Chiudi</button><button class="btn dark" data-act="m-save">Salva</button></div></div></div>';
   const old=$("#mlayer");if(old)old.outerHTML=html;else document.body.insertAdjacentHTML("beforeend",html);
   bindModal();
 }
+/* mappa dei tavoli: obbligatoria per scegliere il tavolo */
+function mapBusy(){const r=M.r;const m={};S.res.filter(o=>o.id!==r.id&&o.day===r.day&&ACTIVE.includes(o.status)&&o.start_min<r.start_min+r.duration&&r.start_min<o.start_min+o.duration).forEach(o=>o.table_ids.forEach(t=>{if(!m[t])m[t]=o}));return m}
+async function enterMap(){
+  readModal();
+  M.step="map";M.sel=M.r.table_ids.slice();M.sug=[];
+  const first=S.tables.find(t=>t.id===M.sel[0]);
+  M.area=first?(first.area_id||null):(S.areas[0]?S.areas[0].id:null);
+  drawModal();
+  const r=M.r;const {data}=await sb.rpc("bk_suggest_tables",{p_venue:S.venue.id,p_day:r.day,p_start:r.start_min,p_duration:r.duration,p_party:r.party,p_skip:r.id});
+  if(M&&M.step==="map"&&data&&data.length){M.sug=data;if(!first){const t=S.tables.find(x=>x.id===data[0]);if(t&&S.areas.length>1)M.area=t.area_id||null}drawModal()}
+}
+function drawMap(){
+  const r=M.r,f=M.gf,busy=mapBusy();
+  const name=[f.first_name,f.last_name].filter(Boolean).join(" ")||"Senza nome";
+  const seats=M.sel.length?tableSeats(M.sel):0;
+  const areaChips=S.areas.length>1?'<div class="chips" style="margin-top:10px">'+S.areas.map(a=>'<button class="chip'+(M.area===a.id?" on":"")+'" data-marea="'+a.id+'">'+esc(a.name)+(S.tables.some(t=>t.area_id===a.id&&M.sel.includes(t.id))?' ●':'')+'</button>').join("")+'</div>':'';
+  const taken=M.sel.filter(t=>busy[t]);
+  const foot=M.sel.length?'<b>Tavolo '+esc(tableNames(M.sel))+'</b> <span class="muted">· '+seats+' posti</span>'+(r.party>seats?' <span class="wchip err">'+r.party+' persone su '+seats+' posti</span>':''):'<span class="muted">Tocca un tavolo sulla mappa'+(M.sug.length?' (consigliato: '+esc(tableNames(M.sug))+')':'')+'</span>';
+  const html='<div class="layer" id="mlayer"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="mh"><h2 id="m-title">Scegli il tavolo</h2><button class="btn icon ghost" data-act="m-close" aria-label="Chiudi">✕</button></div><div class="mb">'+
+    '<div class="maphd"><b>'+esc(name)+'</b><span>·</span><span>'+r.party+' persone</span><span>·</span><span>'+fmtShort(r.day)+' '+hhmm(r.start_min)+'–'+hhmm(r.start_min+r.duration)+'</span></div>'+
+    areaChips+
+    (S.tables.length?'<div class="mapfloor" id="mapfloor"></div>':'<p class="help" style="margin-top:14px">Nessun tavolo configurato: aggiungili in Impostazioni.</p>')+
+    (taken.length?'<div class="warn err">Tavolo '+esc(tableNames(taken))+' già occupato da '+esc(guestName(S.guests[busy[taken[0]].guest_id]))+' ('+hhmm(busy[taken[0]].start_min)+'–'+hhmm(busy[taken[0]].start_min+busy[taken[0]].duration)+')</div>':'')+
+    '<p class="muted" style="font-size:13px;margin:10px 0 0">Per i gruppi grandi tocca più tavoli. In grigio i tavoli già occupati a quest\'ora.</p>'+
+    '</div><div class="mf"><span id="m-mapsel" style="flex:1;min-width:0">'+foot+'</span><button class="btn ghost" data-act="m-back">Indietro</button><button class="btn dark" data-act="m-confirm"'+(M.sel.length||!S.tables.length?'':' disabled')+'>Conferma</button></div></div></div>';
+  const old=$("#mlayer");if(old)old.outerHTML=html;else document.body.insertAdjacentHTML("beforeend",html);
+  const lay=$("#mlayer");lay.onclick=e=>{if(e.target===lay)closeModal()};
+  const fl=$("#mapfloor");if(!fl)return;
+  const list=S.areas.length>1?S.tables.filter(t=>(t.area_id||null)===M.area):S.tables;
+  const pad=24;let bw=320,bh=200;list.forEach(t=>{bw=Math.max(bw,+t.x+ +t.w+pad);bh=Math.max(bh,+t.y+ +t.h+pad)});
+  const W=fl.clientWidth||800,kk=Math.min(1.4,W/bw,Math.max(260,window.innerHeight*0.55)/bh);fl.style.height=(bh*kk)+"px";
+  fl.innerHTML=list.map(t=>{const o=busy[t.id],pick=M.sel.includes(t.id),sug=M.sug.includes(t.id);
+    let cls="tbl"+(t.shape==="round"?" round":"")+(pick?" pick":o?" taken":"")+(sug?" sug":"")+(!o&&!pick&&t.max_seats<r.party&&!sug?" small":"");
+    const inner='<span class="tn">'+esc(t.name)+'</span>'+(o?'<span class="ts">'+esc(guestName(S.guests[o.guest_id]).split(" ")[0])+' · '+hhmm(o.start_min)+'</span>':'<span class="ts">'+t.max_seats+' posti</span>')+(sug&&!o?'<span class="badge">consigliato</span>':'');
+    return '<div class="'+cls+'" style="left:'+(t.x*kk)+'px;top:'+(t.y*kk)+'px;width:'+(t.w*kk)+'px;height:'+(t.h*kk)+'px;overflow:visible" data-mtable="'+t.id+'" role="button" aria-pressed="'+pick+'" aria-label="Tavolo '+esc(t.name)+(o?' occupato':'')+'">'+inner+'</div>'}).join("");
+}
+async function confirmMap(){
+  if(!M.sel.length&&S.tables.length){toast("Scegli un tavolo");return}
+  M.r.table_ids=M.sel.slice();M.r.table_auto=false;
+  if(M.seatOnConfirm)M.r.status="seduta";
+  M.step=null;await saveModal(true);
+}
 function readModal(){
+  if(!document.getElementById("m-party"))return;
   const r=M.r,v=id=>{const el=document.getElementById(id);return el?el.value:null};
   r.party=Math.max(1,Math.min(80,+v("m-party")||1));r.day=v("m-day")||r.day;r.start_min=+v("m-start");r.duration=+v("m-dur");
-  r.guest_note=v("m-gnote")||"";if(document.getElementById("m-wait"))r.quoted_wait=+v("m-wait")||null;
-  if(!M.guest&&document.getElementById("m-first")){const full=v("m-first").trim().split(/\s+/);M.ng={first_name:full[0]||"",last_name:full.slice(1).join(" "),phone:v("m-phone").trim(),email:""}}
+  r.guest_note=v("m-gnote")||"";
+  M.gf={first_name:(v("m-first")||"").trim(),last_name:(v("m-last")||"").trim(),phone:(v("m-phone")||"").trim(),email:(v("m-email")||"").trim()};
 }
 function bindModal(){
   const lay=$("#mlayer");lay.onclick=e=>{if(e.target===lay)closeModal()};
   ["m-party","m-day","m-start","m-dur"].forEach(id=>{const el=document.getElementById(id);if(el)el.onchange=()=>{readModal();if(id==="m-dur")M.durTouched=true;if(id==="m-party"&&!M.durTouched)M.r.duration=durationFor(M.r.party);drawModal()}});
-  const q=$("#m-gq");if(q)q.oninput=()=>{const s=q.value.trim().toLowerCase(),d=s.replace(/\D/g,"");const box=$("#m-sugg");
+  const q=$("#m-gq");q.oninput=()=>{const s=q.value.trim().toLowerCase(),d=s.replace(/\D/g,"");const box=$("#m-sugg");
     if(s.length<2){box.innerHTML="";return}
-    const hits=Object.values(S.guests).filter(g=>guestName(g).toLowerCase().includes(s)||(d.length>=3&&g.phone.replace(/\D/g,"").includes(d))).slice(0,6);
-    box.innerHTML=hits.length?'<div class="sugglist">'+hits.map(g=>'<div data-pick="'+g.id+'"><b>'+esc(guestName(g))+'</b> <span class="muted">'+esc(g.phone)+'</span></div>').join("")+'</div>':'';
-    if(d.length>=6&&d.length===s.replace(/[\s+./-]/g,"").length)$("#m-phone").value=q.value.trim();else $("#m-first").value=q.value.trim()};
+    const hits=Object.values(S.guests).filter(g=>guestName(g).toLowerCase().includes(s)||(d.length>=3&&g.phone.replace(/\D/g,"").includes(d))||(g.email&&g.email.toLowerCase().includes(s))).slice(0,6);
+    box.innerHTML='<div class="sugglist">'+(hits.length?hits.map(g=>'<div data-pick="'+g.id+'"><b>'+esc(guestName(g))+'</b> <span class="muted">'+esc([g.phone,g.email].filter(Boolean).join(" · "))+'</span></div>').join(""):'<div class="muted" style="cursor:default">Nessun cliente trovato: compila i campi qui sotto</div>')+'</div>'};
 }
 function closeModal(){const l=$("#mlayer");if(l)l.remove();M=null}
-async function saveModal(){
-  readModal();const r=M.r;
+async function saveModal(fromMap){
+  readModal();const r=M.r,f=M.gf;
   let gid=M.guest?M.guest.id:null;
-  if(!gid&&(M.ng.first_name||M.ng.phone)){
-    const {data,error}=await sb.from("bk_guests").insert({venue_id:S.venue.id,...M.ng}).select();
+  if(gid){const g=M.guest;if(f.first_name!==g.first_name||f.last_name!==g.last_name||f.phone!==g.phone||f.email!==g.email){
+      const {data}=await sb.from("bk_guests").update(f).eq("id",gid).select();if(data&&data[0])S.guests[gid]=data[0]}}
+  else if(f.first_name||f.last_name||f.phone){
+    const {data,error}=await sb.from("bk_guests").insert({venue_id:S.venue.id,...f}).select();
     if(error){toast("Cliente non salvato: "+error.message);return}
     gid=data[0].id;S.guests[gid]=data[0];
   }
-  if(!r.table_ids.length&&["prenotata","confermata","seduta"].includes(r.status)){
-    const {data}=await sb.rpc("bk_suggest_tables",{p_venue:S.venue.id,p_day:r.day,p_start:r.start_min,p_duration:r.duration,p_party:r.party,p_skip:r.id});
-    if(data&&data.length){r.table_ids=data;r.table_auto=true}
-  }
-  const row={venue_id:S.venue.id,guest_id:gid,day:r.day,start_min:r.start_min,duration:r.duration,party:r.party,table_ids:r.table_ids,table_auto:!!r.table_auto&&r.table_ids.length>0,status:r.status,source:r.source,guest_note:r.guest_note,tags:r.tags,quoted_wait:r.quoted_wait||null};
+  const row={venue_id:S.venue.id,guest_id:gid,day:r.day,start_min:r.start_min,duration:r.duration,party:r.party,table_ids:r.table_ids,table_auto:!!r.table_auto&&r.table_ids.length>0,status:r.status,source:r.source,guest_note:r.guest_note,tags:r.tags};
   if(st(r.status)==="seduta"&&!r.seated_at)row.seated_at=new Date().toISOString();
-  if(r.status==="finita"&&!r.finished_at)row.finished_at=new Date().toISOString();
   const errs=conflicts({...r}).filter(w=>w.err);
-  if(errs.length&&!confirm(errs.map(w=>w.t).join("\n")+"\n\nSalvare comunque?"))return;
+  if(errs.length&&!confirm(errs.map(w=>w.t).join("\n")+"\n\nSalvare comunque?")){if(fromMap){M.step="map";drawModal()}return}
   const {error}=await (M.isNew?sb.from("bk_reservations").insert(row).select():sb.from("bk_reservations").update(row).eq("id",r.id).select());
   if(error){toast("Non salvata: "+error.message);return}
-  const wasNew=M.isNew,auto=row.table_auto;closeModal();S.day=r.day;await loadDay();render();toast(wasNew?(auto?"Prenotazione creata · tavolo "+tableNames(row.table_ids)+" da controllare":"Prenotazione creata"):"Salvata");loadStats();
+  const wasNew=M.isNew;closeModal();S.day=r.day;await loadDay();render();toast(wasNew?(st(r.status)==="seduta"?"Seduti al tavolo "+tableNames(row.table_ids):"Prenotazione creata · tavolo "+tableNames(row.table_ids)):"Salvata");loadStats();
 }
 async function seatNow(r){
   const start=Math.floor(nowMin()/15)*15;let tables=r.table_ids;
-  if(!tables.length){const {data}=await sb.rpc("bk_suggest_tables",{p_venue:S.venue.id,p_day:today(),p_start:start,p_duration:r.duration,p_party:r.party,p_skip:r.id});tables=data||[]}
-  if(!tables.length){openRes(r);toast("Nessun tavolo libero adesso: sceglilo tu");return}
+  if(!tables.length){openRes(r);M.seatOnConfirm=true;await enterMap();return}
   await saveRes(r.id,{status:"seduta",table_ids:tables,table_auto:false,start_min:r.status==="attesa"?start:r.start_min,day:r.day,seated_at:new Date().toISOString()});toast("Seduti al tavolo "+tableNames(tables));
 }
 
@@ -659,7 +746,7 @@ async function openGuest(id){
   const draw=()=>{const html='<div class="layer" id="glayer"><div class="modal"><div class="mh"><h2>'+(id?esc(guestName(g)):"Nuovo cliente")+'</h2><button class="btn icon ghost" data-act="g-close" aria-label="Chiudi">✕</button></div><div class="mb">'+
     '<div class="row"><div><label class="f">Nome</label><input class="i" id="g-first" value="'+esc(g.first_name)+'"></div><div><label class="f">Cognome</label><input class="i" id="g-last" value="'+esc(g.last_name)+'"></div></div>'+
     '<div class="row"><div><label class="f">Telefono</label><input class="i" id="g-phone" value="'+esc(g.phone)+'"></div><div><label class="f">Email</label><input class="i" id="g-email" value="'+esc(g.email)+'"></div></div>'+
-    '<label class="f">Tag</label><div class="tchips">'+TAGS.map(t=>'<button class="tchip'+(g.tags.includes(t)?" on":"")+'" data-gtag="'+esc(t)+'">'+esc(t)+'</button>').join("")+'</div>'+
+    '<label class="f">Tag</label>'+tagPicker(g.tags,"data-gtag")+
     '<div class="row"><div style="max-width:220px"><label class="f">Compleanno</label><input class="i" type="date" id="g-bday" value="'+esc(g.birthday||"")+'"></div></div>'+
     '<label class="f">Note (preferenze, allergie, tavolo preferito…)</label><textarea class="i" id="g-notes" maxlength="1000">'+esc(g.notes)+'</textarea>'+
     (id?'<label class="f">Storico</label>'+(hist.length?'<table class="list"><tbody>'+hist.map(r=>'<tr><td>'+fmtShort(r.day)+'</td><td>'+hhmm(r.start_min)+'</td><td>'+r.party+' pers.</td><td>'+esc(tableNames(r.table_ids))+'</td><td>'+(STATUS[st(r.status)]||"In attesa")+'</td></tr>').join("")+'</tbody></table>':'<div class="muted">Nessuna visita</div>'):'')+
@@ -667,7 +754,7 @@ async function openGuest(id){
     const o=$("#glayer");if(o)o.outerHTML=html;else document.body.insertAdjacentHTML("beforeend",html);
     $("#glayer").onclick=async e=>{
       if(e.target.id==="glayer"||e.target.closest('[data-act="g-close"]')){$("#glayer").remove();return}
-      const tg=e.target.closest("[data-gtag]");if(tg){read();const t=tg.dataset.gtag;g.tags=g.tags.includes(t)?g.tags.filter(x=>x!==t):[...g.tags,t];draw();return}
+      const tg=e.target.closest("[data-gtag]");if(tg){const t=tg.dataset.gtag;g.tags=g.tags.includes(t)?g.tags.filter(x=>x!==t):[...g.tags,t];tg.classList.toggle("on");return}
       if(e.target.closest('[data-act="g-save"]')){read();const row={first_name:g.first_name,last_name:g.last_name,phone:g.phone,email:g.email,tags:g.tags,notes:g.notes,birthday:g.birthday||null};
         const {data,error}=await (id?sb.from("bk_guests").update(row).eq("id",id).select():sb.from("bk_guests").insert({...row,venue_id:S.venue.id}).select());
         if(error){toast("Non salvato: "+error.message);return}S.guests[data[0].id]=data[0];$("#glayer").remove();render();toast("Cliente salvato")}
@@ -768,17 +855,20 @@ document.addEventListener("click",async e=>{
   if(!e.target.closest("#menu")&&!(a&&a.dataset.act==="menu")){const m=$("#menu");if(m)m.innerHTML=""}
   if(!e.target.closest(".search")){const q=$("#qres");if(q)q.innerHTML=""}
   if(M&&e.target.closest("#mlayer")){
-    const tb=e.target.closest("[data-mtable]");if(tb){readModal();M.r.table_auto=false;const id=tb.dataset.mtable;M.r.table_ids=M.r.table_ids.includes(id)?M.r.table_ids.filter(x=>x!==id):[...M.r.table_ids,id];drawModal();return}
-    const ms=e.target.closest("[data-mstatus]");if(ms){readModal();M.r.status=ms.dataset.mstatus;drawModal();return}
-    const mt=e.target.closest("[data-mtag]");if(mt){readModal();const t=mt.dataset.mtag;M.r.tags=M.r.tags.includes(t)?M.r.tags.filter(x=>x!==t):[...M.r.tags,t];drawModal();return}
-    const pk=e.target.closest("[data-pick]");if(pk){readModal();M.guest=S.guests[pk.dataset.pick];M.r.guest_id=M.guest.id;drawModal();return}
+    const mt=e.target.closest("[data-mtag]");if(mt){const t=mt.dataset.mtag;M.r.tags=M.r.tags.includes(t)?M.r.tags.filter(x=>x!==t):[...M.r.tags,t];mt.classList.toggle("on");mt.setAttribute("aria-pressed",M.r.tags.includes(t));return}
+    const mtb=e.target.closest("[data-mtable]");if(mtb){const id=mtb.dataset.mtable;M.sel=M.sel.includes(id)?M.sel.filter(x=>x!==id):[...M.sel,id];drawModal();return}
+    const ma=e.target.closest("[data-marea]");if(ma){M.area=ma.dataset.marea;drawModal();return}
+    const pk=e.target.closest("[data-pick]");if(pk){readModal();const g=S.guests[pk.dataset.pick];M.guest=g;M.r.guest_id=g.id;M.gf={first_name:g.first_name,last_name:g.last_name,phone:g.phone,email:g.email};drawModal();return}
     if(!a)return;const act=a.dataset.act;
     if(act==="m-close"){closeModal();return}
     if(act==="m-review"){readModal();M.r.table_auto=false;drawModal();return}
-    if(act==="m-guest-clear"){readModal();M.guest=null;M.r.guest_id=null;drawModal();return}
-    if(act==="m-auto"){readModal();const r=M.r;const {data,error}=await sb.rpc("bk_suggest_tables",{p_venue:S.venue.id,p_day:r.day,p_start:r.start_min,p_duration:r.duration,p_party:r.party,p_skip:r.id});
-      if(error||!data||!data.length){toast("Nessun tavolo libero per "+r.party+" persone a quest'ora");return}M.r.table_ids=data;drawModal();return}
-    if(act==="m-save"){a.disabled=true;await saveModal();if(M)a.disabled=false;return}
+    if(act==="m-guest-clear"){M.guest=null;M.r.guest_id=null;M.gf={first_name:"",last_name:"",phone:"",email:""};readModal();M.gf={first_name:"",last_name:"",phone:"",email:""};drawModal();return}
+    if(act==="m-cancel"||act==="m-noshow"){const id=M.r.id,stt=act==="m-cancel"?"annullata":"no_show";closeModal();await saveRes(id,{status:stt});toast(stt==="annullata"?"Prenotazione annullata":"Segnata come no-show");return}
+    if(act==="m-map"){await enterMap();return}
+    if(act==="m-back"){M.step=null;M.seatOnConfirm=false;drawModal();return}
+    if(act==="m-confirm"){a.disabled=true;await confirmMap();if(M&&$("[data-act=m-confirm]"))$("[data-act=m-confirm]").disabled=!M.sel.length;return}
+    if(act==="m-save"){if(M.isNew&&S.tables.length&&ACTIVE.includes(M.r.status)){await enterMap();return}
+      a.disabled=true;await saveModal();if(M&&a.isConnected)a.disabled=false;return}
     if(act==="m-delete"){if(!confirm("Eliminare definitivamente questa prenotazione? Se il cliente non viene, usa «No-show»."))return;
       const {error}=await sb.from("bk_reservations").delete().eq("id",M.r.id);if(error){toast("Non eliminata");return}closeModal();await loadDay();render();toast("Eliminata");return}
     return;
