@@ -88,6 +88,7 @@ create table if not exists public.bk_guests (
   lang        text not null default '' check (char_length(lang) <= 5),
   created_at  timestamptz not null default now()
 );
+alter table public.bk_guests add column if not exists birthday date;
 create index if not exists bk_guests_venue_idx on public.bk_guests (venue_id);
 create index if not exists bk_guests_phone_idx on public.bk_guests (venue_id, phone);
 

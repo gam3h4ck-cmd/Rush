@@ -178,7 +178,13 @@ a{color:inherit}
 .item .ds{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .empty{color:var(--muted);font-size:14px;padding:6px 0}
 .tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;background:#fdf3c4;color:#7a5b00;margin-right:4px}
-.tag.vip{background:#efe7ff;color:#5b2bb5}.tag.allergia{background:#fde4e7;color:#a3203f}
+.tag.vip{background:#efe7ff;color:#5b2bb5}.tag.allergia{background:#e03131;color:#fff}
+.tag.habitue{background:#e5f5f1;color:#0f6b5c}.tag.noshow{background:#fdecef;color:#a3203f}.tag.compleanno{background:#fde7f3;color:#a61e6a}
+.rd.alg{color:#c92a2a;font-weight:500}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.sum div{background:var(--panel);border-radius:16px;padding:14px 16px}
+.sum b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.sum span{color:var(--muted);font-size:13px}
 /* pagine */
 .page{background:#fff;border-radius:var(--r);padding:24px}
 .page h2{margin:0 0 4px;font-size:22px;font-weight:600}
@@ -381,6 +387,7 @@ function renderSetup(){
 /* ---------- struttura ---------- */
 async function route(){const h=(location.hash||"#oggi").slice(1);S.page={elenco:"guests",clienti:"guests",sala:"floor",impostazioni:"settings"}[h]||"today";
   if(S.page==="guests"){const {data}=await sb.from("bk_guests").select("*").eq("venue_id",S.venue.id);(data||[]).forEach(x=>S.guests[x.id]=x);await loadStats()}
+  if(S.page==="today"||S.page==="floor")await loadDay();
   render()}
 window.addEventListener("hashchange",()=>{if(S.venue)route()});
 function shell(content){
@@ -431,6 +438,39 @@ function dateRow(){
     (S.shifts.length>1?'<div class="chips">'+shifts.map(([id,n,c])=>'<button class="chip'+(S.shift===id?" on":"")+'" data-shift="'+id+'">'+esc(n)+' <span class="n">'+c+'</span></button>').join("")+'</div>':'');
 }
 
+/* ---------- riepilogo del giorno ---------- */
+function summary(list){
+  const all=S.res.filter(r=>r.status!=="attesa"&&inShift(r));
+  const sum=f=>all.filter(f).reduce((a,r)=>a+r.party,0),cnt=f=>all.filter(f).length;
+  const came=r=>INROOM.includes(r.status)||r.status==="finita";
+  const by=k=>cnt(r=>r.source===k&&r.status!=="annullata");
+  const tot=cnt(r=>r.status!=="annullata");
+  const pct=tot?Math.round(100*by("online")/tot):0;
+  return '<div class="page" style="margin-top:14px"><h3 style="margin:0;font-size:18px;font-weight:600">Riepilogo '+(S.day===today()?"di oggi":"del giorno")+(S.shift!=="all"?" · "+esc((S.shifts.find(x=>x.id===S.shift)||{}).name||""):"")+'</h3>'+
+    '<div class="sum"><div><b>'+sum(came)+'</b><span>coperti arrivati</span></div>'+
+    '<div><b>'+sum(r=>!["annullata","no_show"].includes(r.status))+'</b><span>coperti previsti</span></div>'+
+    '<div><b style="color:'+(cnt(r=>r.status==="no_show")?"#a3203f":"inherit")+'">'+cnt(r=>r.status==="no_show")+'</b><span>no-show · '+sum(r=>r.status==="no_show")+' coperti persi</span></div>'+
+    '<div><b>'+cnt(r=>r.status==="annullata")+'</b><span>annullate</span></div>'+
+    '<div><b>'+by("online")+'</b><span>online ('+pct+' %)</span></div>'+
+    '<div><b>'+(by("telefono")+by("staff"))+'</b><span>al telefono</span></div>'+
+    (by("walkin")?'<div><b>'+by("walkin")+'</b><span>senza prenotazione</span></div>':'')+'</div></div>';
+}
+/* ---------- tag automatici ---------- */
+const ALLERGY=/allerg|celiac|c(oe|œ)liaq|glut[ei]n|glutine|lactos|lattosio|intoll|intol[ée]r|noci|noix|nuts|arachid|cacahu|peanut|crostac|crustac|fruits de mer|shellfish|s[ée]same|sesamo|soia|soja/i;
+const hasAllergy=(r,g)=>!!((r&&(r.tags.includes("Allergia")||ALLERGY.test(r.guest_note||"")))||(g&&(g.tags.includes("Allergia")||ALLERGY.test(g.notes||""))));
+const isBirthday=(g,day)=>!!(g&&g.birthday&&day&&g.birthday.slice(5)===day.slice(5));
+function autoTags(g,r){
+  const out=[],st0=g?S.stats[g.id]||{}:{},seen=new Set();
+  const add=(t,c)=>{if(!seen.has(t)){seen.add(t);out.push([t,c])}};
+  if(hasAllergy(r,g))add("Allergia","allergia");
+  if((g&&g.tags.includes("VIP"))||(r&&r.tags.includes("VIP")))add("VIP","vip");
+  if(isBirthday(g,r?r.day:today())||(r&&r.tags.includes("Compleanno")))add("Compleanno","compleanno");
+  if((st0.visits||0)>=3||(g&&g.tags.includes("Habitué")))add("Habitué","habitue");
+  if((st0.no_shows||0)>=2)add("No-show ×"+st0.no_shows,"noshow");
+  [...(g?g.tags:[]),...(r?r.tags:[])].forEach(t=>{if(!["Allergia","VIP","Compleanno","Habitué"].includes(t))add(t,"")});
+  return out;
+}
+const tagsHtml=(g,r)=>autoTags(g,r).map(([t,c])=>'<span class="tag '+c+'">'+esc(t)+'</span>').join("");
 /* ---------- OGGI: elenco delle prenotazioni ---------- */
 function suggestion(){
   if(S.day!==today())return null;
@@ -457,10 +497,10 @@ function todayList(){
     else tbl='<b class="tname">Tavolo '+esc(tableNames(r.table_ids))+'</b>'+(needsReview(r)?'<button class="wbang" data-act="review" data-id="'+r.id+'" title="Tavolo scelto da Book-in: clic per confermarlo" aria-label="Tavolo scelto da Book-in, conferma">!</button>':'');
     const act=["prenotata","confermata"].includes(r.status)?'<button class="btn small dark" data-act="seat" data-id="'+r.id+'">Siedi</button>':INROOM.includes(r.status)?'<button class="btn small" data-act="free" data-id="'+r.id+'">Libera</button>':'';
     return '<div class="rrow'+(["finita","no_show"].includes(r.status)?" dim":"")+'" data-open="'+r.id+'"><span class="rt">'+hhmm(r.start_min)+'</span>'+
-      '<span class="rn"><b>'+esc(guestName(g))+'</b>'+(r.source==="online"?'<span class="src">online</span>':'')+'<span class="rd">'+esc([tags.join(", "),r.guest_note].filter(Boolean).join(" · ")||(g&&g.phone)||"")+'</span></span>'+
+      '<span class="rn"><b>'+esc(guestName(g))+'</b>'+tagsHtml(g,r)+(r.source==="online"?'<span class="src">online</span>':'')+'<span class="rd'+(hasAllergy(r,g)?" alg":"")+'">'+esc([r.guest_note,g&&g.notes&&hasAllergy(null,g)?g.notes:""].filter(Boolean).join(" · ")||(g&&g.phone)||"")+'</span></span>'+
       '<span class="rp">'+r.party+' pers.</span><span class="rtab">'+tbl+'</span>'+
       '<span><span class="spill st-'+s+'">'+esc(STATUS[s]||"")+'</span></span><span class="ra">'+act+'</span></div>'}).join("")+'</div>';
-  return h;
+  return h+summary(list);
 }
 
 function range(list,day){
@@ -496,7 +536,7 @@ function drawModal(){
   const r=M.r,g=M.guest,s=st(r.status);
   const busy=new Set(S.res.filter(o=>o.id!==r.id&&o.day===r.day&&ACTIVE.includes(o.status)&&o.start_min<r.start_min+r.duration&&r.start_min<o.start_min+o.duration).flatMap(o=>o.table_ids));
   const sts=S.stats[r.guest_id];
-  const gh=g?'<div class="gcard"><span class="tav">'+esc(guestName(g).split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())+'</span><div style="flex:1;min-width:0"><b>'+esc(guestName(g))+'</b> '+g.tags.map(t=>'<span class="tag '+t.toLowerCase()+'">'+esc(t)+'</span>').join("")+'<div class="muted" style="font-size:13px">'+esc([g.phone,g.email].filter(Boolean).join(" · "))+(sts?' · '+sts.visits+' visite'+(sts.no_shows?' · <b style="color:#a3203f">'+sts.no_shows+' no-show</b>':''):'')+(g.notes?'<br>'+esc(g.notes):'')+'</div></div><button class="btn small" data-act="m-guest-clear">Cambia</button></div>'
+  const gh=g?'<div class="gcard"><span class="tav">'+esc(guestName(g).split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())+'</span><div style="flex:1;min-width:0"><b>'+esc(guestName(g))+'</b> '+tagsHtml(g,M.r)+'<div class="muted" style="font-size:13px">'+esc([g.phone,g.email].filter(Boolean).join(" · "))+(sts?' · '+sts.visits+' visite'+(sts.no_shows?' · <b style="color:#a3203f">'+sts.no_shows+' no-show</b>':''):'')+(g.notes?'<br>'+esc(g.notes):'')+'</div></div><button class="btn small" data-act="m-guest-clear">Cambia</button></div>'
     :'<input class="i" id="m-gq" placeholder="Cerca per nome o telefono, oppure scrivi un cliente nuovo" autocomplete="off"><div id="m-sugg"></div>'+
      '<div class="row"><div><label class="f">Nome</label><input class="i" id="m-first" value="'+esc((M.ng.first_name+" "+M.ng.last_name).trim())+'"></div><div><label class="f">Telefono</label><input class="i" id="m-phone" type="tel" value="'+esc(M.ng.phone)+'"></div></div>';
   const warns=conflicts(r);
@@ -598,16 +638,17 @@ function guestsPage(){
     .sort((a,b)=>((S.stats[b.id]||{}).visits||0)-((S.stats[a.id]||{}).visits||0)||guestName(a).localeCompare(guestName(b)));
   return '<div class="page"><div class="row" style="margin-bottom:14px;align-items:center"><h2 style="flex:none">Clienti <span class="muted" style="font-weight:400">'+Object.keys(S.guests).length+'</span></h2><input class="i" id="g-q" placeholder="Cerca nome, telefono o tag (es. VIP)" value="'+esc(S.gq)+'" style="max-width:380px"><span class="spacer"></span><button class="btn dark" data-act="g-new" style="flex:none">+ Cliente</button></div>'+
     '<table class="list"><thead><tr><th>Nome</th><th>Telefono</th><th>Tag</th><th>Visite</th><th>No-show</th><th>Ultima visita</th><th>Prossima</th></tr></thead><tbody>'+
-    (list.length?list.slice(0,300).map(g=>{const s=S.stats[g.id]||{};return '<tr class="click" data-guest="'+g.id+'"><td><b style="font-weight:600">'+esc(guestName(g))+'</b></td><td>'+esc(g.phone)+'</td><td>'+g.tags.map(t=>'<span class="tag '+t.toLowerCase()+'">'+esc(t)+'</span>').join("")+'</td><td>'+(s.visits||0)+'</td><td'+(s.no_shows?' style="color:#a3203f;font-weight:600"':'')+'>'+(s.no_shows||0)+'</td><td class="muted">'+(s.last_visit?fmtShort(s.last_visit):"—")+'</td><td>'+(s.next_visit?fmtShort(s.next_visit):"—")+'</td></tr>'}).join(""):'<tr><td colspan="7" class="empty">Nessun cliente'+(q?" trovato":"")+'</td></tr>')+'</tbody></table></div>';
+    (list.length?list.slice(0,300).map(g=>{const s=S.stats[g.id]||{};return '<tr class="click" data-guest="'+g.id+'"><td><b style="font-weight:600">'+esc(guestName(g))+'</b></td><td>'+esc(g.phone)+'</td><td>'+tagsHtml(g,null)+'</td><td>'+(s.visits||0)+'</td><td'+(s.no_shows?' style="color:#a3203f;font-weight:600"':'')+'>'+(s.no_shows||0)+'</td><td class="muted">'+(s.last_visit?fmtShort(s.last_visit):"—")+'</td><td>'+(s.next_visit?fmtShort(s.next_visit):"—")+'</td></tr>'}).join(""):'<tr><td colspan="7" class="empty">Nessun cliente'+(q?" trovato":"")+'</td></tr>')+'</tbody></table></div>';
 }
 async function openGuest(id){
-  const g=id?{...S.guests[id]}:{id:null,first_name:"",last_name:"",phone:"",email:"",tags:[],notes:""};
+  const g=id?{...S.guests[id]}:{id:null,first_name:"",last_name:"",phone:"",email:"",tags:[],notes:"",birthday:null};
   let hist=[];if(id){const {data}=await sb.from("bk_reservations").select("*").eq("guest_id",id).order("day",{ascending:false}).limit(50);hist=data||[]}
-  const read=()=>{g.first_name=$("#g-first").value.trim();g.last_name=$("#g-last").value.trim();g.phone=$("#g-phone").value.trim();g.email=$("#g-email").value.trim();g.notes=$("#g-notes").value};
+  const read=()=>{g.first_name=$("#g-first").value.trim();g.last_name=$("#g-last").value.trim();g.phone=$("#g-phone").value.trim();g.email=$("#g-email").value.trim();g.notes=$("#g-notes").value;g.birthday=$("#g-bday").value||null};
   const draw=()=>{const html='<div class="layer" id="glayer"><div class="modal"><div class="mh"><h2>'+(id?esc(guestName(g)):"Nuovo cliente")+'</h2><button class="btn icon ghost" data-act="g-close" aria-label="Chiudi">✕</button></div><div class="mb">'+
     '<div class="row"><div><label class="f">Nome</label><input class="i" id="g-first" value="'+esc(g.first_name)+'"></div><div><label class="f">Cognome</label><input class="i" id="g-last" value="'+esc(g.last_name)+'"></div></div>'+
     '<div class="row"><div><label class="f">Telefono</label><input class="i" id="g-phone" value="'+esc(g.phone)+'"></div><div><label class="f">Email</label><input class="i" id="g-email" value="'+esc(g.email)+'"></div></div>'+
     '<label class="f">Tag</label><div class="tchips">'+TAGS.map(t=>'<button class="tchip'+(g.tags.includes(t)?" on":"")+'" data-gtag="'+esc(t)+'">'+esc(t)+'</button>').join("")+'</div>'+
+    '<div class="row"><div style="max-width:220px"><label class="f">Compleanno</label><input class="i" type="date" id="g-bday" value="'+esc(g.birthday||"")+'"></div></div>'+
     '<label class="f">Note (preferenze, allergie, tavolo preferito…)</label><textarea class="i" id="g-notes" maxlength="1000">'+esc(g.notes)+'</textarea>'+
     (id?'<label class="f">Storico</label>'+(hist.length?'<table class="list"><tbody>'+hist.map(r=>'<tr><td>'+fmtShort(r.day)+'</td><td>'+hhmm(r.start_min)+'</td><td>'+r.party+' pers.</td><td>'+esc(tableNames(r.table_ids))+'</td><td>'+(STATUS[st(r.status)]||"In attesa")+'</td></tr>').join("")+'</tbody></table>':'<div class="muted">Nessuna visita</div>'):'')+
     '</div><div class="mf"><span class="spacer"></span><button class="btn ghost" data-act="g-close">Annulla</button><button class="btn dark" data-act="g-save">Salva</button></div></div></div>';
@@ -615,7 +656,7 @@ async function openGuest(id){
     $("#glayer").onclick=async e=>{
       if(e.target.id==="glayer"||e.target.closest('[data-act="g-close"]')){$("#glayer").remove();return}
       const tg=e.target.closest("[data-gtag]");if(tg){read();const t=tg.dataset.gtag;g.tags=g.tags.includes(t)?g.tags.filter(x=>x!==t):[...g.tags,t];draw();return}
-      if(e.target.closest('[data-act="g-save"]')){read();const row={first_name:g.first_name,last_name:g.last_name,phone:g.phone,email:g.email,tags:g.tags,notes:g.notes};
+      if(e.target.closest('[data-act="g-save"]')){read();const row={first_name:g.first_name,last_name:g.last_name,phone:g.phone,email:g.email,tags:g.tags,notes:g.notes,birthday:g.birthday||null};
         const {data,error}=await (id?sb.from("bk_guests").update(row).eq("id",id).select():sb.from("bk_guests").insert({...row,venue_id:S.venue.id}).select());
         if(error){toast("Non salvato: "+error.message);return}S.guests[data[0].id]=data[0];$("#glayer").remove();render();toast("Cliente salvato")}
     }};
