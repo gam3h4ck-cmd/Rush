@@ -36,14 +36,17 @@ select.venue{cursor:pointer;outline:none;color:var(--ink)}
 .nav a.on{background:var(--ink);color:#fff}
 .nav svg,.icb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .topnav .pill{height:46px;background:var(--panel)}
-.topnav .search{margin-left:auto;max-width:340px;min-width:170px}
+.topnav .search{margin-left:auto;max-width:400px;min-width:170px}
 .icb{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--ink2);text-decoration:none;flex:none}
 .icb:hover{color:var(--ink)}.icb.on{background:var(--ink);color:#fff}
+.clb{height:46px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;background:var(--panel);color:var(--ink2);text-decoration:none;font-weight:500;font-size:14.5px;flex:none}
+.clb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.clb:hover{color:var(--ink)}.clb.on{background:var(--ink);color:#fff}
 .topnav .avatar{width:46px;height:46px}
 .main{margin-top:16px}
 @media (max-width:1320px){.onl-l{display:none}.venue{display:none}}
-@media (max-width:1060px){.nav a span{display:none}.nav a{padding:0 12px}}
-@media (max-width:820px){.app{padding:8px 10px 20px}.topnav{flex-wrap:wrap;border-radius:26px;padding:8px 8px 8px 14px;top:6px;gap:8px}.topnav .search{order:9;flex-basis:100%;max-width:none;margin-left:0}.nav{margin-left:auto}.onl-t{display:none}.brand span{font-size:20px}.topnav .pill,.icb,.topnav .avatar{height:40px}.icb,.topnav .avatar{width:40px}.topnav .onl{padding:0 10px;gap:0}.topnav .onl>span:first-child{display:none}.nav a{height:34px;padding:0 10px}.topnav{gap:6px}}
+@media (max-width:1060px){.nav a span,.clb span{display:none}.nav a{padding:0 12px}.clb{width:46px;padding:0;justify-content:center}}
+@media (max-width:820px){.app{padding:8px 10px 20px}.topnav{flex-wrap:wrap;border-radius:26px;padding:8px 8px 8px 14px;top:6px;gap:8px}.topnav .search{order:9;flex-basis:100%;max-width:none;margin-left:0}.nav{margin-left:auto}.onl-t{display:none}.brand span{font-size:20px}.topnav .pill,.icb,.clb,.topnav .avatar{height:40px}.icb,.clb,.topnav .avatar{width:40px}.topnav .onl{padding:0 10px;gap:0}.topnav .onl>span:first-child{display:none}.nav a{height:34px;padding:0 10px}.topnav{gap:6px}}
 @media (max-width:480px){.brand span{display:none}}
 /* barra laterale */
 .rail{background:var(--ink);border-radius:40px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 0;position:sticky;top:16px;height:calc(100vh - 32px)}
@@ -535,9 +538,9 @@ function shell(content){
   return '<div class="app"><header class="topnav">'+
     '<a class="brand" href="#oggi" aria-label="Book-in"><svg width="44" height="22" viewBox="0 0 48 24" aria-hidden="true" style="flex:none;margin-right:-3px"><defs><linearGradient id="bkmT" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#3b5bdb" stop-opacity="0"/><stop offset=".55" stop-color="#3b5bdb" stop-opacity=".85"/><stop offset="1" stop-color="#3b5bdb"/></linearGradient></defs><path d="M21.00,5.00 L47.00,5.00 L46.12,8.40 L20.12,8.40Z" fill="url(#bkmT)"/><path d="M3.54,10.60 L45.54,10.60 L44.66,14.00 L2.66,14.00Z" fill="url(#bkmT)"/><path d="M24.09,16.20 L44.09,16.20 L43.20,19.60 L23.20,19.60Z" fill="url(#bkmT)"/></svg><span>Book-in</span></a>'+
     (S.venues.length>1?'<select id="venue-sel" class="venue" aria-label="Locale">'+S.venues.map(v=>'<option value="'+v.id+'"'+(v.id===S.venue.id?" selected":"")+'>'+esc(v.name)+'</option>').join("")+'</select>':'<span class="venue">'+esc(S.venue.name)+'</span>')+
-    '<nav class="nav" aria-label="Menu">'+nav("oggi",IC.cal,P==="today","Prenotazioni")+nav("sala",IC.floor,P==="floor","Sala")+nav("clienti",IC.ppl,P==="guests","Clienti")+'</nav>'+
+    '<nav class="nav" aria-label="Menu">'+nav("oggi",IC.cal,P==="today","Prenotazioni")+nav("sala",IC.floor,P==="floor","Sala")+'</nav>'+
     '<div class="pill search">'+IC.search+'<input id="q" placeholder="Cerca un cliente" value="'+esc(S.q)+'" autocomplete="off" enterkeyhint="search"><div id="qres"></div></div>'+
-    '<button class="pill onl" data-act="online-toggle" role="switch" aria-checked="'+(open?"true":"false")+'" title="'+(open?"I clienti possono prenotare online. Clic per chiudere.":"Le prenotazioni online sono chiuse. Clic per aprire.")+'"><span class="'+(open?(online?"dotg":"dotr"):"dotr off")+'"></span><span class="onl-t"><span class="onl-l">Prenotazioni </span>online</span><span class="sw'+(open?" on":"")+'"><i></i></span></button>'+
+    '<a class="clb'+(P==="guests"?" on":"")+'" href="#clienti"'+(P==="guests"?' aria-current="page"':'')+'>'+IC.ppl+'<span>Clienti</span></a>'+
     '<a class="icb'+(P==="settings"?" on":"")+'" href="#impostazioni" title="Impostazioni" aria-label="Impostazioni">'+IC.gear+'</a>'+
     '<div style="position:relative"><button class="avatar" data-act="menu" aria-label="Account">'+esc(ini)+'</button><div id="menu"></div></div>'+
   '</header><main class="main">'+content+'</main></div>';
@@ -578,7 +581,7 @@ const shiftOfRes=r=>S.shifts.slice().sort((a,b)=>a.first_min-b.first_min).find(x
 function onlineDayChip(){
   if(S.day<today())return "";
   const glob=set().onlineOpen!==false,cl=onlineClosure(S.day),open=glob&&!cl,d=S.day===today()?"oggi":fmtShort(S.day);
-  return '<button class="btn onday'+(open?"":" off")+'" data-act="onl-day" role="switch" aria-checked="'+open+'" title="'+(!glob?"Le prenotazioni online sono chiuse per tutti i giorni (interruttore in alto)":open?"Clic per chiudere le prenotazioni online solo per "+d:"Clic per riaprire le prenotazioni online per "+d)+'">'+(open?"Online aperto":"Online chiuso")+'<span class="sw sm'+(open?" on":"")+'"><i></i></span></button>';
+  return '<button class="btn onday'+(open?"":" off")+'" data-act="onl-day" role="switch" aria-checked="'+open+'" title="'+(!glob?"Le prenotazioni online sono chiuse per tutti i giorni (Impostazioni → Pagina per i clienti)":open?"Clic per chiudere le prenotazioni online solo per "+d:"Clic per riaprire le prenotazioni online per "+d)+'">'+(open?"Online aperto":"Online chiuso")+'<span class="sw sm'+(open?" on":"")+'"><i></i></span></button>';
 }
 function dateRow(){
   const cnt=f=>S.res.filter(r=>!["annullata","attesa"].includes(r.status)&&f(r)).length;
@@ -883,6 +886,7 @@ function settingsPage(){
     durs.map(([k,d],i)=>'<div class="row" style="align-items:center;margin-bottom:8px;max-width:520px"><span style="flex:none">fino a</span><input class="i" type="number" min="1" max="80" data-dk="'+i+'" value="'+k+'" style="max-width:76px"><span style="flex:none">persone</span><select class="i" data-dd="'+i+'" style="max-width:120px">'+durOptions(d)+'</select><button class="btn small ghost" data-act="dur-del" data-i="'+i+'" style="flex:none" aria-label="Rimuovi">✕</button></div>').join("")+
     '<button class="btn small" data-act="dur-add">+ Aggiungi</button></div>';
   h+='<div class="sec"><h3>4 · Pagina per i clienti</h3><p class="help">Metti questo link su Instagram, Google Maps e sul sito.</p>'+
+    '<button class="btn onday'+(set().onlineOpen!==false?"":" off")+'" data-act="online-toggle" role="switch" aria-checked="'+(set().onlineOpen!==false)+'" style="margin-bottom:12px">'+(set().onlineOpen!==false?"Prenotazioni online aperte":"Prenotazioni online chiuse (tutti i giorni)")+'<span class="sw sm'+(set().onlineOpen!==false?" on":"")+'"><i></i></span></button>'+
     '<div class="row" style="align-items:center"><input class="i" readonly value="'+esc(pubLink())+'" id="pub-link"><button class="btn small dark" data-act="copy-link" style="flex:none">Copia</button><a class="btn small" href="'+esc(pubLink())+'" target="_blank" rel="noopener" style="flex:none">Apri</a></div>'+
     '<div class="grid2" style="margin-top:6px"><div><label class="f">Nome del locale</label><input class="i" data-v="name" value="'+esc(v.name)+'"></div><div><label class="f">Telefono</label><input class="i" data-s="phone" value="'+esc(s.phone||"")+'"></div></div>'+
     '<div class="grid2"><div><label class="f">Indirizzo</label><input class="i" data-s="address" value="'+esc(s.address||"")+'"></div><div><label class="f">Massimo persone online</label><input class="i" type="number" min="1" max="40" data-sn="maxPartyOnline" value="'+(s.maxPartyOnline||8)+'"></div></div>'+
@@ -995,7 +999,7 @@ document.addEventListener("click",async e=>{
   if(act==="ft-now"){S.floorT=nowMin();render();return}
   if(act==="g-new"){openGuest(null);return}
   if(act==="onl-day"){
-    if(set().onlineOpen===false){toast("Le prenotazioni online sono chiuse per tutti i giorni: riaprile dall'interruttore in alto");return}
+    if(set().onlineOpen===false){toast("Le prenotazioni online sono chiuse per tutti i giorni: riaprile in Impostazioni → Pagina per i clienti");return}
     const cl=onlineClosure(S.day),d=S.day===today()?"oggi":fmtShort(S.day);
     if(cl){const {error}=await sb.from("bk_closures").delete().eq("id",cl.id);if(error){toast("Non riuscito: "+error.message);return}S.closures=S.closures.filter(c=>c.id!==cl.id);render();toast("Prenotazioni online riaperte per "+d);return}
     const {data,error}=await sb.from("bk_closures").insert({venue_id:S.venue.id,day:S.day,online_only:true,note:""}).select();
