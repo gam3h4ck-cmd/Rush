@@ -83,10 +83,13 @@ a{color:inherit}
 .kpi .k:first-child{padding-left:0;border:0}
 .kpi .k b{font-size:30px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .kpi .k span{color:#c6cad1}
-.kpi .k.prog{flex-direction:column;align-items:stretch;gap:9px;min-width:230px}
+.kpi .k.prog{flex-direction:column;align-items:stretch;gap:8px;min-width:200px}
+.kpi .brandm{margin-left:auto;display:flex;align-items:center;opacity:.95}
+.kpi .brandm span{font-family:"BookinWord",Georgia,serif;font-style:italic;font-weight:900;font-size:24px;color:#fff;letter-spacing:-.01em}
+@media (max-width:900px){.kpi .brandm{display:none}}
 .kpi .pl{display:flex;align-items:baseline;gap:8px}
 .kpi .pl em{font-style:normal;margin-left:auto;color:#8fa0ff;font-weight:600;font-size:14px}
-.kpi .pb{height:7px;border-radius:999px;background:#2c3038;overflow:hidden}
+.kpi .pb{height:4px;border-radius:999px;background:#2c3038;overflow:hidden}
 .kpi .pb i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3b5bdb,#8fa0ff);transition:width .4s}
 /* riga data */
 .daterow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -438,8 +441,8 @@ function kpiBar(){
   const came=P(r=>INROOM.includes(r.status)||r.status==="finita");
   const pc=cov?Math.min(100,Math.round(100*came/cov)):0;
   return '<div class="kpi"><div class="k"><b>'+list.length+'</b><span>prenotazioni</span></div><div class="k"><b>'+cov+'</b><span>coperti</span></div><div class="k"><b>'+inroom+'</b><span>in sala</span></div>'+
-    '<div class="k prog" title="'+came+' coperti arrivati su '+cov+' previsti"><div class="pl"><b>'+came+'</b><span>su '+cov+' arrivati</span><em>'+pc+' %</em></div><div class="pb"><i style="width:'+pc+'%"></i></div></div>'+
-    (shiftsOn(S.day).length?'':'<div class="k"><span style="color:#fca5a5">Chiuso</span></div>')+'</div>';
+    '<div class="k prog" title="'+came+' coperti arrivati su '+cov+' previsti"><div class="pl"><b>'+came+'</b><span>su '+cov+' arrivati</span></div><div class="pb"><i style="width:'+pc+'%"></i></div></div>'+
+    (shiftsOn(S.day).length?'':'<div class="k"><span style="color:#fca5a5">Chiuso</span></div>')+'<div class="brandm" aria-label="Book-in"><svg width="40" height="20" viewBox="0 0 48 24" aria-hidden="true" style="margin-right:-5px"><defs><linearGradient id="wk" x1="0" x2="1"><stop offset="0" stop-color="#8fa0ff" stop-opacity="0"/><stop offset=".55" stop-color="#8fa0ff" stop-opacity=".9"/><stop offset="1" stop-color="#8fa0ff"/></linearGradient></defs><g fill="url(#wk)"><path d="M21,5 L47,5 L46.12,8.4 L20.12,8.4Z"/><path d="M3.54,10.6 L45.54,10.6 L44.66,14 L2.66,14Z"/><path d="M24.09,16.2 L44.09,16.2 L43.2,19.6 L23.2,19.6Z"/></g></svg><span>Book-in</span></div></div>';
 }
 function dateRow(){
   const cnt=f=>S.res.filter(r=>!["annullata","attesa"].includes(r.status)&&f(r)).length;
