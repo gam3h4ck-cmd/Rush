@@ -233,7 +233,7 @@ textarea.i{min-height:64px;resize:vertical}
 .warn.err{background:#fdecef;color:#a3203f}
 /* modale */
 .layer{position:fixed;inset:0;background:rgba(15,17,21,.4);display:grid;place-items:center;z-index:60;padding:16px}
-.modal{background:#fff;border-radius:26px;width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.modal{background:#fff;border-radius:26px;width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 30px 60px rgba(0,0,0,.25)}
 .modal .mh{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 6px;position:sticky;top:0;background:#fff;z-index:2}
 .modal .mh h2{margin:0;font-size:21px;font-weight:600}
 .modal .mb{padding:0 22px 16px}
@@ -253,6 +253,15 @@ textarea.i{min-height:64px;resize:vertical}
 .tgn{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
 .tgc{display:flex;flex-wrap:wrap;gap:6px}
 .tgroup.solo{padding-bottom:10px;border-bottom:1px solid var(--line2)}
+.when{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.wt{position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;background:#fff;border-radius:16px;height:68px;padding:0 14px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;transition:box-shadow .12s}
+.wt:hover,.wt:focus-within{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.wt::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;border-right:1.8px solid #9aa0a8;border-bottom:1.8px solid #9aa0a8;transform:translateY(-70%) rotate(45deg)}
+.wl{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:14px}
+.wv{font-size:19px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wt select,.wt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;font-size:16px}
+.wt input[type=date]{pointer-events:none}
+@media (max-width:560px){.when{grid-template-columns:1fr 1fr}}
 .tfield{position:relative;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
 .tsel{height:30px;border-radius:999px;border:0;font-size:13px;font-weight:600;padding:0 9px 0 12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .tsel .x{opacity:.5;font-size:9px}.tsel:hover .x{opacity:1}
@@ -646,11 +655,7 @@ function drawModal(){
     (g?'<div class="gsel"><span>Cliente in archivio'+(sts?' · '+sts.visits+' visite'+(sts.no_shows?' · <b style="color:#a3203f">'+sts.no_shows+' no-show</b>':''):'')+'</span> '+tagsHtml(g,null)+'<button class="btn small ghost" data-act="m-guest-clear">Nuovo cliente</button></div>':'')+
     '<div class="grid2 mg"><div><label class="f" for="m-first">Nome</label><input class="i" id="m-first" value="'+esc(f.first_name)+'" autocomplete="off"></div><div><label class="f" for="m-last">Cognome</label><input class="i" id="m-last" value="'+esc(f.last_name)+'" autocomplete="off"></div>'+
     '<div><label class="f" for="m-phone">Telefono</label><input class="i" id="m-phone" type="tel" value="'+esc(f.phone)+'" autocomplete="off"></div><div><label class="f" for="m-email">Email</label><input class="i" id="m-email" type="email" value="'+esc(f.email)+'" autocomplete="off"></div></div>'+
-    '<div class="mbox"><h3>Prenotazione</h3>'+
-      '<div class="row"><div style="max-width:100px"><label class="f" for="m-party">Persone</label><input class="i" type="number" min="1" max="80" id="m-party" value="'+r.party+'"></div>'+
-      '<div><label class="f" for="m-day">Giorno</label><input class="i" type="date" id="m-day" value="'+r.day+'"></div>'+
-      '<div><label class="f" for="m-start">Ora</label><select class="i" id="m-start">'+timeOptions(r.start_min)+'</select></div>'+
-      '<div><label class="f" for="m-dur">Durata</label><select class="i" id="m-dur">'+durOptions(r.duration)+'</select></div></div>'+
+    '<div class="mbox">'+whenBox(r)+
       tline+warns.map(w=>'<div class="warn'+(w.err?" err":"")+'">'+esc(w.t)+'</div>').join("")+
       '<label class="f">Tag</label>'+tfield("m-tf",r.tags,"data-mtag")+
     '</div>'+
@@ -659,6 +664,24 @@ function drawModal(){
     '</div><div class="mf">'+(!M.isNew?'<button class="btn danger ghost" data-act="m-delete">Elimina</button>'+(["prenotata","confermata"].includes(r.status)?'<button class="btn ghost" data-act="m-cancel">Annullata</button><button class="btn ghost" data-act="m-noshow">No-show</button>':''):'')+'<span class="spacer"></span><button class="btn ghost" data-act="m-close">Chiudi</button><button class="btn dark" data-act="m-save">Salva</button></div></div></div>';
   const old=$("#mlayer");if(old)old.outerHTML=html;else document.body.insertAdjacentHTML("beforeend",html);
   bindModal();tfPos("m-tf");
+}
+/* persone · giorno · ora · durata */
+const longDay=d=>{const x=parseIso(d).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});return x.charAt(0).toUpperCase()+x.slice(1)};
+const durLabel=d=>Math.floor(d/60)+" h "+String(d%60).padStart(2,"0");
+function whenBox(r){
+  const tod=today(),dl=r.day===tod?"Oggi":r.day===addDays(tod,1)?"Domani":parseIso(r.day).toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"");
+  const sh=shiftsOn(r.day),inShift=new Set();
+  let topt=sh.map(x=>{let o="";for(let m=x.first_min;m<=x.last_min;m+=15){inShift.add(m);o+='<option value="'+m+'"'+(m===r.start_min?" selected":"")+'>'+hhmm(m)+'</option>'}return '<optgroup label="'+esc(x.name||"Turno")+'">'+o+'</optgroup>'}).join("");
+  let other="";for(let m=360;m<=1560;m+=15)if(!inShift.has(m))other+='<option value="'+m+'"'+(m===r.start_min?" selected":"")+'>'+hhmm(m)+'</option>';
+  topt+='<optgroup label="'+(sh.length?"Fuori orario":"Giorno chiuso")+'">'+other+'</optgroup>';
+  const sc=shiftOf(r.start_min,r.day),col=sc?shiftColor(sc.id)[1]:null;
+  let popt="";for(let n=1;n<=30;n++)popt+='<option value="'+n+'"'+(n===r.party?" selected":"")+'>'+n+'</option>';if(r.party>30)popt+='<option selected value="'+r.party+'">'+r.party+'</option>';
+  return '<div class="when">'+
+    '<label class="wt"><span class="wl">Persone</span><span class="wv">'+r.party+'</span><select id="m-party" aria-label="Persone">'+popt+'</select></label>'+
+    '<label class="wt" data-act="m-cal"><span class="wl">Giorno</span><span class="wv">'+esc(dl)+'</span><input type="date" id="m-day" value="'+r.day+'" aria-label="Giorno"></label>'+
+    '<label class="wt"><span class="wl">Ora'+(sc?' · <i style="color:'+col+';font-style:normal">'+esc(sc.name)+'</i>':(sh.length?' · fuori orario':' · chiuso'))+'</span><span class="wv">'+hhmm(r.start_min)+'</span><select id="m-start" aria-label="Ora">'+topt+'</select></label>'+
+    '<label class="wt"><span class="wl">Durata</span><span class="wv">'+durLabel(r.duration)+'</span><select id="m-dur" aria-label="Durata">'+durOptions(r.duration)+'</select></label>'+
+  '</div>';
 }
 /* mappa dei tavoli: obbligatoria per scegliere il tavolo */
 function mapBusy(){const r=M.r;const m={};S.res.filter(o=>o.id!==r.id&&o.day===r.day&&ACTIVE.includes(o.status)&&o.start_min<r.start_min+r.duration&&r.start_min<o.start_min+o.duration).forEach(o=>o.table_ids.forEach(t=>{if(!m[t])m[t]=o}));return m}
@@ -705,7 +728,7 @@ async function confirmMap(){
 function readModal(){
   if(!document.getElementById("m-party"))return;
   const r=M.r,v=id=>{const el=document.getElementById(id);return el?el.value:null};
-  r.party=Math.max(1,Math.min(80,+v("m-party")||1));r.day=v("m-day")||r.day;r.start_min=+v("m-start");r.duration=+v("m-dur");
+  if(v("m-party"))r.party=Math.max(1,Math.min(80,+v("m-party")||1));if(v("m-day"))r.day=v("m-day");if(v("m-start"))r.start_min=+v("m-start");if(v("m-dur"))r.duration=+v("m-dur");
   r.guest_note=v("m-gnote")||"";
   M.gf={first_name:(v("m-first")||"").trim(),last_name:(v("m-last")||"").trim(),phone:(v("m-phone")||"").trim(),email:(v("m-email")||"").trim()};
 }
@@ -906,6 +929,7 @@ document.addEventListener("click",async e=>{
     if(act==="m-guest-clear"){M.guest=null;M.r.guest_id=null;M.gf={first_name:"",last_name:"",phone:"",email:""};readModal();M.gf={first_name:"",last_name:"",phone:"",email:""};drawModal();return}
     if(act==="m-cancel"||act==="m-noshow"){const id=M.r.id,stt=act==="m-cancel"?"annullata":"no_show";closeModal();await saveRes(id,{status:stt});toast(stt==="annullata"?"Prenotazione annullata":"Segnata come no-show");return}
     if(act==="m-map"){await enterMap();return}
+    if(act==="m-cal"){const d=$("#m-day");if(e.target!==d){e.preventDefault();try{d.showPicker()}catch(_){d.focus()}}return}
     if(act==="m-back"){M.step=null;M.seatOnConfirm=false;drawModal();return}
     if(act==="m-confirm"){a.disabled=true;await confirmMap();if(M&&$("[data-act=m-confirm]"))$("[data-act=m-confirm]").disabled=!M.sel.length;return}
     if(act==="m-save"){if(M.isNew&&S.tables.length&&ACTIVE.includes(M.r.status)){await enterMap();return}
