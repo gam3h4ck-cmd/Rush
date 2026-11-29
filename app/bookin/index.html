@@ -24,7 +24,27 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:inherit}
-.app{display:grid;grid-template-columns:76px 1fr;gap:18px;padding:16px;min-height:100vh}
+.app{padding:14px 18px 24px;min-height:100vh;max-width:1560px;margin:0 auto}
+.topnav{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:999px;padding:7px 7px 7px 20px;position:sticky;top:10px;z-index:30;box-shadow:0 8px 24px rgba(15,17,21,.06)}
+.brand{display:flex;align-items:center;text-decoration:none;color:var(--ink);flex:none}
+.brand span{font-family:"BookinWord",Georgia,serif;font-style:italic;font-weight:900;font-size:23px;letter-spacing:-.01em}
+.venue{flex:none;color:var(--muted);font-weight:500;font-size:14px;padding-left:12px;margin-left:2px;border:0;border-left:1px solid var(--line);background:none;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+select.venue{cursor:pointer;outline:none;color:var(--ink)}
+.nav{display:flex;gap:2px;background:var(--panel);border-radius:999px;padding:4px;margin-left:8px;flex:none}
+.nav a{height:38px;padding:0 15px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:500;font-size:14.5px;color:var(--ink2)}
+.nav a:hover{color:var(--ink);background:#fff}
+.nav a.on{background:var(--ink);color:#fff}
+.nav svg,.icb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.topnav .pill{height:46px;background:var(--panel)}
+.topnav .search{margin-left:auto;max-width:340px;min-width:170px}
+.icb{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--ink2);text-decoration:none;flex:none}
+.icb:hover{color:var(--ink)}.icb.on{background:var(--ink);color:#fff}
+.topnav .avatar{width:46px;height:46px}
+.main{margin-top:16px}
+@media (max-width:1320px){.onl-l{display:none}.venue{display:none}}
+@media (max-width:1060px){.nav a span{display:none}.nav a{padding:0 12px}}
+@media (max-width:820px){.app{padding:8px 10px 20px}.topnav{flex-wrap:wrap;border-radius:26px;padding:8px 8px 8px 14px;top:6px;gap:8px}.topnav .search{order:9;flex-basis:100%;max-width:none;margin-left:0}.nav{margin-left:auto}.onl-t{display:none}.brand span{font-size:20px}.topnav .pill,.icb,.topnav .avatar{height:40px}.icb,.topnav .avatar{width:40px}.topnav .onl{padding:0 10px;gap:0}.topnav .onl>span:first-child{display:none}.nav a{height:34px;padding:0 10px}.topnav{gap:6px}}
+@media (max-width:480px){.brand span{display:none}}
 /* barra laterale */
 .rail{background:var(--ink);border-radius:40px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 0;position:sticky;top:16px;height:calc(100vh - 32px)}
 .rail .logo{color:#fff;font-weight:800;font-size:22px;letter-spacing:-.04em;margin-bottom:18px}
@@ -34,6 +54,7 @@ a{color:inherit}
 .rail svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rail .sp{flex:1}
 .main{min-width:0;display:flex;flex-direction:column;gap:14px}
+.topnav .results{top:52px}.topnav .menu{top:54px}
 /* pillole */
 .topbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .pill{height:52px;border-radius:999px;background:var(--card);display:inline-flex;align-items:center;gap:10px;padding:0 20px;border:0;font-weight:500;white-space:nowrap}
@@ -503,23 +524,20 @@ async function route(){const h=(location.hash||"#oggi").slice(1);S.page={elenco:
   render()}
 window.addEventListener("hashchange",()=>{if(S.venue)route()});
 function shell(content){
-  const nav=(h,ic,on,t)=>'<a href="#'+h+'" class="'+(on?"on":"")+'" title="'+t+'" aria-label="'+t+'">'+ic+'</a>';
   const P=S.page;
   const online=S.shifts.length&&S.tables.some(t=>t.online);
   const open=set().onlineOpen!==false;
   const ini=(S.user.email||"?").slice(0,2).toUpperCase();
-  return '<div class="app"><nav class="rail"><div class="logo" title="Book-in"><svg width="40" height="24" viewBox="86 160 342 192" aria-hidden="true"><path d="M136.10,166.90 L334.10,166.90 L309.90,208.70 L111.90,208.70Z" fill="#3b5bdb"/><path d="M191.10,235.10 L422.10,235.10 L397.90,276.90 L166.90,276.90Z" fill="#5b74f0"/><path d="M114.10,303.30 L279.10,303.30 L254.90,345.10 L89.90,345.10Z" fill="#8fa0ff"/></svg></div>'+nav("oggi",IC.cal,P==="today"||P==="guests","Prenotazioni")+nav("sala",IC.floor,P==="floor","Sala")+'<span class="sp"></span>'+nav("impostazioni",IC.gear,P==="settings","Impostazioni")+'</nav>'+
-    '<div class="main"><div class="topbar">'+
-      '<div class="pill"><span class="badge">'+esc(S.venue.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())+'</span>'+(S.venues.length>1?'<select id="venue-sel">'+S.venues.map(v=>'<option value="'+v.id+'"'+(v.id===S.venue.id?" selected":"")+'>'+esc(v.name)+'</option>').join("")+'</select>':'<b style="font-weight:600">'+esc(S.venue.name)+'</b>')+'</div>'+
-      '<div class="pill search">'+IC.search+'<input id="q" placeholder="Cerca un cliente" value="'+esc(S.q)+'" autocomplete="off" enterkeyhint="search"><div id="qres"></div></div>'+
-      '<button class="pill" data-act="online-toggle" role="switch" aria-checked="'+(open?"true":"false")+'" title="'+(open?"I clienti possono prenotare online. Clic per chiudere.":"Le prenotazioni online sono chiuse. Clic per aprire.")+'"><span class="'+(open?(online?"dotg":"dotr"):"dotr off")+'"></span>Prenotazioni online<span class="sw'+(open?" on":"")+'"><i></i></span></button>'+
-      '<div style="position:relative"><button class="avatar" data-act="menu" aria-label="Account">'+esc(ini)+'</button><div id="menu"></div></div>'+
-    '</div>'+
-    ((P==="today"||P==="guests")?'<div class="tabs"><span class="sect"><i>'+IC.clock.replace('<svg','<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"')+'</i>Prenotazioni</span>'+
-      '<a class="tab'+(P==="today"?" on":"")+'" href="#oggi">'+(S.day===today()?"Oggi":esc(fmtShort(S.day)))+'</a>'+
-      '<a class="tab'+(P==="guests"?" on":"")+'" href="#elenco">Elenco</a>'+
-      '<span class="spacer"></span><button class="btn" data-act="walkin" title="Cliente arrivato senza prenotazione">'+IC.walk+'Walk-in</button><button class="btn dark" data-act="new-res">+ Nuova prenotazione</button></div>':'')+
-    content+'</div></div>';
+  const nav=(h,ic,on,t)=>'<a href="#'+h+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':'')+'>'+ic+'<span>'+t+'</span></a>';
+  return '<div class="app"><header class="topnav">'+
+    '<a class="brand" href="#oggi" aria-label="Book-in"><svg width="44" height="22" viewBox="0 0 48 24" aria-hidden="true" style="flex:none;margin-right:-3px"><defs><linearGradient id="bkmT" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#3b5bdb" stop-opacity="0"/><stop offset=".55" stop-color="#3b5bdb" stop-opacity=".85"/><stop offset="1" stop-color="#3b5bdb"/></linearGradient></defs><path d="M21.00,5.00 L47.00,5.00 L46.12,8.40 L20.12,8.40Z" fill="url(#bkmT)"/><path d="M3.54,10.60 L45.54,10.60 L44.66,14.00 L2.66,14.00Z" fill="url(#bkmT)"/><path d="M24.09,16.20 L44.09,16.20 L43.20,19.60 L23.20,19.60Z" fill="url(#bkmT)"/></svg><span>Book-in</span></a>'+
+    (S.venues.length>1?'<select id="venue-sel" class="venue" aria-label="Locale">'+S.venues.map(v=>'<option value="'+v.id+'"'+(v.id===S.venue.id?" selected":"")+'>'+esc(v.name)+'</option>').join("")+'</select>':'<span class="venue">'+esc(S.venue.name)+'</span>')+
+    '<nav class="nav" aria-label="Menu">'+nav("oggi",IC.cal,P==="today","Prenotazioni")+nav("sala",IC.floor,P==="floor","Sala")+nav("clienti",IC.ppl,P==="guests","Clienti")+'</nav>'+
+    '<div class="pill search">'+IC.search+'<input id="q" placeholder="Cerca un cliente" value="'+esc(S.q)+'" autocomplete="off" enterkeyhint="search"><div id="qres"></div></div>'+
+    '<button class="pill onl" data-act="online-toggle" role="switch" aria-checked="'+(open?"true":"false")+'" title="'+(open?"I clienti possono prenotare online. Clic per chiudere.":"Le prenotazioni online sono chiuse. Clic per aprire.")+'"><span class="'+(open?(online?"dotg":"dotr"):"dotr off")+'"></span><span class="onl-t"><span class="onl-l">Prenotazioni </span>online</span><span class="sw'+(open?" on":"")+'"><i></i></span></button>'+
+    '<a class="icb'+(P==="settings"?" on":"")+'" href="#impostazioni" title="Impostazioni" aria-label="Impostazioni">'+IC.gear+'</a>'+
+    '<div style="position:relative"><button class="avatar" data-act="menu" aria-label="Account">'+esc(ini)+'</button><div id="menu"></div></div>'+
+  '</header><main class="main">'+content+'</main></div>';
 }
 function render(){
   if(!S.venue)return;
@@ -545,7 +563,7 @@ function kpiBar(){
   const pc=cov?Math.min(100,Math.round(100*came/cov)):0;
   return '<div class="kpi"><div class="k"><b>'+list.length+'</b><span>prenotazioni</span></div><div class="k"><b>'+cov+'</b><span>coperti</span></div><div class="k"><b>'+inroom+'</b><span>in sala</span></div>'+
     '<div class="k prog" title="'+came+' coperti arrivati su '+cov+' previsti"><div class="pl"><b>'+came+'</b><span>su '+cov+' arrivati</span></div><div class="pb"><i style="width:'+pc+'%"></i></div></div>'+
-    (shiftsOn(S.day).length?'':'<div class="k"><span style="color:#fca5a5">Chiuso</span></div>')+'<div class="brandm" aria-label="Book-in"><svg width="48" height="24" viewBox="0 0 48 24" aria-hidden="true" style="flex:none;margin-right:-3px"><defs><linearGradient id="bkm1" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#6f86ff" stop-opacity="0"/><stop offset=".55" stop-color="#6f86ff" stop-opacity=".85"/><stop offset="1" stop-color="#6f86ff"/></linearGradient></defs><path d="M21.00,5.00 L47.00,5.00 L46.12,8.40 L20.12,8.40Z" fill="url(#bkm1)"/><path d="M3.54,10.60 L45.54,10.60 L44.66,14.00 L2.66,14.00Z" fill="url(#bkm1)"/><path d="M24.09,16.20 L44.09,16.20 L43.20,19.60 L23.20,19.60Z" fill="url(#bkm1)"/></svg><span>Book-in</span></div></div>';
+    (shiftsOn(S.day).length?'':'<div class="k"><span style="color:#fca5a5">Chiuso</span></div>')+'</div>';
 }
 const SHIFT_COLORS=[["#fff1d6","#f08c00","#8a4b00"],["#ece8ff","#5f3dc4","#3f2a8c"],["#dff5ee","#0c8f6e","#065c46"],["#ffe3e8","#d6336c","#8a1f45"]];
 function shiftColor(id){const list=S.shifts.slice().sort((a,b)=>a.first_min-b.first_min);const i=list.findIndex(x=>x.id===id);
@@ -558,7 +576,7 @@ function dateRow(){
   const cnt=f=>S.res.filter(r=>!["annullata","attesa"].includes(r.status)&&f(r)).length;
   const shifts=[["all","Tutto il giorno",cnt(()=>true)]].concat(S.shifts.map(s=>[s.id,s.name,cnt(r=>r.start_min>=s.first_min-60&&r.start_min<=s.last_min+60)]));
   return '<div class="daterow"><button class="btn icon" data-act="prev" aria-label="Giorno prima">‹</button><button class="btn" data-act="today">Oggi</button><button class="btn icon" data-act="next" aria-label="Giorno dopo">›</button>'+
-    '<span class="d">'+esc(fmtDay(S.day)+(S.day===today()?" · oggi":""))+'</span><input type="date" id="day-pick" value="'+S.day+'" class="btn" style="padding:0 12px;font-weight:500"></div>'+
+    '<span class="d">'+esc(fmtDay(S.day)+(S.day===today()?" · oggi":""))+'</span><input type="date" id="day-pick" value="'+S.day+'" class="btn" style="padding:0 12px;font-weight:500"><span class="spacer"></span><button class="btn" data-act="walkin" title="Cliente arrivato senza prenotazione">'+IC.walk+'Walk-in</button><button class="btn dark" data-act="new-res">+ Nuova prenotazione</button></div>'+
     (S.shifts.length>1?'<div class="chips">'+shifts.map(([id,n,c])=>{const col=id==="all"?null:shiftColor(id);return '<button class="chip'+(col?" sh":"")+(S.shift===id?" on":"")+'" data-shift="'+id+'"'+(col?' style="--c1:'+col[0]+';--c2:'+col[1]+';--c3:'+col[2]+'"':'')+'>'+esc(n)+' <span class="n">'+c+'</span></button>'}).join("")+'</div>':'');
 }
 
