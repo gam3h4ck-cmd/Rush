@@ -195,10 +195,13 @@ details .rlh{cursor:pointer}
 .gname{font-size:16px;font-weight:600}
 .rp{text-align:center;line-height:1.1}.rp b{font-size:20px;display:block}.rp small{color:var(--muted);font-size:12px}
 .rtab small{display:block;color:var(--muted);font-size:12px}.rtab>div{display:flex;align-items:center;gap:6px}.rtab .tname{font-weight:700;font-size:16px}
-.seg{display:inline-flex;background:var(--panel);border-radius:999px;padding:3px;gap:2px}
-.sg{height:34px;border:0;background:none;border-radius:999px;padding:0 13px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
-.sg:hover{color:var(--ink);background:#fff}
-.sg.on.sg-prenotata{background:#3b5bdb;color:#fff}.sg.on.sg-arrivata{background:#f08c00;color:#fff}.sg.on.sg-seduta{background:#2f9e6b;color:#fff}
+.seg3{position:relative;display:inline-grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border-radius:999px;padding:3px;isolation:isolate}
+.seg3 .thumb{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / 3);border-radius:999px;background:#3b5bdb;box-shadow:0 3px 8px rgba(15,17,21,.16),0 1px 2px rgba(15,17,21,.1);transform:translateX(calc(var(--i) * 100%));transition:transform .38s cubic-bezier(.32,1.28,.5,1),background-color .3s ease}
+.seg3[data-cur="arrivata"] .thumb{background:#f08c00}.seg3[data-cur="seduta"] .thumb{background:#2f9e6b}
+.seg3:active .thumb{transform:translateX(calc(var(--i) * 100%)) scale(.96)}
+.sg{position:relative;z-index:1;height:34px;border:0;background:none;border-radius:999px;padding:0 13px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;transition:color .25s ease;cursor:pointer}
+.sg:hover{color:var(--ink)}.sg.on,.sg.on:hover{color:#fff}
+@media (prefers-reduced-motion:reduce){.seg3 .thumb{transition:none}}
 .rrow:last-child{border-bottom:0}
 .rrow:hover{background:var(--panel)}
 .rrow.dim{opacity:.55}
@@ -669,7 +672,8 @@ function resRow(r){
   if(!r.table_ids.length)tbl=ACTIVE.includes(r.status)?'<span class="wchip err">Nessun tavolo</span>':'<span class="muted">—</span>';
   else tbl='<span class="tname">'+esc(tableNames(r.table_ids))+'</span>'+(needsReview(r)?'<button class="wbang" data-act="review" data-id="'+r.id+'" title="Tavolo scelto da Book-in: clic per confermarlo" aria-label="Tavolo scelto da Book-in, conferma">!</button>':'');
   const cur=WAITING.includes(r.status)&&r.status!=="arrivata"?"prenotata":r.status==="arrivata"?"arrivata":INROOM.includes(r.status)?"seduta":"";
-  const seg=done?'<span class="spill st-'+s0+'">'+esc(STATUS[s0]||"")+'</span>':'<div class="seg" role="group" aria-label="Stato">'+[["prenotata","Prenotato"],["arrivata","Arrivato"],["seduta","Seduto"]].map(([k,n])=>'<button class="sg sg-'+k+(cur===k?" on":"")+'" data-act="setst" data-st="'+k+'" data-id="'+r.id+'" aria-pressed="'+(cur===k)+'">'+n+'</button>').join("")+'</div>';
+  const SEGS=[["prenotata","Prenotato"],["arrivata","Arrivato"],["seduta","Seduto"]],ci=SEGS.findIndex(x=>x[0]===cur);
+  const seg=done?'<span class="spill st-'+s0+'">'+esc(STATUS[s0]||"")+'</span>':'<div class="seg3" data-cur="'+cur+'" style="--i:'+Math.max(0,ci)+'" role="group" aria-label="Stato"><span class="thumb" aria-hidden="true"></span>'+SEGS.map(([k,n])=>'<button class="sg sg-'+k+(cur===k?" on":"")+'" data-act="setst" data-st="'+k+'" data-id="'+r.id+'" aria-pressed="'+(cur===k)+'">'+n+'</button>').join("")+'</div>';
   const fin=INROOM.includes(r.status)?'<button class="btn small" data-act="free" data-id="'+r.id+'">Libera</button>':'';
   const sh=shiftOfRes(r);
   return '<div class="rrow'+(done?" dim":"")+'" data-open="'+r.id+'">'+
@@ -1067,6 +1071,8 @@ document.addEventListener("click",async e=>{
   if(act==="review-all"){const ids=S.res.filter(r=>needsReview(r)&&r.table_ids.length).map(r=>r.id);for(const id of ids)await saveRes(id,{table_auto:false},true);render();toast(ids.length+" tavoli confermati");return}
   if(act==="setst"){const r=S.res.find(x=>x.id===a.dataset.id);if(!r)return;const to=a.dataset.st;
     const cur=INROOM.includes(r.status)?"seduta":r.status==="arrivata"?"arrivata":"prenotata";if(cur===to)return;
+    const sg=a.closest(".seg3"),slide=sg&&!(to==="seduta"&&!r.table_ids.length);
+    if(slide){sg.dataset.cur=to;sg.style.setProperty("--i",["prenotata","arrivata","seduta"].indexOf(to));sg.querySelectorAll(".sg").forEach(b=>{const on=b.dataset.st===to;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});await new Promise(res=>setTimeout(res,420))}
     if(to==="seduta"){await seatNow(r);return}
     if(to==="arrivata"){await saveRes(r.id,{status:"arrivata",arrived_at:r.arrived_at&&cur==="seduta"?r.arrived_at:new Date().toISOString(),seated_at:null});toast(guestName(S.guests[r.guest_id])+" è arrivato");return}
     await saveRes(r.id,{status:"prenotata",arrived_at:null,seated_at:null});toast("Di nuovo prenotato");return}
