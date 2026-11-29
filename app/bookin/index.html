@@ -399,7 +399,7 @@ function shell(content){
     ((P==="today"||P==="guests")?'<div class="tabs"><span class="sect"><i>'+IC.clock.replace('<svg','<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"')+'</i>Prenotazioni</span>'+
       '<a class="tab'+(P==="today"?" on":"")+'" href="#oggi">'+(S.day===today()?"Oggi":esc(fmtShort(S.day)))+'</a>'+
       '<a class="tab'+(P==="guests"?" on":"")+'" href="#elenco">Elenco</a>'+
-      '<span class="spacer"></span><button class="btn dark" data-act="new-res">+ Nuova prenotazione <span class="kbd">N</span></button></div>':'')+
+      '<span class="spacer"></span><button class="btn dark" data-act="new-res">+ Nuova prenotazione</button></div>':'')+
     content+'</div></div>';
 }
 function render(){
