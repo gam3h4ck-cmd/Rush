@@ -253,11 +253,21 @@ textarea.i{min-height:64px;resize:vertical}
 .tgn{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
 .tgc{display:flex;flex-wrap:wrap;gap:6px}
 .tgroup.solo{padding-bottom:10px;border-bottom:1px solid var(--line2)}
-.tgroup.solo .tg{height:34px;font-size:14px;padding:0 16px}
+.tfield{position:relative;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
+.tsel{height:30px;border-radius:999px;border:0;font-size:13px;font-weight:600;padding:0 9px 0 12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.tsel .x{opacity:.5;font-size:9px}.tsel:hover .x{opacity:1}
+.tadd{height:30px;border-radius:999px;border:1.5px dashed #c3c8cf;background:#fff;color:#5c636b;font-weight:600;font-size:13px;padding:0 13px;cursor:pointer}
+.tadd:hover{border-color:var(--ink);color:var(--ink)}
+.tpop{position:fixed;left:0;top:0;z-index:70;width:min(470px,calc(100vw - 64px));background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(15,17,21,.22);border:1px solid var(--line2);overflow:hidden}
+.tpop .tscroll{max-height:270px;overflow:auto;padding:14px 14px 10px}
+.tpop .tpf{display:flex;justify-content:flex-end;padding:8px 12px;border-top:1px solid var(--line2)}
+.ti{vertical-align:-3px;margin-right:5px;flex:none}
+.tag .ti{width:13px;height:13px;vertical-align:-2px;margin-right:4px}
 .tg{height:30px;border-radius:999px;border:1.5px solid transparent;background:var(--p);color:var(--s);font-size:13px;font-weight:600;padding:0 12px;cursor:pointer;transition:background .12s,color .12s}
 .tg:hover{border-color:var(--s)}
 .tg.on{background:var(--s);color:#fff}
-.tg.on::before{content:"✓ ";font-weight:700}
+.tg.on::before{content:"✓";font-weight:700;margin-right:4px}
+.tg{display:inline-flex;align-items:center}
 .modal.wide{width:min(900px,100%)}
 .tline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:10px 12px;margin-top:6px}
 .tline b{font-size:15px}
@@ -342,10 +352,39 @@ const TAG_GROUPS=[
 ];
 const TAG_GROUP={};for(const g of TAG_GROUPS)for(const t of g.t)TAG_GROUP[t]=g;
 const TAGS=TAG_GROUPS.flatMap(g=>g.t);
-function tagSpan(t){const g=TAG_GROUP[t];if(!g)return '<span class="tag" style="background:#eef0f3;color:#495057">'+esc(t)+'</span>';
-  return g.k==="alg"?'<span class="tag" style="background:'+g.c[1]+';color:#fff">'+esc(t)+'</span>':'<span class="tag" style="background:'+g.c[0]+';color:'+g.c[1]+'">'+esc(t)+'</span>'}
+const IC_AUTO='<svg class="ti" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#fff" fill-opacity=".75"/><path d="M11.3 6.3A3.6 3.6 0 0 0 4.6 6.6M4.7 9.7a3.6 3.6 0 0 0 6.7-.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M11.6 4.2v2.3H9.3M4.4 11.8V9.5h2.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const tagLabel=t=>(t==="Prima visita"?IC_AUTO:"")+esc(t);
+const tagCol=t=>{const g=TAG_GROUP[t];if(!g)return ["#eef0f3","#495057"];return g.k==="alg"?[g.c[1],"#fff"]:[g.c[0],g.c[1]]};
+function tagSpan(t){const c=tagCol(t);return '<span class="tag" style="background:'+c[0]+';color:'+c[1]+'">'+tagLabel(t)+'</span>'}
 function tagPicker(sel,attr){
-  return '<div class="tgroups">'+TAG_GROUPS.map(g=>'<div class="tgroup'+(g.n?'':' solo')+'">'+(g.n?'<div class="tgn" style="color:'+g.c[1]+'">'+g.n+'</div>':'')+'<div class="tgc">'+g.t.map(t=>'<button type="button" class="tg'+(sel.includes(t)?" on":"")+'" style="--p:'+g.c[0]+';--s:'+g.c[1]+'" '+attr+'="'+esc(t)+'" aria-pressed="'+sel.includes(t)+'">'+esc(t)+'</button>').join("")+'</div></div>').join("")+'</div>'}
+  return '<div class="tgroups">'+TAG_GROUPS.map(g=>'<div class="tgroup'+(g.n?'':' solo')+'">'+(g.n?'<div class="tgn" style="color:'+g.c[1]+'">'+g.n+'</div>':'')+'<div class="tgc">'+g.t.map(t=>'<button type="button" class="tg'+(sel.includes(t)?" on":"")+'" style="--p:'+g.c[0]+';--s:'+g.c[1]+'" '+attr+'="'+esc(t)+'" aria-pressed="'+sel.includes(t)+'">'+tagLabel(t)+'</button>').join("")+'</div></div>').join("")+'</div>'}
+/* campo tag: solo i tag scelti + "+ Tag" che apre una piccola finestra */
+let TFO={};
+function tfield(id,sel,attr){
+  return '<div class="tfield" id="'+id+'">'+sel.map(t=>{const c=tagCol(t);return '<button type="button" class="tsel" '+attr+'="'+esc(t)+'" style="background:'+c[0]+';color:'+c[1]+'" title="Togli">'+tagLabel(t)+'<span class="x">✕</span></button>'}).join("")+
+    '<button type="button" class="tadd" data-tfopen="'+id+'" aria-expanded="'+!!TFO[id]+'">+ Tag</button>'+
+    (TFO[id]?'<div class="tpop" role="dialog" aria-label="Scegli i tag"><div class="tscroll">'+tagPicker(sel,attr)+'</div><div class="tpf"><button type="button" class="btn small dark" data-tfdone="'+id+'">Fatto</button></div></div>':'')+'</div>';
+}
+function tfPos(id){
+  const p=document.querySelector("#"+id+" .tpop"),btn=document.querySelector("#"+id+" .tadd");if(!p||!btn)return;
+  const b=btn.getBoundingClientRect(),sc=p.querySelector(".tscroll"),W=p.offsetWidth;
+  p.style.left=Math.max(12,Math.min(b.left,innerWidth-W-12))+"px";
+  const below=innerHeight-b.bottom-18,above=b.top-18,foot=56;
+  if(below>=Math.min(330,above)){sc.style.maxHeight=Math.max(120,Math.min(270,below-foot))+"px";p.style.top=(b.bottom+6)+"px";p.style.bottom="auto"}
+  else{sc.style.maxHeight=Math.max(120,Math.min(270,above-foot))+"px";p.style.top="auto";p.style.bottom=(innerHeight-b.top+6)+"px"}
+  const m=p.closest(".modal");if(m)m.onscroll=()=>tfPos(id);
+}
+function tfClick(e,id,get,set,attr){
+  const f=document.getElementById(id);if(!f)return false;
+  const redraw=()=>{const sc=f.querySelector(".tscroll"),top=sc?sc.scrollTop:0;f.outerHTML=tfield(id,get(),attr);tfPos(id);const n=document.querySelector("#"+id+" .tscroll");if(n)n.scrollTop=top};
+  const inside=e.target.closest("#"+id);
+  if(inside&&e.target.closest("[data-tfopen]")){TFO[id]=!TFO[id];redraw();return true}
+  if(inside&&e.target.closest("[data-tfdone]")){TFO[id]=false;redraw();return true}
+  const b=inside&&e.target.closest("["+attr+"]");
+  if(b){const t=b.getAttribute(attr),cur=get();set(cur.includes(t)?cur.filter(x=>x!==t):[...cur,t]);redraw();return true}
+  if(TFO[id]&&!inside){TFO[id]=false;redraw()}
+  return false;
+}
 const DOW=["L","M","M","G","V","S","D"];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -585,6 +624,7 @@ function conflicts(r){
 /* ---------- MODALE PRENOTAZIONE ---------- */
 let M=null;
 function openRes(r,preset){
+  TFO={};
   const isNew=!r;
   r=r?{...r}:{id:null,day:S.day,start_min:null,duration:null,party:2,table_ids:[],status:"prenotata",source:"telefono",guest_note:"",staff_note:"",tags:[],guest_id:null,...preset};
   if(r.start_min==null){const sh=shiftsOn(r.day);r.start_min=r.day===today()?Math.ceil(nowMin()/15)*15:(sh.length?sh[sh.length-1].first_min+60:1170)}
@@ -612,13 +652,13 @@ function drawModal(){
       '<div><label class="f" for="m-start">Ora</label><select class="i" id="m-start">'+timeOptions(r.start_min)+'</select></div>'+
       '<div><label class="f" for="m-dur">Durata</label><select class="i" id="m-dur">'+durOptions(r.duration)+'</select></div></div>'+
       tline+warns.map(w=>'<div class="warn'+(w.err?" err":"")+'">'+esc(w.t)+'</div>').join("")+
-      '<label class="f">Tag</label>'+tagPicker(r.tags,"data-mtag")+
+      '<label class="f">Tag</label>'+tfield("m-tf",r.tags,"data-mtag")+
     '</div>'+
     '<label class="f" for="m-gnote">Note</label><textarea class="i" id="m-gnote" maxlength="500" placeholder="Allergie, richieste particolari…">'+esc(r.guest_note)+'</textarea>'+
     (!M.isNew?'<p class="muted" style="font-size:13px;margin:12px 0 0">'+({online:"Prenotata online",telefono:"Presa al telefono",walkin:"Walk-in",staff:"Inserita dallo staff"}[r.source]||"")+' · '+new Date(r.created_at).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+' · stato: '+esc(STATUS[st(r.status)]||"")+'</p>':'')+
     '</div><div class="mf">'+(!M.isNew?'<button class="btn danger ghost" data-act="m-delete">Elimina</button>'+(["prenotata","confermata"].includes(r.status)?'<button class="btn ghost" data-act="m-cancel">Annullata</button><button class="btn ghost" data-act="m-noshow">No-show</button>':''):'')+'<span class="spacer"></span><button class="btn ghost" data-act="m-close">Chiudi</button><button class="btn dark" data-act="m-save">Salva</button></div></div></div>';
   const old=$("#mlayer");if(old)old.outerHTML=html;else document.body.insertAdjacentHTML("beforeend",html);
-  bindModal();
+  bindModal();tfPos("m-tf");
 }
 /* mappa dei tavoli: obbligatoria per scegliere il tavolo */
 function mapBusy(){const r=M.r;const m={};S.res.filter(o=>o.id!==r.id&&o.day===r.day&&ACTIVE.includes(o.status)&&o.start_min<r.start_min+r.duration&&r.start_min<o.start_min+o.duration).forEach(o=>o.table_ids.forEach(t=>{if(!m[t])m[t]=o}));return m}
@@ -740,21 +780,22 @@ function guestsPage(){
     (list.length?list.slice(0,300).map(g=>{const s=S.stats[g.id]||{};return '<tr class="click" data-guest="'+g.id+'"><td><b style="font-weight:600">'+esc(guestName(g))+'</b></td><td>'+esc(g.phone)+'</td><td>'+tagsHtml(g,null)+'</td><td>'+(s.visits||0)+'</td><td'+(s.no_shows?' style="color:#a3203f;font-weight:600"':'')+'>'+(s.no_shows||0)+'</td><td class="muted">'+(s.last_visit?fmtShort(s.last_visit):"—")+'</td><td>'+(s.next_visit?fmtShort(s.next_visit):"—")+'</td></tr>'}).join(""):'<tr><td colspan="7" class="empty">Nessun cliente'+(q?" trovato":"")+'</td></tr>')+'</tbody></table></div>';
 }
 async function openGuest(id){
+  TFO={};
   const g=id?{...S.guests[id]}:{id:null,first_name:"",last_name:"",phone:"",email:"",tags:[],notes:"",birthday:null};
   let hist=[];if(id){const {data}=await sb.from("bk_reservations").select("*").eq("guest_id",id).order("day",{ascending:false}).limit(50);hist=data||[]}
   const read=()=>{g.first_name=$("#g-first").value.trim();g.last_name=$("#g-last").value.trim();g.phone=$("#g-phone").value.trim();g.email=$("#g-email").value.trim();g.notes=$("#g-notes").value;g.birthday=$("#g-bday").value||null};
   const draw=()=>{const html='<div class="layer" id="glayer"><div class="modal"><div class="mh"><h2>'+(id?esc(guestName(g)):"Nuovo cliente")+'</h2><button class="btn icon ghost" data-act="g-close" aria-label="Chiudi">✕</button></div><div class="mb">'+
     '<div class="row"><div><label class="f">Nome</label><input class="i" id="g-first" value="'+esc(g.first_name)+'"></div><div><label class="f">Cognome</label><input class="i" id="g-last" value="'+esc(g.last_name)+'"></div></div>'+
     '<div class="row"><div><label class="f">Telefono</label><input class="i" id="g-phone" value="'+esc(g.phone)+'"></div><div><label class="f">Email</label><input class="i" id="g-email" value="'+esc(g.email)+'"></div></div>'+
-    '<label class="f">Tag</label>'+tagPicker(g.tags,"data-gtag")+
+    '<label class="f">Tag</label>'+tfield("g-tf",g.tags,"data-gtag")+
     '<div class="row"><div style="max-width:220px"><label class="f">Compleanno</label><input class="i" type="date" id="g-bday" value="'+esc(g.birthday||"")+'"></div></div>'+
     '<label class="f">Note (preferenze, allergie, tavolo preferito…)</label><textarea class="i" id="g-notes" maxlength="1000">'+esc(g.notes)+'</textarea>'+
     (id?'<label class="f">Storico</label>'+(hist.length?'<table class="list"><tbody>'+hist.map(r=>'<tr><td>'+fmtShort(r.day)+'</td><td>'+hhmm(r.start_min)+'</td><td>'+r.party+' pers.</td><td>'+esc(tableNames(r.table_ids))+'</td><td>'+(STATUS[st(r.status)]||"In attesa")+'</td></tr>').join("")+'</tbody></table>':'<div class="muted">Nessuna visita</div>'):'')+
     '</div><div class="mf"><span class="spacer"></span><button class="btn ghost" data-act="g-close">Annulla</button><button class="btn dark" data-act="g-save">Salva</button></div></div></div>';
-    const o=$("#glayer");if(o)o.outerHTML=html;else document.body.insertAdjacentHTML("beforeend",html);
+    const o=$("#glayer");if(o)o.outerHTML=html;else document.body.insertAdjacentHTML("beforeend",html);tfPos("g-tf");
     $("#glayer").onclick=async e=>{
       if(e.target.id==="glayer"||e.target.closest('[data-act="g-close"]')){$("#glayer").remove();return}
-      const tg=e.target.closest("[data-gtag]");if(tg){const t=tg.dataset.gtag;g.tags=g.tags.includes(t)?g.tags.filter(x=>x!==t):[...g.tags,t];tg.classList.toggle("on");return}
+      if(tfClick(e,"g-tf",()=>g.tags,v=>{g.tags=v},"data-gtag"))return;
       if(e.target.closest('[data-act="g-save"]')){read();const row={first_name:g.first_name,last_name:g.last_name,phone:g.phone,email:g.email,tags:g.tags,notes:g.notes,birthday:g.birthday||null};
         const {data,error}=await (id?sb.from("bk_guests").update(row).eq("id",id).select():sb.from("bk_guests").insert({...row,venue_id:S.venue.id}).select());
         if(error){toast("Non salvato: "+error.message);return}S.guests[data[0].id]=data[0];$("#glayer").remove();render();toast("Cliente salvato")}
@@ -855,7 +896,7 @@ document.addEventListener("click",async e=>{
   if(!e.target.closest("#menu")&&!(a&&a.dataset.act==="menu")){const m=$("#menu");if(m)m.innerHTML=""}
   if(!e.target.closest(".search")){const q=$("#qres");if(q)q.innerHTML=""}
   if(M&&e.target.closest("#mlayer")){
-    const mt=e.target.closest("[data-mtag]");if(mt){const t=mt.dataset.mtag;M.r.tags=M.r.tags.includes(t)?M.r.tags.filter(x=>x!==t):[...M.r.tags,t];mt.classList.toggle("on");mt.setAttribute("aria-pressed",M.r.tags.includes(t));return}
+    if(tfClick(e,"m-tf",()=>M.r.tags,v=>{M.r.tags=v},"data-mtag"))return;
     const mtb=e.target.closest("[data-mtable]");if(mtb){const id=mtb.dataset.mtable;M.sel=M.sel.includes(id)?M.sel.filter(x=>x!==id):[...M.sel,id];drawModal();return}
     const ma=e.target.closest("[data-marea]");if(ma){M.area=ma.dataset.marea;drawModal();return}
     const pk=e.target.closest("[data-pick]");if(pk){readModal();const g=S.guests[pk.dataset.pick];M.guest=g;M.r.guest_id=g.id;M.gf={first_name:g.first_name,last_name:g.last_name,phone:g.phone,email:g.email};drawModal();return}
