@@ -67,6 +67,7 @@ textarea.fld{height:92px;padding:13px 16px;resize:vertical}
 .occ{display:flex;flex-wrap:wrap;gap:8px}
 .oc{height:40px;border:0;border-radius:999px;background:var(--field);padding:0 16px;font-weight:600;font-size:14.5px;cursor:pointer}
 .oc.on{background:var(--accent);color:var(--accent-ink)}
+.oc .oe{margin-right:6px;font-size:15px}
 .chk{display:flex;gap:12px;align-items:flex-start;font-weight:500;font-size:14.5px;margin:16px 2px 0;cursor:pointer}
 .chk input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--accent)}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;height:56px;border:0;border-radius:18px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:16.5px;cursor:pointer;text-decoration:none}
@@ -107,6 +108,7 @@ textarea.fld{height:92px;padding:13px 16px;resize:vertical}
 const C=window.RUSH_CONFIG||{};
 const sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:false}});
 const OCC=["Compleanno","Anniversario","Appuntamento","Cena di lavoro","Festa"];
+const OCC_EMOJI={"Compleanno":"🎂","Anniversario":"🥂","Appuntamento":"🌹","Cena di lavoro":"💼","Festa":"🎉"};
 const T={
  fr:{book:"Réserver une table",guests:"Personnes",date:"Date",today:"Aujourd'hui",tomorrow:"Demain",lunch:"Midi",dinner:"Soir",times:"Heures disponibles",
    full:"Complet ce jour-là.",closedDay:"Fermé ce jour-là.",nextFree:"Prochaines disponibilités",from:"dès {t}",noneAtAll:"Aucune disponibilité dans les prochaines semaines.",
@@ -286,7 +288,7 @@ function formHtml(){
     '<div><label for="f-last">'+esc(t("last"))+'</label><input class="fld" type="text" id="f-last" autocomplete="family-name" value="'+esc(f.last||"")+'"></div></div>'+
     '<label for="f-phone">'+esc(t("phone"))+' *</label><input class="fld" type="tel" id="f-phone" autocomplete="tel" inputmode="tel" required value="'+esc(f.phone||"")+'">'+
     '<label for="f-email">'+esc(t("email"))+' *</label><input class="fld" type="email" id="f-email" autocomplete="email" inputmode="email" required value="'+esc(f.email||"")+'"><div class="hint">'+esc(t("emailHelp"))+'</div>'+
-    '<label>'+esc(t("occasion"))+'</label><div class="occ" role="group" aria-label="'+esc(t("occasion"))+'">'+OCC.map(o=>'<button type="button" class="oc'+(st.occ.includes(o)?" on":"")+'" data-occ="'+esc(o)+'" aria-pressed="'+st.occ.includes(o)+'">'+esc((t("occ")||{})[o]||o)+'</button>').join("")+'</div>'+
+    '<label>'+esc(t("occasion"))+'</label><div class="occ" role="group" aria-label="'+esc(t("occasion"))+'">'+OCC.map(o=>'<button type="button" class="oc'+(st.occ.includes(o)?" on":"")+'" data-occ="'+esc(o)+'" aria-pressed="'+st.occ.includes(o)+'"><span class="oe" aria-hidden="true">'+OCC_EMOJI[o]+'</span>'+esc((t("occ")||{})[o]||o)+'</button>').join("")+'</div>'+
     '<label for="f-note">'+esc(t("note"))+'</label><textarea class="fld" id="f-note" maxlength="500">'+esc(f.note||"")+'</textarea><div class="hint">'+esc(t("allergy"))+'</div>'+
     '<label class="chk"><input type="checkbox" id="f-mk"'+(st.mk?" checked":"")+'><span>'+esc(t("marketing",{name:venue.name}))+'</span></label>'+
     (st.err?'<div class="err" role="alert">'+esc(st.err)+'</div>':'')+
