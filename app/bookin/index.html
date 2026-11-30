@@ -112,7 +112,7 @@ select.venue{cursor:pointer;outline:none;color:var(--ink)}
 .kpi .k:first-child{padding-left:0;border:0}
 .kpi .k b{font-size:30px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .kpi .k span{color:#c6cad1}
-.kpi .k.prog{flex-direction:column;align-items:stretch;gap:8px;min-width:200px}
+.kpi .k.prog{flex-direction:column;align-items:stretch;gap:8px;min-width:220px;margin-left:auto;padding-right:0;border-left:0}
 .kpi .brandm{margin-left:auto;display:flex;align-items:center;opacity:.95}
 .kpi .brandm span{font-family:"BookinWord",Georgia,serif;font-style:italic;font-weight:900;font-size:24px;color:#fff;letter-spacing:-.01em}
 @media (max-width:900px){.kpi .brandm{display:none}}
@@ -418,7 +418,7 @@ textarea.i{min-height:64px;resize:vertical}
 #printarea{display:none}
 @media (max-width:600px){
 .kpi{display:grid;grid-template-columns:1fr 1fr;gap:14px 0;padding:14px 18px}
-.kpi .k{padding:0 14px}.kpi .k:nth-child(odd){padding-left:0;border-left:0}.kpi .k.prog{min-width:0}
+.kpi .k{padding:0 14px}.kpi .k:nth-child(odd){padding-left:0;border-left:0}.kpi .k.prog{min-width:0;grid-column:1/-1;padding:0;margin:0;border-left:0}
 .daterow{gap:6px}.daterow .d{order:-1;flex-basis:100%;margin:0 0 2px 4px;font-size:17px}
 .daterow .spacer{flex:0 0 100%;height:0}.daterow .btn{height:42px}.daterow .btn.icon{width:42px}
 .daterow #day-pick{flex:1;min-width:0}.daterow [data-act=new-res]{flex:1;justify-content:center}.hm{display:none}
@@ -704,13 +704,12 @@ function render(){
 function kpiBar(){
   const list=S.res.filter(r=>!["attesa","annullata"].includes(r.status)&&inShift(r));
   const P=f=>list.filter(f).reduce((a,r)=>a+r.party,0);
-  const inroom=P(r=>INROOM.includes(r.status));
   const cov=P(r=>r.status!=="no_show");
   const came=P(r=>INROOM.includes(r.status)||r.status==="finita"||r.status==="arrivata");
   const pc=cov?Math.min(100,Math.round(100*came/cov)):0;
-  return '<div class="kpi"><div class="k"><b>'+list.length+'</b><span>prenotazioni</span></div><div class="k"><b>'+cov+'</b><span>coperti</span></div><div class="k"><b>'+inroom+'</b><span>in sala</span></div>'+
-    '<div class="k prog" title="'+came+' coperti arrivati su '+cov+' previsti"><div class="pl"><b>'+came+'</b><span>su '+cov+' arrivati</span></div><div class="pb"><i style="width:'+pc+'%"></i></div></div>'+
-    (shiftsOn(S.day).length?'':'<div class="k"><span style="color:#fca5a5">Chiuso</span></div>')+'</div>';
+  return '<div class="kpi"><div class="k"><b>'+list.length+'</b><span>prenotazioni</span></div><div class="k"><b>'+cov+'</b><span>coperti</span></div>'+
+    (shiftsOn(S.day).length?'':'<div class="k"><span style="color:#fca5a5">Chiuso</span></div>')+
+    '<div class="k prog" title="'+came+' coperti arrivati su '+cov+' previsti"><div class="pl"><b>'+came+'</b><span>su '+cov+' arrivati</span></div><div class="pb"><i style="width:'+pc+'%"></i></div></div></div>';
 }
 const SHIFT_COLORS=[["#fff1d6","#f08c00","#8a4b00"],["#ece8ff","#5f3dc4","#3f2a8c"],["#dff5ee","#0c8f6e","#065c46"],["#ffe3e8","#d6336c","#8a1f45"]];
 function shiftColor(id){const list=S.shifts.slice().sort((a,b)=>a.first_min-b.first_min);const i=list.findIndex(x=>x.id===id);
