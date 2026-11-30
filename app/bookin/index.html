@@ -1177,7 +1177,9 @@ async function pushDisable(){
 }
 
 /* ---------- IMPOSTAZIONI ---------- */
-const staffLink=()=>location.origin+location.pathname.replace(/index\.html$/,"")+"?staff="+S.venue.staff_key;
+/* indirizzo pubblico dell'app (RUSH_CONFIG.bookinUrl in config.js), altrimenti quello attuale */
+const appBase=()=>{const u=(window.RUSH_CONFIG||{}).bookinUrl;return(u?String(u):location.origin+location.pathname.replace(/index\.html$/,"")).replace(/\/?$/,"/")};
+const staffLink=()=>appBase()+"?staff="+S.venue.staff_key;
 const chLink=c=>pubLink().replace("prenota.html#","prenota.html?c="+c+"#");
 const btnCode=()=>'<a href="'+chLink("sito")+'" style="display:inline-block;padding:14px 26px;border-radius:999px;background:'+(set().accent||"#111827")+';color:#fff;font:600 16px/1 system-ui,sans-serif;text-decoration:none">Prenota un tavolo</a>';
 async function settingsExtras(){
@@ -1195,7 +1197,7 @@ async function settingsExtras(){
     ps.innerHTML='<div class="swrow">'+(pushOK()?(on?'<button class="btn onday" data-act="push-off" role="switch" aria-checked="true">Notifiche attive su questo dispositivo<span class="sw sm on"><i></i></span></button>':'<button class="btn onday neutral off" data-act="push-on" role="switch" aria-checked="false">Notifiche spente su questo dispositivo<span class="sw sm"><i></i></span></button>'):'<span class="muted">Questo browser non supporta le notifiche.</span>')+
       '<span class="muted" style="font-size:13px">'+n+' dispositiv'+(n===1?"o riceve":"i ricevono")+' gli avvisi</span></div>'}
 }
-const pubLink=()=>location.origin+location.pathname.replace(/index\.html$/,"").replace(/\/?$/,"/")+"prenota.html#"+S.venue.slug;
+const pubLink=()=>appBase()+"prenota.html#"+S.venue.slug;
 function settingsPage(){
   const v=S.venue,s=set();
   const durs=Object.entries(s.durations||{}).map(([k,d])=>[+k,+d]).sort((a,b)=>a[0]-b[0]);

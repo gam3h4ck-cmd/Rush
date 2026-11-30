@@ -7,5 +7,7 @@
 // =====================================================================
 window.RUSH_CONFIG = {
   supabaseUrl: "https://utwjsktxuldtvnuqisnq.supabase.co",
-  supabaseAnonKey: "sb_publishable_MxeTfgI_N43U99mmOebE1Q_VOgyAAXG"
+  supabaseAnonKey: "sb_publishable_MxeTfgI_N43U99mmOebE1Q_VOgyAAXG",
+  // Book-in: indirizzo pubblico usato nei link (pagina di prenotazione, link staff, email)
+  bookinUrl: "https://bookin.larouge.be/bookin/"
 };

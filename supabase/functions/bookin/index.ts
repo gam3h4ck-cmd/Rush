@@ -11,7 +11,7 @@
 // Segreti in Supabase → Edge Functions → Secrets:
 //   RESEND_API_KEY   chiave di resend.com (senza, le email non partono: il resto funziona)
 //   BOOKIN_FROM      mittente, es. "Book-in <prenotazioni@tuodominio.be>" (dominio verificato su Resend)
-//   BOOKIN_URL       (facoltativo) indirizzo dell'app, default https://rushv2.pages.dev/bookin/
+//   BOOKIN_URL       (facoltativo) indirizzo dell'app, default https://bookin.larouge.be/bookin/
 //   CRON_SECRET, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT  (già presenti per Rush)
 // "Verify JWT" va DISATTIVATO per questa funzione (la verifica la fa il codice con CRON_SECRET).
 // =====================================================================
@@ -185,7 +185,7 @@ function icsFile(r, manage) {
 }
 function buildEmail(r) {
   const t = L[r.lang] || L.fr, k = t[r.kind], accent = /^#[0-9a-f]{6}$/i.test(r.accent || "") ? r.accent : "#3b5bdb", ink = inkFor(accent);
-  const base = (env("BOOKIN_URL") || "https://rushv2.pages.dev/bookin/").replace(/\/?$/, "/");
+  const base = (env("BOOKIN_URL") || "https://bookin.larouge.be/bookin/").replace(/\/?$/, "/");
   const manage = base + "prenota.html#v=" + encodeURIComponent(r.slug) + "&r=" + r.token;
   const when = fmtDay(r.day, t.loc) + " · " + hhmm(r.start);
   const btn = (href, label, primary) => '<a href="' + esc(href) + '" style="display:block;text-align:center;padding:15px 18px;border-radius:14px;font-weight:700;font-size:16px;text-decoration:none;margin-top:10px;' +
