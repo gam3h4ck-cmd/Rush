@@ -134,6 +134,10 @@ alter table public.bk_reservations add column if not exists confirm_sent_at time
 alter table public.bk_reservations add column if not exists reminder_sent_at timestamptz;
 alter table public.bk_reservations add column if not exists review_sent_at timestamptz;
 alter table public.bk_reservations add column if not exists push_sent_at timestamptz;
+-- annullamento: chi ha annullato (cliente / staff), quando, ed email di avviso già inviata
+alter table public.bk_reservations add column if not exists cancelled_by text check (cancelled_by in ('cliente','staff'));
+alter table public.bk_reservations add column if not exists cancelled_at timestamptz;
+alter table public.bk_reservations add column if not exists cancel_sent_at timestamptz;
 -- consenso a ricevere novità dal locale (facoltativo, dalla pagina pubblica)
 alter table public.bk_guests add column if not exists marketing_ok boolean not null default false;
 alter table public.bk_guests add column if not exists marketing_at timestamptz;
@@ -287,6 +291,21 @@ set search_path = public
 as $$ begin new.updated_at := now(); return new; end; $$;
 drop trigger if exists bk_res_touch on public.bk_reservations;
 create trigger bk_res_touch before update on public.bk_reservations for each row execute function public.bk_touch();
+
+-- chi annulla: il cliente passa da bk_public_cancel (cancelled_by = 'cliente'), ogni altro annullamento è dello staff
+create or replace function public.bk_cancel_mark() returns trigger language plpgsql
+set search_path = public
+as $$ begin
+  if new.status = 'annullata' and old.status is distinct from 'annullata' then
+    new.cancelled_at := now();
+    if new.cancelled_by is null then new.cancelled_by := 'staff'; end if;
+  elsif new.status <> 'annullata' and old.status = 'annullata' then
+    new.cancelled_at := null; new.cancelled_by := null;
+  end if;
+  return new;
+end; $$;
+drop trigger if exists bk_res_cancel on public.bk_reservations;
+create trigger bk_res_cancel before update on public.bk_reservations for each row execute function public.bk_cancel_mark();
 
 -- ---------- Impostazioni del locale (con valori di partenza) ----------
 
@@ -599,7 +618,7 @@ returns boolean language plpgsql volatile security definer
 set search_path = public
 as $$
 begin
-  update public.bk_reservations set status = 'annullata'
+  update public.bk_reservations set status = 'annullata', cancelled_by = 'cliente'
    where manage_token = p_token and status in ('prenotata','confermata')
      and (day + make_interval(mins => start_min)) > public.bk_now_local();
   return found;
@@ -798,6 +817,19 @@ begin
         and r.day >= coalesce(nullif(v.settings->>'emailsOnSince', '')::timestamptz, now())::date
       order by r.start_min limit p_limit for update of r skip locked) q;
     update public.bk_reservations set review_sent_at = now() where id = any(v_ids);
+  elsif p_kind = 'cancel' then
+    -- avviso al cliente quando annulla il ristorante (2 minuti di attesa: se lo staff ci ripensa, non parte)
+    select array_agg(id) into v_ids from (
+      select r.id from public.bk_reservations r
+      join public.bk_venues v on v.id = r.venue_id and v.active
+      join public.bk_guests g on g.id = r.guest_id
+      where r.cancel_sent_at is null and r.status = 'annullata' and r.cancelled_by = 'staff' and g.email <> ''
+        and coalesce(v.settings->>'emailsOn', 'false') = 'true'
+        and r.cancelled_at < now() - interval '2 minutes'
+        and r.cancelled_at >= coalesce(nullif(v.settings->>'emailsOnSince', '')::timestamptz, now())
+        and (r.day + make_interval(mins => r.start_min)) > v_now
+      order by r.cancelled_at limit p_limit for update of r skip locked) q;
+    update public.bk_reservations set cancel_sent_at = now() where id = any(v_ids);
   else
     raise exception 'tipo sconosciuto';
   end if;
@@ -824,6 +856,7 @@ begin
   if p_kind = 'confirm' then update public.bk_reservations set confirm_sent_at = null where id = any(p_ids);
   elsif p_kind = 'reminder' then update public.bk_reservations set reminder_sent_at = null where id = any(p_ids);
   elsif p_kind = 'review' then update public.bk_reservations set review_sent_at = null where id = any(p_ids);
+  elsif p_kind = 'cancel' then update public.bk_reservations set cancel_sent_at = null where id = any(p_ids);
   end if;
   return coalesce(array_length(p_ids, 1), 0);
 end;

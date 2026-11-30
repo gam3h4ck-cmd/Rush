@@ -1,11 +1,12 @@
 // @ts-nocheck
 // =====================================================================
 // BOOK-IN · funzione "bookin" (Supabase Edge Function)
-// Chiamata ogni minuto dal cron del database. Fa quattro cose:
+// Chiamata ogni minuto dal cron del database. Fa cinque cose:
 //   1. avvisa lo staff (notifica push) di ogni nuova prenotazione online
 //   2. manda l'email di conferma dopo la prenotazione (con il file calendario)
 //   3. manda il promemoria il giorno prima, con «Confermo / Annullo»
 //   4. manda, se attivato, l'email del giorno dopo per chiedere una recensione Google
+//   5. avvisa il cliente quando è il ristorante ad annullare la prenotazione
 // Le email partono solo se il locale le ha attivate in Book-in → Impostazioni → Email.
 //
 // Segreti in Supabase → Edge Functions → Secrets:
@@ -143,19 +144,23 @@ const L = {
   fr: { loc: "fr-BE", hi: "Bonjour {n},", pers: "{n} pers.", manage: "Gérer ma réservation", footer: "Réservation gérée avec Book-in",
     confirm: { subj: "Réservation confirmée · {v}", title: "Votre table est réservée", text: "Nous avons bien reçu votre réservation.", note: "Un empêchement ? Annulez en un clic pour libérer la table." },
     reminder: { subj: "Rappel : demain chez {v}", title: "À demain !", text: "Nous vous attendons demain. Pouvez-vous confirmer votre venue ?", yes: "Je confirme ma venue", no: "Annuler la réservation" },
-    review: { subj: "Merci pour votre visite · {v}", title: "Merci d'être venu !", text: "Votre avis nous aide beaucoup. Il ne faut qu'une minute.", btn: "Laisser un avis sur Google" } },
+    review: { subj: "Merci pour votre visite · {v}", title: "Merci d'être venu !", text: "Votre avis nous aide beaucoup. Il ne faut qu'une minute.", btn: "Laisser un avis sur Google" },
+    cancel: { subj: "Réservation annulée · {v}", title: "Votre réservation a été annulée", text: "Nous sommes désolés : le restaurant a dû annuler votre réservation. Pour toute question, contactez-nous.", btn: "Réserver une autre date" } },
   nl: { loc: "nl-BE", hi: "Hallo {n},", pers: "{n} pers.", manage: "Mijn reservering beheren", footer: "Reservering beheerd met Book-in",
     confirm: { subj: "Reservering bevestigd · {v}", title: "Uw tafel is gereserveerd", text: "We hebben uw reservering goed ontvangen.", note: "Verhinderd? Annuleer in één klik zodat de tafel vrijkomt." },
     reminder: { subj: "Herinnering: morgen bij {v}", title: "Tot morgen!", text: "We verwachten u morgen. Kunt u uw komst bevestigen?", yes: "Ik bevestig mijn komst", no: "Reservering annuleren" },
-    review: { subj: "Bedankt voor uw bezoek · {v}", title: "Bedankt voor uw bezoek!", text: "Uw mening helpt ons enorm. Het duurt maar een minuutje.", btn: "Laat een review achter op Google" } },
+    review: { subj: "Bedankt voor uw bezoek · {v}", title: "Bedankt voor uw bezoek!", text: "Uw mening helpt ons enorm. Het duurt maar een minuutje.", btn: "Laat een review achter op Google" },
+    cancel: { subj: "Reservering geannuleerd · {v}", title: "Uw reservering is geannuleerd", text: "Het spijt ons: het restaurant heeft uw reservering moeten annuleren. Vragen? Neem gerust contact met ons op.", btn: "Een andere datum reserveren" } },
   en: { loc: "en-GB", hi: "Hi {n},", pers: "{n} guests", manage: "Manage my booking", footer: "Booking managed with Book-in",
     confirm: { subj: "Booking confirmed · {v}", title: "Your table is booked", text: "We've received your booking.", note: "Can't make it? Cancel in one click so we can free the table." },
     reminder: { subj: "Reminder: tomorrow at {v}", title: "See you tomorrow!", text: "We're looking forward to seeing you tomorrow. Can you confirm you're coming?", yes: "I'm coming", no: "Cancel booking" },
-    review: { subj: "Thanks for your visit · {v}", title: "Thanks for coming!", text: "Your review really helps us. It only takes a minute.", btn: "Leave a Google review" } },
+    review: { subj: "Thanks for your visit · {v}", title: "Thanks for coming!", text: "Your review really helps us. It only takes a minute.", btn: "Leave a Google review" },
+    cancel: { subj: "Booking cancelled · {v}", title: "Your booking has been cancelled", text: "We're sorry: the restaurant had to cancel your booking. If you have any questions, please get in touch.", btn: "Book another date" } },
   it: { loc: "it-IT", hi: "Ciao {n},", pers: "{n} pers.", manage: "Gestisci la prenotazione", footer: "Prenotazione gestita con Book-in",
     confirm: { subj: "Prenotazione confermata · {v}", title: "Il tuo tavolo è prenotato", text: "Abbiamo ricevuto la tua prenotazione.", note: "Hai un imprevisto? Annulla con un clic per liberare il tavolo." },
     reminder: { subj: "Promemoria: domani da {v}", title: "A domani!", text: "Ti aspettiamo domani. Puoi confermare la tua presenza?", yes: "Confermo la presenza", no: "Annulla la prenotazione" },
-    review: { subj: "Grazie della visita · {v}", title: "Grazie di essere venuti!", text: "La tua opinione ci aiuta molto. Basta un minuto.", btn: "Lascia una recensione su Google" } },
+    review: { subj: "Grazie della visita · {v}", title: "Grazie di essere venuti!", text: "La tua opinione ci aiuta molto. Basta un minuto.", btn: "Lascia una recensione su Google" },
+    cancel: { subj: "Prenotazione annullata · {v}", title: "La tua prenotazione è stata annullata", text: "Ci dispiace: il ristorante ha dovuto annullare la tua prenotazione. Per qualsiasi domanda, contattaci.", btn: "Prenota un'altra data" } },
 };
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fill = (s, o) => String(s).replace(/\{(\w)\}/g, (_, k) => (o[k] == null ? "" : o[k]));
@@ -194,6 +199,7 @@ function buildEmail(r) {
   if (r.kind === "confirm") { buttons = btn(manage, t.manage, true); textLinks = [t.manage + ": " + manage]; }
   if (r.kind === "reminder") { buttons = btn(manage + "&a=confirm", k.yes, true) + btn(manage, k.no, false); textLinks = [k.yes + ": " + manage + "&a=confirm", k.no + ": " + manage]; }
   if (r.kind === "review") { buttons = btn(r.review_url, k.btn, true); textLinks = [k.btn + ": " + r.review_url]; }
+  if (r.kind === "cancel") { const again = base + "prenota.html#" + encodeURIComponent(r.slug); buttons = btn(again, k.btn, true); textLinks = [k.btn + ": " + again]; }
   const showDetails = r.kind !== "review";
   const html = '<!doctype html><html><body style="margin:0;background:#eceef1;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#14161b">' +
     '<div style="max-width:520px;margin:0 auto;padding:24px 14px">' +
@@ -265,7 +271,7 @@ async function handle(req) {
   const out = {};
   try { out.push = await runPush(); } catch (e) { out.push = { error: String(e).slice(0, 200) }; }
   if (env("RESEND_API_KEY")) {
-    for (const kind of ["confirm", "reminder", "review"]) {
+    for (const kind of ["confirm", "reminder", "review", "cancel"]) {
       try { out[kind] = await runEmails(kind); } catch (e) { out[kind] = { error: String(e).slice(0, 200) }; }
     }
   } else out.email = "RESEND_API_KEY non impostata: email spente";

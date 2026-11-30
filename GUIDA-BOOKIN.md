@@ -38,6 +38,7 @@ Cosa parte, e quando:
 - Conferma: subito dopo la prenotazione, con il file per il calendario.
 - Promemoria: il giorno prima dalle 10:00, con i pulsanti «Confermo» e «Annullo».
 - Recensione (facoltativa): il giorno dopo la visita dalle 11:00, solo se è attiva e c'è il link Google.
+- Annullamento: solo se è il ristorante ad annullare, dopo 2 minuti (se ci ripensi, non parte). Se annulla il cliente dal link, nessuna email.
 
 ## Staff
 - Impostazioni → Accesso staff → copia il link e aprilo sul tablet o telefono del locale:
