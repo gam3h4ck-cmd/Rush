@@ -324,6 +324,9 @@ textarea.i{min-height:64px;resize:vertical}
 .tg.on{background:var(--s);color:#fff}
 .tg.on::before{content:"✓";font-weight:700;margin-right:4px}
 .tg{display:inline-flex;align-items:center}
+.tag.crown{padding:0 8px;background:linear-gradient(120deg,#ffe066 0%,#fab005 45%,#ffe8a3 55%,#fab005 70%,#f59f00 100%);background-size:220% 100%;color:#5c3c00;box-shadow:0 1px 0 rgba(92,60,0,.15),inset 0 0 0 1px rgba(255,255,255,.35);animation:crownshine 3.5s ease-in-out infinite}
+@keyframes crownshine{0%,60%{background-position:100% 0}100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.tag.crown{animation:none}}
 .modal.wide{width:min(900px,100%)}
 .tline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:10px 12px;margin-top:6px}
 .tline b{font-size:15px}
@@ -489,9 +492,12 @@ const TAG_GROUPS=[
 const TAG_GROUP={};for(const g of TAG_GROUPS)for(const t of g.t)TAG_GROUP[t]=g;
 const TAGS=TAG_GROUPS.flatMap(g=>g.t);
 const IC_AUTO='<svg class="ti" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#fff" fill-opacity=".75"/><path d="M11.3 6.3A3.6 3.6 0 0 0 4.6 6.6M4.7 9.7a3.6 3.6 0 0 0 6.7-.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M11.6 4.2v2.3H9.3M4.4 11.8V9.5h2.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const tagLabel=t=>(t==="Prima visita"?IC_AUTO:"")+esc(t);
-const tagCol=t=>{const g=TAG_GROUP[t];if(!g)return ["#eef0f3","#495057"];return g.k==="alg"?[g.c[1],"#fff"]:[g.c[0],g.c[1]]};
-function tagSpan(t){const c=tagCol(t);return '<span class="tag" style="background:'+c[0]+';color:'+c[1]+'">'+tagLabel(t)+'</span>'}
+const FOUNDER="Fondatore";
+const IC_CROWN='<svg class="ti" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 8l4.5 4 4.5-7 4.5 7L21 8l-2 11H5z" fill="currentColor"/><circle cx="3" cy="7.5" r="1.6" fill="currentColor"/><circle cx="12" cy="4.2" r="1.6" fill="currentColor"/><circle cx="21" cy="7.5" r="1.6" fill="currentColor"/></svg>';
+const tagLabel=t=>t===FOUNDER?IC_CROWN:(t==="Prima visita"?IC_AUTO:"")+esc(t);
+const tagText=t=>t===FOUNDER?"👑":t;
+const tagCol=t=>{if(t===FOUNDER)return ["#ffd43b","#5c3c00"];const g=TAG_GROUP[t];if(!g)return ["#eef0f3","#495057"];return g.k==="alg"?[g.c[1],"#fff"]:[g.c[0],g.c[1]]};
+function tagSpan(t){if(t===FOUNDER)return '<span class="tag crown" role="img" aria-label="Corona">'+tagLabel(t)+'</span>';const c=tagCol(t);return '<span class="tag" style="background:'+c[0]+';color:'+c[1]+'">'+tagLabel(t)+'</span>'}
 function tagPicker(sel,attr){
   return '<div class="tgroups">'+TAG_GROUPS.map(g=>'<div class="tgroup'+(g.n?'':' solo')+'">'+(g.n?'<div class="tgn" style="color:'+g.c[1]+'">'+g.n+'</div>':'')+'<div class="tgc">'+g.t.map(t=>'<button type="button" class="tg'+(sel.includes(t)?" on":"")+'" style="--p:'+g.c[0]+';--s:'+g.c[1]+'" '+attr+'="'+esc(t)+'" aria-pressed="'+sel.includes(t)+'">'+tagLabel(t)+'</button>').join("")+'</div></div>').join("")+'</div>'}
 /* campo tag: solo i tag scelti + "+ Tag" che apre una piccola finestra */
@@ -740,6 +746,7 @@ function autoTags(g,r){
   const out=[],st0=g?S.stats[g.id]||{}:{},seen=new Set();
   const add=t=>{if(!seen.has(t)){seen.add(t);out.push(t)}};
   const all=[...(r?r.tags:[]),...(g?g.tags:[])];
+  if(all.includes(FOUNDER))add(FOUNDER);
   const alg=all.filter(isAlgTag);
   if(alg.length)alg.forEach(add);else if(hasAllergy(r,g))add("Allergia");
   if(all.includes("VIP"))add("VIP");
@@ -1124,7 +1131,7 @@ function printDay(){
   p.innerHTML='<h1>'+esc(S.venue.name)+' · <span style="text-transform:capitalize">'+esc(fmtDay(S.day))+'</span>'+esc(sh)+'</h1><div>'+list.length+' prenotazioni · '+cov+' coperti</div>'+
     (S.dayNote?'<div class="pn"><b>Nota del giorno:</b> '+esc(S.dayNote)+'</div>':'')+
     '<table><thead><tr><th>Ora</th><th>Nome</th><th>Pers.</th><th>Tavolo</th><th>Tag</th><th>Note</th><th>Stato</th></tr></thead><tbody>'+
-    list.map(r=>{const g=S.guests[r.guest_id];return '<tr><td><b>'+hhmm(r.start_min)+'</b></td><td>'+esc(guestName(g))+(g&&g.phone?'<br><small>'+esc(g.phone)+'</small>':'')+'</td><td>'+r.party+'</td><td>'+esc(tableNames(r.table_ids)||"—")+'</td><td>'+esc(autoTags(g,r).map(t=>t.replace("\u0000","")).join(", "))+'</td><td class="'+(hasAllergy(r,g)?"alg":"")+'">'+esc([r.guest_note,g&&g.notes&&hasAllergy(null,g)?g.notes:""].filter(Boolean).join(" · "))+'</td><td>'+esc(STATUS[st(r.status)]||"")+'</td></tr>'}).join("")+
+    list.map(r=>{const g=S.guests[r.guest_id];return '<tr><td><b>'+hhmm(r.start_min)+'</b></td><td>'+esc(guestName(g))+(g&&g.phone?'<br><small>'+esc(g.phone)+'</small>':'')+'</td><td>'+r.party+'</td><td>'+esc(tableNames(r.table_ids)||"—")+'</td><td>'+esc(autoTags(g,r).map(t=>tagText(t.replace("\u0000",""))).join(", "))+'</td><td class="'+(hasAllergy(r,g)?"alg":"")+'">'+esc([r.guest_note,g&&g.notes&&hasAllergy(null,g)?g.notes:""].filter(Boolean).join(" · "))+'</td><td>'+esc(STATUS[st(r.status)]||"")+'</td></tr>'}).join("")+
     '</tbody></table>';
   window.print();
 }
@@ -1133,7 +1140,7 @@ function printDay(){
 function exportGuests(){
   const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
   const head=["Nome","Cognome","Telefono","Email","Visite","No-show","Ultima visita","Compleanno","Tag","Note","Consenso novità"];
-  const rows=Object.values(S.guests).map(g=>{const s0=S.stats[g.id]||{};return [g.first_name,g.last_name,g.phone,g.email,s0.visits||0,s0.no_shows||0,s0.last_visit||"",g.birthday||"",(g.tags||[]).join(", "),g.notes,g.marketing_ok?"sì":""]});
+  const rows=Object.values(S.guests).map(g=>{const s0=S.stats[g.id]||{};return [g.first_name,g.last_name,g.phone,g.email,s0.visits||0,s0.no_shows||0,s0.last_visit||"",g.birthday||"",(g.tags||[]).map(tagText).join(", "),g.notes,g.marketing_ok?"sì":""]});
   const csv="\ufeff"+[head].concat(rows).map(r=>r.map(q).join(";")).join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="clienti-"+S.venue.slug+"-"+today()+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
   toast(rows.length+" clienti esportati");

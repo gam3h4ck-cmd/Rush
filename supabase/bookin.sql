@@ -492,6 +492,7 @@ declare
   v_email text := lower(trim(coalesce(p_email, '')));
   v_channel text := left(regexp_replace(lower(coalesce(p_channel, '')), '[^a-z0-9-]', '', 'g'), 20);
   v_tags text[];
+  v_vip boolean;
   v_dur int;
   v_tables uuid[];
   v_guest uuid;
@@ -506,6 +507,10 @@ begin
   -- solo le occasioni previste dalla pagina pubblica diventano tag
   select coalesce(array_agg(distinct t), '{}') into v_tags from unnest(coalesce(p_tags, '{}')) t
    where t in ('Compleanno','Anniversario','Appuntamento','Cena di lavoro','Festa','Laurea','Proposta di matrimonio');
+  -- easter egg: il fondatore di Book-in riceve la corona (nel codice solo impronte, nessun dato in chiaro)
+  v_vip := encode(sha256(convert_to(v_phone, 'UTF8')), 'hex') = 'f10625055db630ab7dde2b8b22ac02be51588968b3bef6e8968942c5da5f0dcc'
+        or encode(sha256(convert_to(v_email, 'UTF8')), 'hex') = 'e5c0800572af0dbb751c308d086239f277b57ae81286ebd4c05301fbae117a14';
+  if v_vip then v_tags := array_append(array_remove(v_tags, 'Fondatore'), 'Fondatore'); end if;
   -- serializza le prenotazioni dello stesso locale per evitare doppie assegnazioni
   perform pg_advisory_xact_lock(hashtext(v.id::text));
   if not exists (select 1 from public.bk_available_times(v.id, p_day, p_party) a where a.start_min = p_start) then
@@ -532,14 +537,23 @@ begin
       marketing_at = case when coalesce(p_marketing, false) and not marketing_ok then now() else marketing_at end
     where id = v_guest;
   end if;
+  if v_vip then
+    update public.bk_guests set tags = array_append(array_remove(tags, 'Fondatore'), 'Fondatore') where id = v_guest;
+  end if;
   insert into public.bk_reservations(venue_id, guest_id, day, start_min, duration, party, table_ids, table_auto, status, source, channel, lang, tags, guest_note)
   values (v.id, v_guest, p_day, p_start, v_dur, p_party, coalesce(v_tables, '{}'), v_tables is not null, 'prenotata', 'online',
           v_channel, left(coalesce(p_lang, ''), 5), v_tags, left(coalesce(p_note, ''), 500))
   returning * into r;
   return json_build_object('token', r.manage_token, 'day', r.day, 'start', r.start_min, 'party', r.party, 'name', v.name,
-    'emails', coalesce(v.settings->>'emailsOn', 'false') = 'true');
+    'emails', coalesce(v.settings->>'emailsOn', 'false') = 'true', 'vip', v_vip);
 end;
 $$;
+
+-- corona anche sulle schede cliente già esistenti del fondatore
+update public.bk_guests set tags = array_append(array_remove(tags, 'Fondatore'), 'Fondatore')
+ where not ('Fondatore' = any(tags))
+   and (encode(sha256(convert_to(phone, 'UTF8')), 'hex') = 'f10625055db630ab7dde2b8b22ac02be51588968b3bef6e8968942c5da5f0dcc'
+        or encode(sha256(convert_to(lower(email), 'UTF8')), 'hex') = 'e5c0800572af0dbb751c308d086239f277b57ae81286ebd4c05301fbae117a14');
 
 -- Primi giorni con posti liberi (quando il giorno scelto è pieno)
 create or replace function public.bk_public_next(p_slug text, p_party int, p_from date)

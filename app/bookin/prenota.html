@@ -90,6 +90,10 @@ textarea.fld{height:92px;padding:13px 16px;resize:vertical}
 .sk{height:50px;border-radius:16px;background:linear-gradient(90deg,#f0f1f3,#e6e8eb,#f0f1f3);background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+.confetti i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:cf 3s cubic-bezier(.22,.6,.4,1) forwards}
+@keyframes cf{to{transform:translate3d(var(--dx),108vh,0) rotate(var(--r))}}
+.done .crownh{font-size:40px;line-height:1;margin:2px 0 4px}
 :focus-visible{outline:3px solid #3b5bdb;outline-offset:2px}
 @media (max-width:380px){.tiles{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
 </style>
@@ -239,7 +243,7 @@ function render(){
   let h=header(venue.name,venue.address);
   if(st.step==="done"&&st.done){
     const d=st.done,link=manageLink(slug,d.token),cal=icsData(d,venue.name,venue.address,link);
-    h+='<div class="card done" aria-live="polite"><div class="okc">'+ICK+'</div><h2>'+esc(t("ok"))+'</h2>'+
+    h+='<div class="card done" aria-live="polite">'+(d.vip?'<div class="crownh" aria-hidden="true">👑</div><h2>Bentornato'+(st.form.first?', '+esc(st.form.first):'')+'!</h2>':'<div class="okc">'+ICK+'</div><h2>'+esc(t("ok"))+'</h2>')+
       '<div class="det"><b>'+esc(fmtDay(d.day))+' · '+hhmm(d.start)+'</b><span>'+esc(t("pers",{n:d.party}))+(st.form.first?' · '+esc(st.form.first+" "+(st.form.last||"")):'')+'</span></div>'+
       (d.emails&&st.form.email?'<div class="mail">'+esc(t("emailSent"))+'</div>':'')+
       '<a class="btn" href="'+cal.ics+'" download="prenotazione.ics">'+esc(t("addCal"))+'</a>'+
@@ -346,7 +350,21 @@ document.addEventListener("submit",async e=>{
   st.busy=false;
   if(error){st.err=errText(error.message);if(/non disponibile/.test(error.message)){st.step="pick";st.time=null;loadTimes();return}render();return}
   st.done=data;st.step="done";render();window.scrollTo({top:0,behavior:"smooth"});
+  if(data&&data.vip)confetti();
 });
+/* easter egg: coriandoli per Daniele */
+function confetti(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const box=document.createElement("div");box.className="confetti";box.setAttribute("aria-hidden","true");
+  const cols=["#3b5bdb","#fab005","#e64980","#12b886","#7048e8","#fd7e14","#ffd43b"];
+  for(let i=0;i<110;i++){const p=document.createElement("i");
+    p.style.left=(Math.random()*100)+"%";p.style.background=cols[i%cols.length];
+    p.style.animationDelay=(Math.random()*.7)+"s";p.style.animationDuration=(2.2+Math.random()*1.8)+"s";
+    p.style.setProperty("--dx",(Math.random()*200-100)+"px");p.style.setProperty("--r",(Math.random()*900-450)+"deg");
+    if(i%3===0){p.style.borderRadius="50%";p.style.width=p.style.height="9px"}
+    box.appendChild(p)}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),5000);
+}
 window.addEventListener("hashchange",()=>location.reload());
 
 (async()=>{
