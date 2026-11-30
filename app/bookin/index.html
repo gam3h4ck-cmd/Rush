@@ -324,9 +324,7 @@ textarea.i{min-height:64px;resize:vertical}
 .tg.on{background:var(--s);color:#fff}
 .tg.on::before{content:"✓";font-weight:700;margin-right:4px}
 .tg{display:inline-flex;align-items:center}
-.tag.crown{padding:0 8px;background:linear-gradient(120deg,#ffe066 0%,#fab005 45%,#ffe8a3 55%,#fab005 70%,#f59f00 100%);background-size:220% 100%;color:#5c3c00;box-shadow:0 1px 0 rgba(92,60,0,.15),inset 0 0 0 1px rgba(255,255,255,.35);animation:crownshine 3.5s ease-in-out infinite}
-@keyframes crownshine{0%,60%{background-position:100% 0}100%{background-position:0 0}}
-@media (prefers-reduced-motion:reduce){.tag.crown{animation:none}}
+.tag.crown{padding:0 8px;background:#f4ecd8;color:#8c6d1f;box-shadow:inset 0 0 0 1px #e6d8b3}
 .modal.wide{width:min(900px,100%)}
 .tline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:10px 12px;margin-top:6px}
 .tline b{font-size:15px}
@@ -493,10 +491,10 @@ const TAG_GROUP={};for(const g of TAG_GROUPS)for(const t of g.t)TAG_GROUP[t]=g;
 const TAGS=TAG_GROUPS.flatMap(g=>g.t);
 const IC_AUTO='<svg class="ti" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#fff" fill-opacity=".75"/><path d="M11.3 6.3A3.6 3.6 0 0 0 4.6 6.6M4.7 9.7a3.6 3.6 0 0 0 6.7-.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M11.6 4.2v2.3H9.3M4.4 11.8V9.5h2.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const FOUNDER="Fondatore";
-const IC_CROWN='<svg class="ti" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 8l4.5 4 4.5-7 4.5 7L21 8l-2 11H5z" fill="currentColor"/><circle cx="3" cy="7.5" r="1.6" fill="currentColor"/><circle cx="12" cy="4.2" r="1.6" fill="currentColor"/><circle cx="21" cy="7.5" r="1.6" fill="currentColor"/></svg>';
+const IC_CROWN='<svg class="ti" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3.5 8.5l4.2 3.6L12 5.5l4.3 6.6 4.2-3.6-1.6 8.6H5.1z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><rect x="5" y="18.6" width="14" height="1.8" rx=".9" fill="currentColor"/></svg>';
 const tagLabel=t=>t===FOUNDER?IC_CROWN:(t==="Prima visita"?IC_AUTO:"")+esc(t);
 const tagText=t=>t===FOUNDER?"👑":t;
-const tagCol=t=>{if(t===FOUNDER)return ["#ffd43b","#5c3c00"];const g=TAG_GROUP[t];if(!g)return ["#eef0f3","#495057"];return g.k==="alg"?[g.c[1],"#fff"]:[g.c[0],g.c[1]]};
+const tagCol=t=>{if(t===FOUNDER)return ["#f4ecd8","#8c6d1f"];const g=TAG_GROUP[t];if(!g)return ["#eef0f3","#495057"];return g.k==="alg"?[g.c[1],"#fff"]:[g.c[0],g.c[1]]};
 function tagSpan(t){if(t===FOUNDER)return '<span class="tag crown" role="img" aria-label="Corona">'+tagLabel(t)+'</span>';const c=tagCol(t);return '<span class="tag" style="background:'+c[0]+';color:'+c[1]+'">'+tagLabel(t)+'</span>'}
 function tagPicker(sel,attr){
   return '<div class="tgroups">'+TAG_GROUPS.map(g=>'<div class="tgroup'+(g.n?'':' solo')+'">'+(g.n?'<div class="tgn" style="color:'+g.c[1]+'">'+g.n+'</div>':'')+'<div class="tgc">'+g.t.map(t=>'<button type="button" class="tg'+(sel.includes(t)?" on":"")+'" style="--p:'+g.c[0]+';--s:'+g.c[1]+'" '+attr+'="'+esc(t)+'" aria-pressed="'+sel.includes(t)+'">'+tagLabel(t)+'</button>').join("")+'</div></div>').join("")+'</div>'}
