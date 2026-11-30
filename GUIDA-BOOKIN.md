@@ -39,6 +39,8 @@ Cosa parte, e quando:
 - Promemoria: il giorno prima dalle 10:00, con i pulsanti «Confermo» e «Annullo».
 - Recensione (facoltativa): il giorno dopo la visita dalle 11:00, solo se è attiva e c'è il link Google.
 - Annullamento: solo se è il ristorante ad annullare, dopo 2 minuti (se ci ripensi, non parte). Se annulla il cliente dal link, nessuna email.
+- Nella conferma: pulsanti Indicazioni (serve l'indirizzo in Impostazioni), Google Calendar e «Avvisa gli amici» (WhatsApp); emoji dell'occasione nel titolo; richieste del cliente; «Che piacere rivederti, sarà la tua Nª visita» per chi è già venuto; meteo previsto se mancano 7 giorni o meno.
+- Nota nelle email (Impostazioni → 5, facoltativa): una riga del locale, es. «Il tavolo resta riservato 15 minuti». Appare in conferma e promemoria.
 
 ## Staff
 - Impostazioni → Accesso staff → copia il link e aprilo sul tablet o telefono del locale:

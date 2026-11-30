@@ -841,7 +841,15 @@ begin
     'venue', v.name, 'slug', v.slug, 'address', coalesce(v.settings->>'address', ''),
     'phone', coalesce(v.settings->>'phone', ''), 'reply_to', coalesce(v.settings->>'replyTo', ''),
     'accent', coalesce(nullif(v.settings->>'accent', ''), '#3b5bdb'), 'review_url', coalesce(v.settings->>'reviewUrl', ''),
-    'duration', r.duration)), '[]'::json) into v_out
+    'duration', r.duration,
+    -- extra per l'email: occasioni scelte dal cliente, sua nota, visite precedenti, nota del locale, posizione per il meteo
+    'tags', coalesce((select array_agg(t) from unnest(r.tags) t
+                      where t in ('Compleanno','Anniversario','Appuntamento','Cena di lavoro','Festa','Laurea','Proposta di matrimonio')), '{}'),
+    'note', r.guest_note,
+    'visits', (select count(*) from public.bk_reservations x where x.guest_id = r.guest_id and x.id <> r.id
+               and x.status in ('seduta','conto','pagata','finita')),
+    'policy', left(coalesce(v.settings->>'emailNote', ''), 200),
+    'lat', v.settings->>'lat', 'lng', v.settings->>'lng')), '[]'::json) into v_out
   from public.bk_reservations r join public.bk_venues v on v.id = r.venue_id join public.bk_guests g on g.id = r.guest_id
   where r.id = any(v_ids);
   return v_out;
