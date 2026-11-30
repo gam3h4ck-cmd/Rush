@@ -447,6 +447,11 @@ table.gl td:nth-child(3){grid-column:1/-1;grid-row:3;padding-top:4px}table.gl td
 table.gl td:nth-child(4){grid-column:2;grid-row:1;text-align:right;font-size:13px;color:var(--muted)}table.gl td:nth-child(4)::before{content:"Visite "}
 table.gl td:nth-child(5){grid-column:2;grid-row:2;text-align:right;font-size:13px}table.gl td:nth-child(5)::before{content:"No-show ";color:var(--muted);font-weight:400}
 table.gl td:nth-child(6),table.gl td:nth-child(7){display:none}
+table.adm thead{display:none}
+table.adm tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 4px;border-bottom:1px solid var(--line2)}
+table.adm td{padding:0;border:0}table.adm td:nth-child(1),table.adm td:nth-child(2){grid-column:1/-1}table.adm td:nth-child(2){color:var(--muted);font-size:14px}
+table.adm td:nth-child(3),table.adm td:nth-child(4){grid-column:1;font-size:13px}table.adm td:nth-child(3)::before{content:"Creato "}table.adm td:nth-child(4)::before{content:"Prenotazioni 30 gg: "}
+table.adm td:nth-child(5){display:none}table.adm td:nth-child(6){grid-column:2;grid-row:3/5;align-self:center}
 /* impostazioni: interruttori con testo lungo, orari e durate su una riga */
 .swrow .btn{flex:1 1 100%;white-space:normal;height:auto;min-height:44px;padding:10px 16px;justify-content:space-between;text-align:left;line-height:1.3}
 .shrow{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;padding:12px!important}
@@ -631,7 +636,7 @@ async function saveRes(id,patch,quiet){
 function deviceName(){const u=navigator.userAgent;const n=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?"iPad":/iPhone/.test(u)?"iPhone":/Android/.test(u)?"Android":/Macintosh/.test(u)?"Mac":/Windows/.test(u)?"PC":"Dispositivo";
   return n+" · "+new Date().toLocaleDateString("it-IT",{day:"numeric",month:"short"})}
 function renderMsg(title,text,btn){$("#root").innerHTML='<div class="login"><div class="page"><h1>'+esc(title)+'</h1><p class="muted">'+esc(text)+'</p>'+(btn||'')+'</div></div>'}
-async function loadRole(){const {data}=await sb.rpc("bk_is_venue_admin",{p_venue:S.venue.id});S.isAdmin=data===true}
+async function loadRole(){const [{data},p]=await Promise.all([sb.rpc("bk_is_venue_admin",{p_venue:S.venue.id}),S.user.is_anonymous?Promise.resolve({data:false}):sb.rpc("bk_is_platform_admin").then(x=>x,()=>({data:false}))]);S.isAdmin=data===true;S.platform=p&&p.data===true}
 let LIVE=null,liveT=null;
 function subscribeLive(){
   if((window.RUSH_CONFIG||{}).realtime===false||!sb.channel||!S.venue)return;
@@ -693,7 +698,9 @@ function renderSetup(){
 
 /* ---------- struttura ---------- */
 async function route(){const h=(location.hash||"#oggi").slice(1);S.page={elenco:"guests",clienti:"guests",sala:"floor",impostazioni:"settings",statistiche:"stats"}[h]||"today";
+  if(h==="admin"&&S.platform)S.page="admin";
   if(!S.isAdmin&&(S.page==="settings"||S.page==="stats"))S.page="today";
+  if(S.page==="admin"){const {data,error}=await sb.rpc("bk_admin_overview");S.adm=error?null:data}
   if(S.page==="stats")await loadStatMonth();
   if(S.page==="guests"){const {data}=await sb.from("bk_guests").select("*").eq("venue_id",S.venue.id);(data||[]).forEach(x=>S.guests[x.id]=x);await loadStats()}
   if(S.page==="today"||S.page==="floor")await loadDay();
@@ -715,7 +722,7 @@ function shell(content){
     (S.isAdmin?'<a class="icb'+(P==="stats"?" on":"")+'" href="#statistiche" title="Statistiche" aria-label="Statistiche">'+IC.chart+'</a>'+
     '<a class="icb'+(P==="settings"?" on":"")+'" href="#impostazioni" title="Impostazioni" aria-label="Impostazioni">'+IC.gear+'</a>':'')+
     '<div style="position:relative"><button class="avatar" data-act="menu" aria-label="Account">'+esc(ini)+'</button><div id="menu"></div></div>'+
-  '</header><main class="main">'+content+'</main></div>';
+  '</header><main class="main">'+(S.venue.active===false?'<div class="warn" style="margin:0 0 12px">Locale sospeso: la pagina di prenotazione e le email ai clienti sono ferme. Per riattivarlo contatta Book-in.</div>':'')+content+'</main></div>';
 }
 function render(){
   if(!S.venue)return;
@@ -725,6 +732,7 @@ function render(){
   else if(S.page==="floor")h=floorPage();
   else if(S.page==="guests")h=guestsPage();
   else if(S.page==="stats")h=statsPage();
+  else if(S.page==="admin")h=adminPage();
   else h=settingsPage();
   $("#root").innerHTML=shell(h);
   window.scrollTo(0,sy);
@@ -1077,6 +1085,22 @@ function afterFloor(edit){
   if(edit)fl.querySelectorAll("[data-etable]").forEach(el=>el.addEventListener("pointerdown",editDrag));
 }
 
+/* ---------- TUTTI I LOCALI (solo per chi gestisce Book-in) ---------- */
+function adminPage(){
+  const A=S.adm;if(!A)return '<div class="page"><p class="help">Non è stato possibile caricare i locali.</p></div>';
+  const d=x=>x?new Date(x).toLocaleDateString("it-IT",{day:"numeric",month:"short",year:"2-digit"}):"—";
+  const V=A.venues||[],act=V.filter(v=>v.active).length;
+  return '<div class="page"><h2 style="margin:0 0 4px">Tutti i locali <span class="muted" style="font-weight:400">'+V.length+'</span></h2><p class="help">'+act+' attivi. Un locale sospeso non riceve prenotazioni online e non manda email; il titolare può ancora entrare.</p>'+
+    '<table class="list adm"><thead><tr><th>Locale</th><th>Titolare</th><th>Creato</th><th>Prenotazioni 30 gg</th><th>Ultima prenotazione</th><th>Stato</th></tr></thead><tbody>'+
+    (V.length?V.map(v=>'<tr><td><b style="font-weight:600">'+esc(v.name)+'</b><div class="muted" style="font-size:13px"><a href="'+esc(appBase()+"prenota.html#"+v.slug)+'" target="_blank" rel="noopener">'+esc(v.slug)+'</a> · '+v.tables+' tavoli'+(v.emails?' · email attive':'')+'</div></td>'+
+      '<td>'+esc(v.owner||"—")+'</td><td class="muted">'+d(v.created_at)+'</td><td>'+v.res30+(v.online30?' <span class="muted">('+v.online30+' online)</span>':'')+'</td><td class="muted">'+d(v.last_res)+'</td>'+
+      '<td><button class="btn small'+(v.active?'':' danger')+'" data-act="adm-active" data-id="'+v.id+'" data-on="'+(v.active?0:1)+'">'+(v.active?'Attivo · sospendi':'Sospeso · riattiva')+'</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">Nessun locale</td></tr>')+
+    '</tbody></table>'+
+    ((A.accounts||[]).length?'<h3 style="margin:26px 0 6px">Account senza locale <span class="muted" style="font-weight:400">'+A.accounts.length+'</span></h3><p class="help">Si sono iscritti ma non hanno ancora creato il locale (qui compaiono anche gli account di Rush).</p>'+
+      '<table class="list"><tbody>'+A.accounts.map(u=>'<tr><td>'+esc(u.email)+'</td><td class="muted">iscritto il '+d(u.created_at)+'</td><td class="muted">ultimo accesso '+d(u.last_sign_in_at)+'</td></tr>').join("")+'</tbody></table>':'')+
+  '</div>';
+}
+
 /* ---------- CLIENTI ---------- */
 function guestsPage(){
   const q=S.gq.trim().toLowerCase(),d=q.replace(/\D/g,"");
@@ -1381,7 +1405,7 @@ document.addEventListener("click",async e=>{
   if(!a)return;
   const act=a.dataset.act;
   if(act.startsWith("login-")){e.preventDefault();if(act==="login-reset"){const em=prompt("La tua email:");if(em){await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});alert("Se l'email esiste, riceverai un link per cambiare la password.")}return}renderLogin(act==="login-up"?"up":"in");return}
-  if(act==="menu"){$("#menu").innerHTML='<div class="menu"><div class="muted" style="padding:8px 12px;font-size:13px">'+esc(S.user.is_anonymous?"Dispositivo dello staff":(S.user.email||""))+'</div>'+(S.isAdmin?'<a href="#impostazioni">Impostazioni</a>':'')+'<button data-act="logout">Esci</button></div>';return}
+  if(act==="menu"){$("#menu").innerHTML='<div class="menu"><div class="muted" style="padding:8px 12px;font-size:13px">'+esc(S.user.is_anonymous?"Dispositivo dello staff":(S.user.email||""))+'</div>'+(S.isAdmin?'<a href="#impostazioni">Impostazioni</a>':'')+(S.platform?'<a href="#admin">Tutti i locali</a>':'')+'<button data-act="logout">Esci</button></div>';return}
   if(act==="logout"){e.preventDefault();await sb.auth.signOut();location.hash="";S.venue=null;renderLogin();return}
   if(act==="prev"||act==="next"||act==="today"){const step=S.mode==="week"&&S.page==="today"?7:1;S.day=act==="today"?today():addDays(S.day,act==="prev"?-step:step);S._scrolled=false;S.floorT=null;await loadDay();render();return}
   if(act==="new-res"){openRes(null,{});return}
@@ -1422,6 +1446,8 @@ document.addEventListener("click",async e=>{
   if(act==="emails-toggle"){const on=!set().emailsOn;await saveVenue({settings:{...set(),emailsOn:on,emailsOnSince:on?new Date().toISOString():set().emailsOnSince||null}});render();return}
   if(act==="rem-toggle"){await saveSetting("remindersOn",set().remindersOn===false);render();return}
   if(act==="review-toggle"){const on=!set().reviewOn;if(on&&!/^https:\/\//.test(set().reviewUrl||"")){toast("Prima incolla il link per le recensioni Google");return}await saveSetting("reviewOn",on);render();return}
+  if(act==="adm-active"){const on=a.dataset.on==="1";if(!on&&!confirm("Sospendere questo locale? La pagina di prenotazione e le email si fermano finché non lo riattivi."))return;
+    const {error}=await sb.rpc("bk_admin_set_active",{p_venue:a.dataset.id,p_active:on});toast(error?"Non riuscito":on?"Locale riattivato":"Locale sospeso");route();return}
   if(act==="push-on"){await pushEnable();return}
   if(act==="push-off"){await pushDisable();return}
   if(act==="copy-link"){try{await navigator.clipboard.writeText(pubLink());toast("Link per i clienti copiato")}catch(err){prompt("Link per i clienti:",pubLink())}return}

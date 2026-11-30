@@ -1,12 +1,13 @@
 // @ts-nocheck
 // =====================================================================
 // BOOK-IN · funzione "bookin" (Supabase Edge Function)
-// Chiamata ogni minuto dal cron del database. Fa cinque cose:
+// Chiamata ogni minuto dal cron del database. Fa sei cose:
 //   1. avvisa lo staff (notifica push) di ogni nuova prenotazione online
 //   2. manda l'email di conferma dopo la prenotazione (con il file calendario)
 //   3. manda il promemoria il giorno prima, con «Confermo / Annullo»
 //   4. manda, se attivato, l'email del giorno dopo per chiedere una recensione Google
 //   5. avvisa il cliente quando è il ristorante ad annullare la prenotazione
+//   6. avvisa chi gestisce Book-in quando si iscrive un locale nuovo
 // Le email partono solo se il locale le ha attivate in Book-in → Impostazioni → Email.
 //
 // Segreti in Supabase → Edge Functions → Secrets:
@@ -309,6 +310,32 @@ async function sendEmail(r) {
 }
 
 // ---------- lavori ----------
+// avviso a chi gestisce Book-in: un locale nuovo si è iscritto
+async function runNewVenues() {
+  const rows = (await rpc("bk_job_new_venues", {})) || [];
+  const base = (env("BOOKIN_URL") || "https://bookin.larouge.be/bookin/").replace(/\/?$/, "/");
+  let sent = 0;
+  for (const v of rows) {
+    const when = new Intl.DateTimeFormat("it-IT", { dateStyle: "full", timeStyle: "short", timeZone: "Europe/Brussels" }).format(new Date(v.created_at));
+    const page = base + "prenota.html#" + encodeURIComponent(v.slug), admin = base + "#admin";
+    const html = '<div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#14161b;max-width:520px;margin:0 auto;padding:24px 14px">' +
+      '<h1 style="font-size:22px;margin:0 0 12px">Nuovo locale su Book-in</h1>' +
+      '<p style="font-size:16px;line-height:1.5;margin:0 0 6px"><b>' + esc(v.name) + "</b></p>" +
+      '<p style="font-size:15px;line-height:1.6;margin:0 0 16px;color:#5c636b">Titolare: ' + esc(v.owner || "—") + "<br>Creato: " + esc(when) + "<br>Pagina: " + esc(page) + "</p>" +
+      '<a href="' + esc(admin) + '" style="display:inline-block;padding:13px 20px;border-radius:12px;background:#14161b;color:#fff;font-weight:700;text-decoration:none">Vedi tutti i locali</a></div>';
+    const text = "Nuovo locale su Book-in\n\n" + v.name + "\nTitolare: " + (v.owner || "—") + "\nCreato: " + when + "\nPagina: " + page + "\n\nTutti i locali: " + admin;
+    try {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + env("RESEND_API_KEY"), "Content-Type": "application/json", "Idempotency-Key": "venue-" + v.id },
+        body: JSON.stringify({ from: env("BOOKIN_FROM") || "Book-in <onboarding@resend.dev>", to: [v.to], subject: "Nuovo locale su Book-in: " + v.name, html, text }),
+      });
+      if (!res.ok) throw new Error("resend " + res.status);
+      sent++;
+    } catch (e) { console.error("email nuovo locale", v.id, String(e)); }
+  }
+  return { sent };
+}
 async function runPush() {
   const msgs = (await rpc("bk_job_push", {})) || [];
   if (!msgs.length) return { sent: 0 };
@@ -343,6 +370,7 @@ async function handle(req) {
     for (const kind of ["confirm", "reminder", "review", "cancel"]) {
       try { out[kind] = await runEmails(kind); } catch (e) { out[kind] = { error: String(e).slice(0, 200) }; }
     }
+    try { out.venues = await runNewVenues(); } catch (e) { out.venues = { error: String(e).slice(0, 200) }; }
   } else out.email = "RESEND_API_KEY non impostata: email spente";
   return json(out);
 }

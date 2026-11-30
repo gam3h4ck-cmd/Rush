@@ -932,3 +932,97 @@ grant execute on function public.bk_job_email_claim(text, int) to service_role;
 grant execute on function public.bk_job_email_unclaim(text, uuid[]) to service_role;
 grant execute on function public.bk_public_manage(uuid) to anon, authenticated;
 grant execute on function public.bk_public_cancel(uuid) to anon, authenticated;
+
+-- ---------- Controllo della piattaforma (solo per chi gestisce Book-in) ----------
+-- Chi gestisce Book-in vede tutti i locali nella pagina «Tutti i locali» e riceve un'email per ogni locale nuovo.
+-- Si imposta una volta dal SQL Editor (i dati personali non stanno in questo file):
+--   insert into public.bk_platform_admins(user_id) select id from auth.users where email = '<tua email>';
+--   insert into public.bk_platform(key, value) values ('admin_email', '<tua email>') on conflict (key) do update set value = excluded.value;
+create table if not exists public.bk_platform_admins (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+create table if not exists public.bk_platform (
+  key   text primary key,
+  value text not null default ''
+);
+alter table public.bk_platform_admins enable row level security;
+alter table public.bk_platform enable row level security;
+revoke all on public.bk_platform_admins from anon, authenticated;
+revoke all on public.bk_platform from anon, authenticated;
+alter table public.bk_venues add column if not exists notified_at timestamptz;
+-- avvisi solo per i locali creati da adesso in poi
+insert into public.bk_platform(key, value) values ('notify_since', now()::text) on conflict (key) do nothing;
+
+create or replace function public.bk_is_platform_admin()
+returns boolean language sql stable security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.bk_platform_admins where user_id = auth.uid());
+$$;
+
+-- tutti i locali (con titolare e attività) e gli account che non hanno ancora creato un locale
+create or replace function public.bk_admin_overview()
+returns json language plpgsql stable security definer
+set search_path = public
+as $$
+begin
+  if not public.bk_is_platform_admin() then raise exception 'non autorizzato'; end if;
+  return json_build_object(
+    'venues', coalesce((select json_agg(x order by x.created_at desc) from (
+      select v.id, v.name, v.slug, v.active, v.created_at,
+        (select string_agg(u.email, ', ') from public.org_admins a join auth.users u on u.id = a.user_id where a.org_id = v.org_id) as owner,
+        (select count(*) from public.bk_tables t where t.venue_id = v.id) as tables,
+        (select count(*) from public.bk_reservations r where r.venue_id = v.id and r.created_at > now() - interval '30 days') as res30,
+        (select count(*) from public.bk_reservations r where r.venue_id = v.id and r.source = 'online' and r.created_at > now() - interval '30 days') as online30,
+        (select max(r.created_at) from public.bk_reservations r where r.venue_id = v.id) as last_res,
+        coalesce(v.settings->>'emailsOn', 'false') = 'true' as emails
+      from public.bk_venues v) x), '[]'::json),
+    'accounts', coalesce((select json_agg(y order by y.created_at desc) from (
+      select u.email, u.created_at, u.last_sign_in_at from auth.users u
+      where not coalesce(u.is_anonymous, false) and coalesce(u.email, '') <> ''
+        and not exists (select 1 from public.org_admins a join public.bk_venues v on v.org_id = a.org_id where a.user_id = u.id)
+      ) y), '[]'::json));
+end;
+$$;
+
+-- sospendere / riattivare un locale: da sospeso la pagina di prenotazione e le email si fermano
+create or replace function public.bk_admin_set_active(p_venue uuid, p_active boolean)
+returns boolean language plpgsql volatile security definer
+set search_path = public
+as $$
+begin
+  if not public.bk_is_platform_admin() then raise exception 'non autorizzato'; end if;
+  update public.bk_venues set active = p_active where id = p_venue;
+  return found;
+end;
+$$;
+
+-- per il cron: locali nuovi da segnalare a chi gestisce Book-in (ognuno una volta sola)
+create or replace function public.bk_job_new_venues()
+returns json language plpgsql volatile security definer
+set search_path = public
+as $$
+declare v_to text; v_since timestamptz; v_ids uuid[]; v_out json;
+begin
+  v_to := (select value from public.bk_platform where key = 'admin_email');
+  if coalesce(v_to, '') = '' then return '[]'::json; end if;
+  v_since := coalesce(nullif((select value from public.bk_platform where key = 'notify_since'), '')::timestamptz, now());
+  select array_agg(id) into v_ids from (
+    select id from public.bk_venues where notified_at is null and created_at >= v_since
+    order by created_at limit 20 for update skip locked) q;
+  if v_ids is null then return '[]'::json; end if;
+  update public.bk_venues set notified_at = now() where id = any(v_ids);
+  select coalesce(json_agg(json_build_object('id', v.id, 'name', v.name, 'slug', v.slug, 'created_at', v.created_at, 'to', v_to,
+    'owner', (select string_agg(u.email, ', ') from public.org_admins a join auth.users u on u.id = a.user_id where a.org_id = v.org_id))), '[]'::json)
+    into v_out from public.bk_venues v where v.id = any(v_ids);
+  return v_out;
+end;
+$$;
+
+revoke execute on function public.bk_admin_overview() from public, anon;
+revoke execute on function public.bk_admin_set_active(uuid, boolean) from public, anon;
+revoke execute on function public.bk_job_new_venues() from public, anon, authenticated;
+grant execute on function public.bk_is_platform_admin() to authenticated;
+grant execute on function public.bk_admin_overview() to authenticated;
+grant execute on function public.bk_admin_set_active(uuid, boolean) to authenticated;
+grant execute on function public.bk_job_new_venues() to service_role;
