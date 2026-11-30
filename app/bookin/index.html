@@ -345,10 +345,11 @@ textarea.i{min-height:64px;resize:vertical}
 .toast{pointer-events:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:13px 22px;border-radius:999px;z-index:80;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 /* sala */
 .floor{position:relative;background:var(--panel);border-radius:18px;overflow:hidden;background-image:radial-gradient(#dadde2 1px,transparent 1px);background-size:22px 22px}
-.tbl{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid #cfd4da;background:#fff;border-radius:16px;font-size:12px;text-align:center;line-height:1.2;cursor:pointer;user-select:none;padding:2px;overflow:hidden}
+.flwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:18px;min-width:0}
+.tbl{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid #cfd4da;background:#fff;border-radius:16px;font-size:calc(12px*var(--fk,1));text-align:center;line-height:1.2;cursor:pointer;user-select:none;padding:2px;overflow:hidden}
 .tbl.round{border-radius:50%}
-.tbl .tn{font-weight:700;font-size:14px}
-.tbl .ts{color:var(--muted);font-size:11.5px}
+.tbl .tn{font-weight:700;font-size:calc(14px*var(--fk,1))}
+.tbl .ts{color:var(--muted);font-size:calc(11.5px*var(--fk,1))}
 .tbl.busy{background:var(--bg2);border-color:var(--bd);color:var(--tx)}.tbl.busy .ts{color:inherit}
 .tbl.soon{border-style:dashed;border-color:#8b9be8}
 .tbl.sel{box-shadow:0 0 0 3px var(--ink)}
@@ -426,6 +427,32 @@ textarea.i{min-height:64px;resize:vertical}
 .daterow #day-pick{flex:1;min-width:0}.daterow [data-act=new-res]{flex:1;justify-content:center}.hm{display:none}
 .shchips{flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none}.shchips::-webkit-scrollbar{display:none}
 .shchips .chip{height:36px;padding:0 11px;font-size:14px;gap:6px;flex:none}.shchips .chip .n{min-width:20px;height:20px;font-size:11px}
+.rel{white-space:normal;font-size:11px;line-height:1.2}
+/* finestre: i pulsanti vanno a capo, Salva sempre visibile */
+.modal .mf{flex-wrap:wrap;gap:6px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.modal .mf .btn{height:42px;padding:0 14px}
+.modal .mf .spacer{flex:0 0 100%;height:0}
+.modal .mf .btn.dark{flex:1;justify-content:center}
+.modal .mf #m-mapsel{flex:0 0 100%!important}
+.modal .mb{padding:0 16px 14px}.modal .mh{padding:16px 16px 6px}
+.modal table.list td{padding:9px 6px;font-size:14px;white-space:nowrap}
+/* clienti: una scheda per cliente */
+#g-q{order:9;flex:0 0 100%!important;max-width:none!important}
+table.gl thead{display:none}
+table.gl tr.click{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;padding:12px 4px;border-bottom:1px solid var(--line2)}
+table.gl td{padding:0;border:0}
+table.gl td:nth-child(1){grid-column:1;grid-row:1}
+table.gl td:nth-child(2){grid-column:1;grid-row:2;color:var(--muted);font-size:14px}
+table.gl td:nth-child(3){grid-column:1/-1;grid-row:3;padding-top:4px}table.gl td:nth-child(3):empty{display:none}
+table.gl td:nth-child(4){grid-column:2;grid-row:1;text-align:right;font-size:13px;color:var(--muted)}table.gl td:nth-child(4)::before{content:"Visite "}
+table.gl td:nth-child(5){grid-column:2;grid-row:2;text-align:right;font-size:13px}table.gl td:nth-child(5)::before{content:"No-show ";color:var(--muted);font-weight:400}
+table.gl td:nth-child(6),table.gl td:nth-child(7){display:none}
+/* impostazioni: interruttori con testo lungo, orari e durate su una riga */
+.swrow .btn{flex:1 1 100%;white-space:normal;height:auto;min-height:44px;padding:10px 16px;justify-content:space-between;text-align:left;line-height:1.3}
+.shrow{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;padding:12px!important}
+.shrow>*{min-width:0!important}.shrow [data-sh=name]{grid-column:1/-1;max-width:none!important}.shrow .days7{grid-column:1/-1}
+.shrow select{max-width:none!important}.shrow [data-act=shift-del]{grid-column:1/-1;justify-self:start}
+.durrow{flex-wrap:nowrap;gap:5px}.durrow>*{min-width:0!important}.durrow>span{font-size:14.5px}.durrow input{max-width:54px!important;padding-left:4px!important;padding-right:4px!important;text-align:center}.durrow select{flex:1;max-width:none!important;padding-left:10px!important;padding-right:4px!important}.durrow .btn{padding:0 6px!important;flex:none}
 }
 @media print{
   body{background:#fff!important}
@@ -993,7 +1020,7 @@ function floorPage(){
   const isT=S.day===today();
   return kpiBar()+dateRow()+setupCard()+dayNoteBar()+'<div class="page">'+(S.tables.length?
     '<div class="flhead">'+(isT?'<b>Adesso</b><span class="muted">'+hhmm(nowMin())+'</span>':'<b style="text-transform:capitalize">'+esc(fmtDay(S.day))+'</b>')+'<span class="spacer"></span><span class="muted" style="font-size:13px">Tocca un tavolo per vedere le sue prenotazioni</span></div>'+
-    '<div class="floor" id="floor"></div>'+
+    '<div class="flwrap"><div class="floor" id="floor"></div></div>'+
     '<div class="flleg">'+(isT?'<span><i class="lgd seat"></i>Seduti adesso</span><span><i class="lgd soon"></i>Arrivano entro 30 min</span>':'')+'<span><i class="lgd book"></i>Prenotato</span><span><i class="lgd free"></i>Libero</span></div>'
     :'<p class="help">Nessun tavolo: aggiungili in Impostazioni.</p>')+'</div>';
 }
@@ -1028,7 +1055,10 @@ function openTable(id){
 function afterFloor(edit){
   const fl=$("#floor");if(!fl)return;
   let box=floorBox();if(!edit){let w=360,h=160;S.tables.forEach(t=>{w=Math.max(w,+t.x+ +t.w+30);h=Math.max(h,+t.y+ +t.h+30)});box={w,h}}
-  const W=fl.clientWidth||900,k=Math.min(edit?1.5:2.2,W/box.w);fl.style.height=(box.h*k)+"px";
+  const wrap=fl.parentElement&&fl.parentElement.classList.contains("flwrap")?fl.parentElement:fl;
+  const W=wrap.clientWidth||900;let k=Math.min(edit?1.5:2.2,W/box.w);
+  if(W<700)k=Math.max(k,edit?.8:.85); /* sul telefono i tavoli restano leggibili: la sala scorre di lato */
+  fl.style.width=box.w*k>W+1?Math.ceil(box.w*k)+"px":"";fl.style.height=(box.h*k)+"px";fl.style.setProperty("--fk",Math.max(.8,Math.min(1,k)));
   const isT=S.day===today(),nowM=nowMin();let h="";
   const list=edit?S.tables.filter(t=>!S.areas.length||(t.area_id||null)===(S.editArea||null)):S.tables;
   list.forEach(t=>{
@@ -1053,7 +1083,7 @@ function guestsPage(){
   const list=Object.values(S.guests).filter(g=>!q||guestName(g).toLowerCase().includes(q)||(d.length>=3&&g.phone.replace(/\D/g,"").includes(d))||g.email.toLowerCase().includes(q)||g.tags.some(t=>t.toLowerCase()===q))
     .sort((a,b)=>((S.stats[b.id]||{}).visits||0)-((S.stats[a.id]||{}).visits||0)||guestName(a).localeCompare(guestName(b)));
   return '<div class="page"><div class="row" style="margin-bottom:14px;align-items:center"><h2 style="flex:none">Clienti <span class="muted" style="font-weight:400">'+Object.keys(S.guests).length+'</span></h2><input class="i" id="g-q" placeholder="Cerca nome, telefono o tag (es. VIP)" value="'+esc(S.gq)+'" style="max-width:380px"><span class="spacer"></span>'+(S.isAdmin?'<button class="btn" data-act="g-export" style="flex:none">Esporta CSV</button>':'')+'<button class="btn dark" data-act="g-new" style="flex:none">+ Cliente</button></div>'+
-    '<table class="list"><thead><tr><th>Nome</th><th>Telefono</th><th>Tag</th><th>Visite</th><th>No-show</th><th>Ultima visita</th><th>Prossima</th></tr></thead><tbody>'+
+    '<table class="list gl"><thead><tr><th>Nome</th><th>Telefono</th><th>Tag</th><th>Visite</th><th>No-show</th><th>Ultima visita</th><th>Prossima</th></tr></thead><tbody>'+
     (list.length?list.slice(0,300).map(g=>{const s=S.stats[g.id]||{};return '<tr class="click" data-guest="'+g.id+'"><td><b style="font-weight:600">'+esc(guestName(g))+'</b></td><td>'+esc(g.phone)+'</td><td>'+tagsHtml(g,null)+'</td><td>'+(s.visits||0)+'</td><td'+(s.no_shows?' style="color:#a3203f;font-weight:600"':'')+'>'+(s.no_shows||0)+'</td><td class="muted">'+(s.last_visit?fmtShort(s.last_visit):"—")+'</td><td>'+(s.next_visit?fmtShort(s.next_visit):"—")+'</td></tr>'}).join(""):'<tr><td colspan="7" class="empty">Nessun cliente'+(q?" trovato":"")+'</td></tr>')+'</tbody></table></div>';
 }
 async function openGuest(id){
@@ -1215,7 +1245,7 @@ function settingsPage(){
     '<div class="row" style="align-items:center;margin-bottom:12px">'+(S.areas.length>1?'<div class="chips" style="flex:none">'+S.areas.map(a=>'<button class="chip sm'+(a.id===S.editArea?" on":"")+'" data-area="'+a.id+'">'+esc(a.name)+'</button>').join("")+'</div>':'')+
     '<button class="btn small" data-act="area-add" style="flex:none">+ Zona (es. terrazza)</button>'+(S.areas.length>1?'<button class="btn small ghost" data-act="area-ren" style="flex:none">Rinomina</button><button class="btn small ghost danger" data-act="area-del" style="flex:none">Elimina zona</button>':'')+
     '<span class="spacer"></span><button class="btn dark small" data-act="table-add" style="flex:none">+ Tavolo</button></div>'+
-    '<div class="ed"><div class="floor" id="floor" style="min-height:360px;background-color:#fff"></div><div>'+
+    '<div class="ed"><div class="flwrap"><div class="floor" id="floor" style="min-height:360px;background-color:#fff"></div></div><div>'+
     (sel?'<div class="box" style="padding:16px"><h3 style="font-size:17px">Tavolo '+esc(sel.name)+'</h3>'+
       '<div class="row"><div><label class="f">Nome</label><input class="i" data-t="name" maxlength="12" value="'+esc(sel.name)+'"></div><div><label class="f">Posti</label><input class="i" type="number" min="1" max="50" data-t="max_seats" value="'+sel.max_seats+'"></div></div>'+
       '<label class="f">Forma</label><div class="tchips">'+[["square","Quadrato"],["rect","Lungo"],["round","Rotondo"]].map(([c,n])=>'<button class="tchip'+(sel.shape===c?" on":"")+'" data-tshape="'+c+'">'+n+'</button>').join("")+'</div>'+
@@ -1225,12 +1255,12 @@ function settingsPage(){
       :'<p class="muted" style="padding:6px 4px">Clicca un tavolo per cambiarne nome, posti e forma.</p>')+'</div></div></div>';
   // 2. orari
   h+='<div class="sec"><h3>2 · Orari</h3><p class="help">Primo e ultimo orario in cui si può prenotare.</p>'+
-    S.shifts.map(sh=>'<div class="row" data-shiftrow="'+sh.id+'" style="align-items:center;margin-bottom:10px;background:#fff;border-radius:14px;padding:10px 12px"><input class="i" data-sh="name" value="'+esc(sh.name)+'" style="max-width:130px"><div class="days7" style="flex:none">'+DOW.map((d,i)=>'<label title="'+["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"][i]+'"><input type="checkbox" data-shday="'+(i+1)+'"'+(sh.days.includes(i+1)?" checked":"")+'>'+d+'</label>').join("")+'</div>'+
+    S.shifts.map(sh=>'<div class="row shrow" data-shiftrow="'+sh.id+'" style="align-items:center;margin-bottom:10px;background:#fff;border-radius:14px;padding:10px 12px"><input class="i" data-sh="name" value="'+esc(sh.name)+'" style="max-width:130px"><div class="days7" style="flex:none">'+DOW.map((d,i)=>'<label title="'+["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"][i]+'"><input type="checkbox" data-shday="'+(i+1)+'"'+(sh.days.includes(i+1)?" checked":"")+'>'+d+'</label>').join("")+'</div>'+
       '<span class="muted" style="flex:none">dalle</span><select class="i" data-sh="first_min" style="max-width:100px">'+timeOptions(sh.first_min)+'</select><span class="muted" style="flex:none">alle</span><select class="i" data-sh="last_min" style="max-width:100px">'+timeOptions(sh.last_min)+'</select><button class="btn small ghost danger" data-act="shift-del" data-id="'+sh.id+'" style="flex:none">Elimina</button></div>').join("")+
     '<button class="btn small" data-act="shift-add">+ Orario</button></div>';
   // 3. durata e online
   h+='<div class="sec"><h3>3 · Durata del tavolo</h3><p class="help">Quanto resta seduto un gruppo.</p>'+
-    durs.map(([k,d],i)=>'<div class="row" style="align-items:center;margin-bottom:8px;max-width:520px"><span style="flex:none">fino a</span><input class="i" type="number" min="1" max="80" data-dk="'+i+'" value="'+k+'" style="max-width:76px"><span style="flex:none">persone</span><select class="i" data-dd="'+i+'" style="max-width:120px">'+durOptions(d)+'</select><button class="btn small ghost" data-act="dur-del" data-i="'+i+'" style="flex:none" aria-label="Rimuovi">✕</button></div>').join("")+
+    durs.map(([k,d],i)=>'<div class="row durrow" style="align-items:center;margin-bottom:8px;max-width:520px"><span style="flex:none">fino a</span><input class="i" type="number" min="1" max="80" data-dk="'+i+'" value="'+k+'" style="max-width:76px"><span style="flex:none">persone</span><select class="i" data-dd="'+i+'" style="max-width:120px">'+durOptions(d)+'</select><button class="btn small ghost" data-act="dur-del" data-i="'+i+'" style="flex:none" aria-label="Rimuovi">✕</button></div>').join("")+
     '<button class="btn small" data-act="dur-add">+ Aggiungi</button></div>';
   h+='<div class="sec"><h3>4 · Pagina per i clienti</h3><p class="help">Metti questo link su Instagram, Google Maps e sul sito.</p>'+
     '<button class="btn onday'+(set().onlineOpen!==false?"":" off")+'" data-act="online-toggle" role="switch" aria-checked="'+(set().onlineOpen!==false)+'" style="margin-bottom:12px">'+(set().onlineOpen!==false?"Prenotazioni online aperte":"Prenotazioni online chiuse (tutti i giorni)")+'<span class="sw sm'+(set().onlineOpen!==false?" on":"")+'"><i></i></span></button>'+
@@ -1246,7 +1276,7 @@ function settingsPage(){
       '<div class="mbx"><b style="font-size:14px">Foto di copertina</b><div id="media-cover"><div class="ph">…</div></div><div class="row" style="margin:0"><label class="btn small" style="flex:none">Carica<input type="file" accept="image/*" data-media="cover" hidden></label><button class="btn small ghost danger" data-act="media-del" data-kind="cover" id="mdel-cover" hidden>Togli</button></div></div>'+
       '<div class="mbx"><b style="font-size:14px">Colore dei pulsanti</b><input type="color" data-s="accent" value="'+esc(s.accent||"#111827")+'" style="width:100%;height:46px;border:0;background:none;cursor:pointer" aria-label="Colore dei pulsanti"></div></div></div>';
   // 5. email
-  h+='<div class="sec" id="set-extras"><h3>5 · Email ai clienti</h3><p class="help">Conferma subito dopo la prenotazione, promemoria il giorno prima con «Confermo / Annullo». Partono solo dopo aver collegato il dominio email (vedi guida).</p>'+
+  h+='<div class="sec" id="set-extras"><h3>5 · Email ai clienti</h3><p class="help">Conferma subito dopo la prenotazione, promemoria il giorno prima con «Confermo / Annullo».</p>'+
     '<div class="swrow"><button class="btn onday neutral'+(s.emailsOn?"":" off")+'" data-act="emails-toggle" role="switch" aria-checked="'+!!s.emailsOn+'">'+(s.emailsOn?"Email attive":"Email spente")+'<span class="sw sm'+(s.emailsOn?" on":"")+'"><i></i></span></button>'+
       '<button class="btn onday neutral'+(s.remindersOn===false?" off":"")+'" data-act="rem-toggle" role="switch" aria-checked="'+(s.remindersOn!==false)+'">Promemoria il giorno prima<span class="sw sm'+(s.remindersOn===false?"":" on")+'"><i></i></span></button></div>'+
     '<div class="grid2"><div><label class="f">Email del locale (per le risposte dei clienti)</label><input class="i" type="email" data-s="replyTo" value="'+esc(s.replyTo||"")+'" placeholder="info@tuolocale.be"></div>'+
