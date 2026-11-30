@@ -312,6 +312,7 @@ textarea.i{min-height:64px;resize:vertical}
 .tfield{position:relative;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
 .tsel{height:30px;border-radius:999px;border:0;font-size:13px;font-weight:600;padding:0 9px 0 12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .tsel .x{opacity:.5;font-size:9px}.tsel:hover .x{opacity:1}
+.tsel.tlock{cursor:default;padding:0 10px;background:#f4ecd8;color:#8c6d1f;box-shadow:inset 0 0 0 1px #e6d8b3}
 .tadd{height:30px;border-radius:999px;border:1.5px dashed #c3c8cf;background:#fff;color:#5c636b;font-weight:600;font-size:13px;padding:0 13px;cursor:pointer}
 .tadd:hover{border-color:var(--ink);color:var(--ink)}
 .tpop{position:fixed;left:0;top:0;z-index:70;width:min(470px,calc(100vw - 64px));background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(15,17,21,.22);border:1px solid var(--line2);overflow:hidden}
@@ -501,7 +502,7 @@ function tagPicker(sel,attr){
 /* campo tag: solo i tag scelti + "+ Tag" che apre una piccola finestra */
 let TFO={};
 function tfield(id,sel,attr){
-  return '<div class="tfield" id="'+id+'">'+sel.map(t=>{const c=tagCol(t);return '<button type="button" class="tsel" '+attr+'="'+esc(t)+'" style="background:'+c[0]+';color:'+c[1]+'" title="Togli">'+tagLabel(t)+'<span class="x">✕</span></button>'}).join("")+
+  return '<div class="tfield" id="'+id+'">'+sel.map(t=>{if(t===FOUNDER)return '<span class="tsel tlock" role="img" aria-label="Corona (fissa)" title="Fissa">'+IC_CROWN+'</span>';const c=tagCol(t);return '<button type="button" class="tsel" '+attr+'="'+esc(t)+'" style="background:'+c[0]+';color:'+c[1]+'" title="Togli">'+tagLabel(t)+'<span class="x">✕</span></button>'}).join("")+
     '<button type="button" class="tadd" data-tfopen="'+id+'" aria-expanded="'+!!TFO[id]+'">+ Tag</button>'+
     (TFO[id]?'<div class="tpop" role="dialog" aria-label="Scegli i tag"><div class="tscroll">'+tagPicker(sel,attr)+'</div><div class="tpf"><button type="button" class="btn small dark" data-tfdone="'+id+'">Fatto</button></div></div>':'')+'</div>';
 }
@@ -521,7 +522,7 @@ function tfClick(e,id,get,set,attr){
   if(inside&&e.target.closest("[data-tfopen]")){TFO[id]=!TFO[id];redraw();return true}
   if(inside&&e.target.closest("[data-tfdone]")){TFO[id]=false;redraw();return true}
   const b=inside&&e.target.closest("["+attr+"]");
-  if(b){const t=b.getAttribute(attr),cur=get();set(cur.includes(t)?cur.filter(x=>x!==t):[...cur,t]);redraw();return true}
+  if(b){const t=b.getAttribute(attr),cur=get();if(t===FOUNDER)return true;set(cur.includes(t)?cur.filter(x=>x!==t):[...cur,t]);redraw();return true}
   if(TFO[id]&&!inside){TFO[id]=false;redraw()}
   return false;
 }

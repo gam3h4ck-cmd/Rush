@@ -307,6 +307,20 @@ end; $$;
 drop trigger if exists bk_res_cancel on public.bk_reservations;
 create trigger bk_res_cancel before update on public.bk_reservations for each row execute function public.bk_cancel_mark();
 
+-- la corona (tag 'Fondatore') non si può togliere: se una modifica la toglie, viene rimessa
+create or replace function public.bk_keep_crown() returns trigger language plpgsql
+set search_path = public
+as $$ begin
+  if 'Fondatore' = any(coalesce(old.tags, '{}')) and not ('Fondatore' = any(coalesce(new.tags, '{}'))) then
+    new.tags := array_prepend('Fondatore', coalesce(new.tags, '{}'));
+  end if;
+  return new;
+end; $$;
+drop trigger if exists bk_guest_crown on public.bk_guests;
+create trigger bk_guest_crown before update of tags on public.bk_guests for each row execute function public.bk_keep_crown();
+drop trigger if exists bk_res_crown on public.bk_reservations;
+create trigger bk_res_crown before update of tags on public.bk_reservations for each row execute function public.bk_keep_crown();
+
 -- ---------- Impostazioni del locale (con valori di partenza) ----------
 
 -- durata del tavolo in minuti per numero di persone; impostabile in settings.durations, es. {"2":75,"4":90,"6":120}
