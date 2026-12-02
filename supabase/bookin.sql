@@ -533,10 +533,11 @@ declare
 begin
   select * into v from public.bk_venues where slug = lower(p_slug) and active;
   if not found then raise exception 'locale non trovato'; end if;
-  if char_length(trim(coalesce(p_first, ''))) < 1 or char_length(v_phone) < 8 then
+  -- obbligatori: nome ed email (serve per conferma, promemoria e recensione); il telefono è facoltativo
+  if char_length(trim(coalesce(p_first, ''))) < 1 or v_email = '' or (v_phone <> '' and char_length(v_phone) < 8) then
     raise exception 'dati mancanti';
   end if;
-  if v_email <> '' and v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'email non valida'; end if;
+  if v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'email non valida'; end if;
   -- solo le occasioni previste dalla pagina pubblica diventano tag
   select coalesce(array_agg(distinct t), '{}') into v_tags from unnest(coalesce(p_tags, '{}')) t
    where t in ('Compleanno','Anniversario','Appuntamento','Cena di lavoro','Festa','Laurea','Proposta di matrimonio');
@@ -549,15 +550,21 @@ begin
   if not exists (select 1 from public.bk_available_times(v.id, p_day, p_party) a where a.start_min = p_start) then
     raise exception 'orario non disponibile';
   end if;
-  -- massimo 3 prenotazioni future attive per numero di telefono
+  -- massimo 3 prenotazioni future attive per cliente (stessa email o stesso telefono)
   if (select count(*) from public.bk_reservations x join public.bk_guests g on g.id = x.guest_id
-      where x.venue_id = v.id and g.phone = v_phone and x.day >= public.bk_now_local()::date
+      where x.venue_id = v.id and (lower(g.email) = v_email or (v_phone <> '' and g.phone = v_phone)) and x.day >= public.bk_now_local()::date
         and x.status in ('prenotata','confermata')) >= 3 then
     raise exception 'troppe prenotazioni';
   end if;
   v_dur := public.bk_duration(v.settings, p_party);
   v_tables := public.bk_pick_tables(v.id, p_day, p_start, v_dur, p_party, true, null);
-  select id into v_guest from public.bk_guests where venue_id = v.id and phone = v_phone order by created_at limit 1;
+  -- cliente già noto: prima per telefono (se c'è), poi per email
+  if v_phone <> '' then
+    select id into v_guest from public.bk_guests where venue_id = v.id and phone = v_phone order by created_at limit 1;
+  end if;
+  if v_guest is null then
+    select id into v_guest from public.bk_guests where venue_id = v.id and lower(email) = v_email order by created_at limit 1;
+  end if;
   if v_guest is null then
     insert into public.bk_guests(venue_id, first_name, last_name, phone, email, lang, marketing_ok, marketing_at)
     values (v.id, left(trim(p_first), 60), left(trim(coalesce(p_last, '')), 60), v_phone, left(v_email, 120), left(coalesce(p_lang, ''), 5),
@@ -565,6 +572,7 @@ begin
     returning id into v_guest;
   else
     update public.bk_guests set email = case when v_email <> '' then left(v_email, 120) else email end,
+      phone = case when phone = '' and v_phone <> '' then v_phone else phone end,
       lang = case when coalesce(p_lang, '') <> '' then left(p_lang, 5) else lang end,
       marketing_ok = marketing_ok or coalesce(p_marketing, false),
       marketing_at = case when coalesce(p_marketing, false) and not marketing_ok then now() else marketing_at end

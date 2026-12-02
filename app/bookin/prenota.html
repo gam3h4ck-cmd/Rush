@@ -59,6 +59,7 @@ a{color:inherit}
 .sum .sp{flex:1}
 .link{border:0;background:none;padding:6px 4px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14.5px}
 label{display:block;font-size:13.5px;font-weight:600;margin:14px 2px 6px}
+label .opt{font-weight:400;color:var(--muted)}
 .fld{width:100%;height:52px;border:1.5px solid transparent;border-radius:16px;padding:0 16px;background:var(--field);outline:none;font-size:16px}
 textarea.fld{height:92px;padding:13px 16px;resize:vertical}
 .fld:focus{border-color:var(--ink);background:#fff}
@@ -113,53 +114,53 @@ const T={
  fr:{book:"Réserver une table",guests:"Personnes",date:"Date",today:"Aujourd'hui",tomorrow:"Demain",lunch:"Midi",dinner:"Soir",times:"Heures disponibles",
    full:"Complet ce jour-là.",closedDay:"Fermé ce jour-là.",nextFree:"Prochaines disponibilités",from:"dès {t}",noneAtAll:"Aucune disponibilité dans les prochaines semaines.",
    more:"Plus de {n} personnes ? Appelez-nous",callUs:"Appelez-nous",closedOnline:"Les réservations en ligne sont fermées pour le moment.",
-   details:"Vos coordonnées",change:"Modifier",first:"Prénom",last:"Nom",phone:"Téléphone",email:"E-mail",emailHelp:"Pour recevoir la confirmation.",
+   details:"Vos coordonnées",change:"Modifier",first:"Prénom",last:"Nom",phone:"Téléphone",opt:"facultatif",email:"E-mail",emailHelp:"Pour recevoir la confirmation.",
    occasion:"Une occasion spéciale ?",note:"Allergies ou demandes particulières",allergy:"Si vous indiquez une allergie, vous acceptez que le restaurant l'utilise pour préparer votre repas.",
    marketing:"Je souhaite recevoir les nouveautés et offres de {name}",consent:"En réservant, vous acceptez que le restaurant conserve vos coordonnées pour gérer votre réservation.",privacy:"Politique de confidentialité",
    confirm:"Confirmer la réservation",ok:"Réservation confirmée",emailSent:"Nous vous avons envoyé un e-mail de confirmation.",addCal:"Ajouter au calendrier",gcal:"Google Agenda",
    manage:"Gérer ma réservation",new:"Nouvelle réservation",pers:"{n} pers.",copy:"Copier le lien",copied:"Lien copié",
    confirmPresence:"Je confirme ma venue",confirmed:"Merci, votre venue est confirmée !",cancel:"Annuler la réservation",cancelq:"Annuler cette réservation ?",canceled:"Réservation annulée",
    tooLate:"Pour modifier, appelez le restaurant.",notfound:"Restaurant introuvable.",rnotfound:"Réservation introuvable.",
-   errTaken:"Cet horaire vient d'être pris. Choisissez-en un autre.",errMax:"Trop de réservations à venir avec ce numéro.",errData:"Vérifiez prénom et téléphone.",errMail:"Indiquez une adresse e-mail valide.",errGen:"Une erreur est survenue. Réessayez.",
+   errTaken:"Cet horaire vient d'être pris. Choisissez-en un autre.",errMax:"Trop de réservations à venir à votre nom.",errData:"Vérifiez le prénom et, si indiqué, le téléphone.",errMail:"Indiquez une adresse e-mail valide.",errGen:"Une erreur est survenue. Réessayez.",
    occ:{"Compleanno":"Anniversaire","Anniversario":"Anniversaire de couple","Appuntamento":"En amoureux","Cena di lavoro":"Repas d'affaires","Festa":"Fête"},
    st:{prenotata:"Confirmée",confermata:"Venue confirmée",arrivata:"Sur place",seduta:"À table",finita:"Terminée",no_show:"Absent",annullata:"Annulée"}},
  nl:{book:"Reserveer een tafel",guests:"Personen",date:"Datum",today:"Vandaag",tomorrow:"Morgen",lunch:"Middag",dinner:"Avond",times:"Beschikbare uren",
    full:"Volzet op deze dag.",closedDay:"Gesloten op deze dag.",nextFree:"Eerstvolgende beschikbaarheid",from:"vanaf {t}",noneAtAll:"Geen beschikbaarheid in de komende weken.",
    more:"Meer dan {n} personen? Bel ons",callUs:"Bel ons",closedOnline:"Online reserveren is momenteel gesloten.",
-   details:"Uw gegevens",change:"Wijzigen",first:"Voornaam",last:"Naam",phone:"Telefoon",email:"E-mail",emailHelp:"Om de bevestiging te ontvangen.",
+   details:"Uw gegevens",change:"Wijzigen",first:"Voornaam",last:"Naam",phone:"Telefoon",opt:"optioneel",email:"E-mail",emailHelp:"Om de bevestiging te ontvangen.",
    occasion:"Een speciale gelegenheid?",note:"Allergieën of speciale wensen",allergy:"Als u een allergie vermeldt, gaat u ermee akkoord dat het restaurant die gebruikt om uw maaltijd te bereiden.",
    marketing:"Ik wil nieuws en aanbiedingen van {name} ontvangen",consent:"Door te reserveren gaat u ermee akkoord dat het restaurant uw gegevens bewaart om uw reservering te beheren.",privacy:"Privacybeleid",
    confirm:"Reservering bevestigen",ok:"Reservering bevestigd",emailSent:"We hebben u een bevestigingsmail gestuurd.",addCal:"Toevoegen aan agenda",gcal:"Google Agenda",
    manage:"Mijn reservering beheren",new:"Nieuwe reservering",pers:"{n} pers.",copy:"Link kopiëren",copied:"Link gekopieerd",
    confirmPresence:"Ik bevestig mijn komst",confirmed:"Bedankt, uw komst is bevestigd!",cancel:"Reservering annuleren",cancelq:"Deze reservering annuleren?",canceled:"Reservering geannuleerd",
    tooLate:"Bel het restaurant om te wijzigen.",notfound:"Restaurant niet gevonden.",rnotfound:"Reservering niet gevonden.",
-   errTaken:"Dit uur is net bezet. Kies een ander.",errMax:"Te veel komende reserveringen met dit nummer.",errData:"Controleer voornaam en telefoon.",errMail:"Vul een geldig e-mailadres in.",errGen:"Er ging iets mis. Probeer opnieuw.",
+   errTaken:"Dit uur is net bezet. Kies een ander.",errMax:"Te veel komende reserveringen op uw naam.",errData:"Controleer de voornaam en, indien ingevuld, de telefoon.",errMail:"Vul een geldig e-mailadres in.",errGen:"Er ging iets mis. Probeer opnieuw.",
    occ:{"Compleanno":"Verjaardag","Anniversario":"Jubileum","Appuntamento":"Romantisch etentje","Cena di lavoro":"Zakelijk","Festa":"Feest"},
    st:{prenotata:"Bevestigd",confermata:"Komst bevestigd",arrivata:"Ter plaatse",seduta:"Aan tafel",finita:"Afgelopen",no_show:"Niet gekomen",annullata:"Geannuleerd"}},
  en:{book:"Book a table",guests:"Guests",date:"Date",today:"Today",tomorrow:"Tomorrow",lunch:"Lunch",dinner:"Dinner",times:"Available times",
    full:"Fully booked that day.",closedDay:"Closed that day.",nextFree:"Next available",from:"from {t}",noneAtAll:"No availability in the coming weeks.",
    more:"More than {n} guests? Call us",callUs:"Call us",closedOnline:"Online booking is closed for now.",
-   details:"Your details",change:"Change",first:"First name",last:"Last name",phone:"Phone",email:"Email",emailHelp:"To receive your confirmation.",
+   details:"Your details",change:"Change",first:"First name",last:"Last name",phone:"Phone",opt:"optional",email:"Email",emailHelp:"To receive your confirmation.",
    occasion:"A special occasion?",note:"Allergies or special requests",allergy:"If you mention an allergy, you agree that the restaurant uses it to prepare your meal.",
    marketing:"I'd like to receive news and offers from {name}",consent:"By booking you agree that the restaurant keeps your details to manage your booking.",privacy:"Privacy policy",
    confirm:"Confirm booking",ok:"Booking confirmed",emailSent:"We've sent you a confirmation email.",addCal:"Add to calendar",gcal:"Google Calendar",
    manage:"Manage my booking",new:"New booking",pers:"{n} guests",copy:"Copy link",copied:"Link copied",
    confirmPresence:"I confirm I'm coming",confirmed:"Thanks, you're confirmed!",cancel:"Cancel booking",cancelq:"Cancel this booking?",canceled:"Booking cancelled",
    tooLate:"To change it, please call the restaurant.",notfound:"Restaurant not found.",rnotfound:"Booking not found.",
-   errTaken:"That time was just taken. Please pick another.",errMax:"Too many upcoming bookings with this number.",errData:"Please check first name and phone.",errMail:"Please enter a valid email.",errGen:"Something went wrong. Please try again.",
+   errTaken:"That time was just taken. Please pick another.",errMax:"Too many upcoming bookings in your name.",errData:"Please check your first name and, if given, your phone.",errMail:"Please enter a valid email.",errGen:"Something went wrong. Please try again.",
    occ:{"Compleanno":"Birthday","Anniversario":"Anniversary","Appuntamento":"Date night","Cena di lavoro":"Business meal","Festa":"Celebration"},
    st:{prenotata:"Confirmed",confermata:"Attendance confirmed",arrivata:"Arrived",seduta:"Seated",finita:"Completed",no_show:"No-show",annullata:"Cancelled"}},
  it:{book:"Prenota un tavolo",guests:"Persone",date:"Data",today:"Oggi",tomorrow:"Domani",lunch:"Pranzo",dinner:"Cena",times:"Orari disponibili",
    full:"Tutto pieno in questo giorno.",closedDay:"Chiuso in questo giorno.",nextFree:"Primi giorni liberi",from:"dalle {t}",noneAtAll:"Nessuna disponibilità nelle prossime settimane.",
    more:"Più di {n} persone? Chiamaci",callUs:"Chiamaci",closedOnline:"Le prenotazioni online sono chiuse al momento.",
-   details:"I tuoi dati",change:"Modifica",first:"Nome",last:"Cognome",phone:"Telefono",email:"E-mail",emailHelp:"Per ricevere la conferma.",
+   details:"I tuoi dati",change:"Modifica",first:"Nome",last:"Cognome",phone:"Telefono",opt:"facoltativo",email:"E-mail",emailHelp:"Per ricevere la conferma.",
    occasion:"Un'occasione speciale?",note:"Allergie o richieste particolari",allergy:"Indicando un'allergia accetti che il ristorante la usi per preparare il tuo pasto.",
    marketing:"Voglio ricevere novità e offerte da {name}",consent:"Prenotando accetti che il ristorante conservi i tuoi dati per gestire la prenotazione.",privacy:"Informativa privacy",
    confirm:"Conferma la prenotazione",ok:"Prenotazione confermata",emailSent:"Ti abbiamo mandato un'email di conferma.",addCal:"Aggiungi al calendario",gcal:"Google Calendar",
    manage:"Gestisci la prenotazione",new:"Nuova prenotazione",pers:"{n} pers.",copy:"Copia il link",copied:"Link copiato",
    confirmPresence:"Confermo la presenza",confirmed:"Grazie, presenza confermata!",cancel:"Annulla la prenotazione",cancelq:"Annullare questa prenotazione?",canceled:"Prenotazione annullata",
    tooLate:"Per modificarla chiama il ristorante.",notfound:"Ristorante non trovato.",rnotfound:"Prenotazione non trovata.",
-   errTaken:"Questo orario è appena stato preso. Scegline un altro.",errMax:"Troppe prenotazioni future con questo numero.",errData:"Controlla nome e telefono.",errMail:"Inserisci un'e-mail valida.",errGen:"Qualcosa non ha funzionato. Riprova.",
+   errTaken:"Questo orario è appena stato preso. Scegline un altro.",errMax:"Troppe prenotazioni future a tuo nome.",errData:"Controlla il nome e, se l'hai messo, il telefono.",errMail:"Inserisci un'e-mail valida.",errGen:"Qualcosa non ha funzionato. Riprova.",
    occ:{"Compleanno":"Compleanno","Anniversario":"Anniversario","Appuntamento":"Appuntamento","Cena di lavoro":"Cena di lavoro","Festa":"Festa"},
    st:{prenotata:"Confermata",confermata:"Presenza confermata",arrivata:"Arrivati",seduta:"Al tavolo",finita:"Conclusa",no_show:"Non presentati",annullata:"Annullata"}}
 };
@@ -286,7 +287,7 @@ function formHtml(){
     '<div class="sum"><b>'+esc(t("pers",{n:st.party}))+' · '+esc(dayLabel(st.day))+' · '+hhmm(st.time)+'</b><span class="sp"></span><button type="button" class="link" data-act="back">'+esc(t("change"))+'</button></div>'+
     '<div class="two"><div><label for="f-first">'+esc(t("first"))+' *</label><input class="fld" type="text" id="f-first" autocomplete="given-name" required value="'+esc(f.first||"")+'"></div>'+
     '<div><label for="f-last">'+esc(t("last"))+'</label><input class="fld" type="text" id="f-last" autocomplete="family-name" value="'+esc(f.last||"")+'"></div></div>'+
-    '<label for="f-phone">'+esc(t("phone"))+' *</label><input class="fld" type="tel" id="f-phone" autocomplete="tel" inputmode="tel" required value="'+esc(f.phone||"")+'">'+
+    '<label for="f-phone">'+esc(t("phone"))+' <span class="opt">('+esc(t("opt"))+')</span></label><input class="fld" type="tel" id="f-phone" autocomplete="tel" inputmode="tel" value="'+esc(f.phone||"")+'">'+
     '<label for="f-email">'+esc(t("email"))+' *</label><input class="fld" type="email" id="f-email" autocomplete="email" inputmode="email" required value="'+esc(f.email||"")+'"><div class="hint">'+esc(t("emailHelp"))+'</div>'+
     '<label>'+esc(t("occasion"))+'</label><div class="occ" role="group" aria-label="'+esc(t("occasion"))+'">'+OCC.map(o=>'<button type="button" class="oc'+(st.occ.includes(o)?" on":"")+'" data-occ="'+esc(o)+'" aria-pressed="'+st.occ.includes(o)+'"><span class="oe" aria-hidden="true">'+OCC_EMOJI[o]+'</span>'+esc((t("occ")||{})[o]||o)+'</button>').join("")+'</div>'+
     '<label for="f-note">'+esc(t("note"))+'</label><textarea class="fld" id="f-note" maxlength="500">'+esc(f.note||"")+'</textarea><div class="hint">'+esc(t("allergy"))+'</div>'+
@@ -345,7 +346,8 @@ document.addEventListener("change",e=>{
 document.addEventListener("submit",async e=>{
   if(e.target.id!=="form")return;e.preventDefault();saveForm();
   const f=st.form;st.err="";
-  if(!String(f.first||"").trim()||String(f.phone||"").replace(/\D/g,"").length<8){st.err=t("errData");render();return}
+  const pd=String(f.phone||"").replace(/\D/g,"").length;
+  if(!String(f.first||"").trim()||(pd>0&&pd<8)){st.err=t("errData");render();return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(f.email||"").trim())){st.err=t("errMail");render();return}
   st.busy=true;render();
   const {data,error}=await sb.rpc("bk_public_book",{p_slug:slug,p_day:st.day,p_start:st.time,p_party:st.party,p_first:f.first,p_last:f.last,p_phone:f.phone,p_email:f.email.trim(),p_note:f.note,p_lang:lang,p_channel:channel,p_tags:st.occ,p_marketing:st.mk});
