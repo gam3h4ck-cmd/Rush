@@ -308,6 +308,10 @@ textarea.i{min-height:64px;resize:vertical}
 .wv{font-size:19px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .wt select,.wt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;font-size:16px}
 .wt input[type=date]{pointer-events:none}
+.wt select,.wt input{-webkit-appearance:none;appearance:none}
+/* tablet e telefoni: il calendario si apre toccando direttamente il campo; la × dei tag sempre visibile; i tavoli si trascinano senza far scorrere la pagina */
+@media (hover:none),(pointer:coarse){.wt input[type=date]{pointer-events:auto}.tsel .x{opacity:1}}
+[data-etable]{touch-action:none}
 @media (max-width:560px){.when{grid-template-columns:1fr 1fr}}
 .tfield{position:relative;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
 .tsel{height:30px;border-radius:999px;border:0;font-size:13px;font-weight:600;padding:0 9px 0 12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
@@ -595,7 +599,7 @@ function durationFor(p){const d=set().durations||{};const keys=Object.keys(d).ma
 function shiftsOn(day){const dw=isodow(day);return S.shifts.filter(s=>s.days.includes(dw)&&!S.closures.some(c=>!c.online_only&&c.day===day&&(!c.shift_id||c.shift_id===s.id))).sort((a,b)=>a.first_min-b.first_min)}
 const onlineClosure=day=>S.closures.find(c=>c.online_only&&c.day===day&&!c.shift_id)||null;
 function shiftOf(min,day){return shiftsOn(day).find(s=>min>=s.first_min&&min<=s.last_min)||null}
-function inShift(r){if(S.shift==="all")return true;const s=S.shifts.find(x=>x.id===S.shift);return !s||(r.start_min>=s.first_min-60&&r.start_min<=s.last_min+60)}
+function inShift(r){if(S.shift==="all")return true;const s=shiftsOn(S.day).find(x=>x.id===S.shift);return !s||(r.start_min>=s.first_min-60&&r.start_min<=s.last_min+60)}
 const visible=()=>S.res.filter(r=>r.status!=="annullata"&&inShift(r));
 const tablesShown=()=>S.tables.filter(t=>S.zone==="all"||(t.area_id||"none")===S.zone).sort(sortT);
 const occupying=(T,res)=>res.find(r=>ACTIVE.includes(r.status)&&r.start_min<=nowMin()&&nowMin()<r.start_min+r.duration&&r.table_ids.includes(T));
@@ -765,10 +769,12 @@ function onlineDayChip(){
 }
 function dateRow(){
   const cnt=f=>S.res.filter(r=>!["annullata","attesa"].includes(r.status)&&f(r)).length;
-  const shifts=[["all","Tutto il giorno",cnt(()=>true)]].concat(S.shifts.map(s=>[s.id,s.name,cnt(r=>r.start_min>=s.first_min-60&&r.start_min<=s.last_min+60)]));
+  // solo i turni attivi in questo giorno (es. niente «Pranzo» se il pranzo non c'è)
+  const on=shiftsOn(S.day);if(S.shift!=="all"&&!on.some(s=>s.id===S.shift))S.shift="all";
+  const shifts=[["all","Tutto il giorno",cnt(()=>true)]].concat(on.map(s=>[s.id,s.name,cnt(r=>r.start_min>=s.first_min-60&&r.start_min<=s.last_min+60)]));
   return '<div class="daterow"><button class="btn icon" data-act="prev" aria-label="Giorno prima">‹</button><button class="btn" data-act="today">Oggi</button><button class="btn icon" data-act="next" aria-label="Giorno dopo">›</button>'+
     '<span class="d">'+esc(fmtDay(S.day)+(S.day===today()?" · oggi":""))+'</span><input type="date" id="day-pick" value="'+S.day+'" class="btn" style="padding:0 12px;font-weight:500"><button class="btn icon" data-act="print" title="Stampa la lista del giorno" aria-label="Stampa la lista del giorno">'+IC.print+'</button><span class="spacer"></span>'+(S.isAdmin?onlineDayChip():'')+'<button class="btn" data-act="walkin" title="Cliente arrivato senza prenotazione">'+IC.walk+'Walk-in</button><button class="btn dark" data-act="new-res"><span>+ Nuova<span class="hm"> prenotazione</span></span></button></div>'+
-    (S.shifts.length>1?'<div class="chips shchips">'+shifts.map(([id,n,c])=>{const col=id==="all"?null:shiftColor(id);return '<button class="chip'+(col?" sh":"")+(S.shift===id?" on":"")+'" data-shift="'+id+'"'+(col?' style="--c1:'+col[0]+';--c2:'+col[1]+';--c3:'+col[2]+'"':'')+'>'+esc(n)+' <span class="n">'+c+'</span></button>'}).join("")+'</div>':'');
+    (on.length>1?'<div class="chips shchips">'+shifts.map(([id,n,c])=>{const col=id==="all"?null:shiftColor(id);return '<button class="chip'+(col?" sh":"")+(S.shift===id?" on":"")+'" data-shift="'+id+'"'+(col?' style="--c1:'+col[0]+';--c2:'+col[1]+';--c3:'+col[2]+'"':'')+'>'+esc(n)+' <span class="n">'+c+'</span></button>'}).join("")+'</div>':'');
 }
 
 /* ---------- tag automatici ---------- */
@@ -865,7 +871,7 @@ function todayList(){
 }
 
 function range(list,day){
-  const sh=S.shift==="all"?shiftsOn(day):S.shifts.filter(s=>s.id===S.shift);
+  const sel=shiftsOn(day).filter(s=>s.id===S.shift),sh=S.shift==="all"||!sel.length?shiftsOn(day):sel;
   let a=Infinity,b=-Infinity;
   sh.forEach(s=>{a=Math.min(a,s.first_min);b=Math.max(b,s.last_min+durationFor(2))});
   list.forEach(r=>{a=Math.min(a,r.start_min);b=Math.max(b,r.start_min+r.duration)});
@@ -888,7 +894,7 @@ function openRes(r,preset){
   TFO={};
   const isNew=!r;
   r=r?{...r}:{id:null,day:S.day,start_min:null,duration:null,party:2,table_ids:[],status:"prenotata",source:"telefono",guest_note:"",staff_note:"",tags:[],guest_id:null,...preset};
-  if(r.start_min==null){const sh=shiftsOn(r.day);r.start_min=r.day===today()?Math.ceil(nowMin()/15)*15:(sh.length?sh[sh.length-1].first_min+60:1170)}
+  if(r.start_min==null){const sh=shiftsOn(r.day);if(r.day===today()){const now=Math.ceil(nowMin()/15)*15,cur=sh.find(s=>now<=s.last_min);r.start_min=cur?Math.max(now,cur.first_min):now}else r.start_min=sh.length?sh[sh.length-1].first_min+60:1170}
   if(r.duration==null)r.duration=durationFor(r.party);
   const g=r.guest_id?S.guests[r.guest_id]:null;
   M={r,isNew,guest:g,gf:g?{first_name:g.first_name,last_name:g.last_name,phone:g.phone,email:g.email}:{first_name:"",last_name:"",phone:"",email:""},durTouched:!isNew};
@@ -1346,8 +1352,8 @@ function editDrag(e){
   const mv=ev=>{const dx=(ev.clientX-sx)/k,dy=(ev.clientY-sy)/k;if(!moved&&Math.hypot(dx,dy)<3)return;moved=true;
     if(resize){t.w=Math.max(30,snap(o.w+dx));t.h=t.shape==="round"?t.w:Math.max(30,snap(o.h+dy));el.style.width=t.w*k+"px";el.style.height=t.h*k+"px"}
     else{t.x=Math.max(0,snap(o.x+dx));t.y=Math.max(0,snap(o.y+dy));el.style.left=t.x*k+"px";el.style.top=t.y*k+"px"}};
-  const up=()=>{el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);if(!moved){S.selTable=id;render();return}saveTable(id,{x:t.x,y:t.y,w:t.w,h:t.h},true)};
-  el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);
+  const up=()=>{el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);if(!moved){S.selTable=id;render();return}saveTable(id,{x:t.x,y:t.y,w:t.w,h:t.h},true)};
+  el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
 }
 async function addTable(base){
   const n=S.tables.reduce((m,t)=>{const x=parseInt(String(t.name).replace(/\D/g,""),10);return isNaN(x)?m:Math.max(m,x)},0)+1;
