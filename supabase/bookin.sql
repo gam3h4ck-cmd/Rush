@@ -595,11 +595,36 @@ begin
 end;
 $$;
 
--- corona anche sulle schede cliente già esistenti del fondatore
-update public.bk_guests set tags = array_append(array_remove(tags, 'Fondatore'), 'Fondatore')
- where not ('Fondatore' = any(tags))
-   and (encode(sha256(convert_to(phone, 'UTF8')), 'hex') = 'f10625055db630ab7dde2b8b22ac02be51588968b3bef6e8968942c5da5f0dcc'
-        or encode(sha256(convert_to(lower(email), 'UTF8')), 'hex') = 'e5c0800572af0dbb751c308d086239f277b57ae81286ebd4c05301fbae117a14');
+-- corona anche quando lo staff crea o corregge la scheda cliente del fondatore (stesse impronte della prenotazione online;
+-- il telefono viene normalizzato, quindi vale anche scritto «0470 …» o «+32 470 …»)
+create or replace function public.bk_is_founder(p_phone text, p_email text)
+returns boolean language sql immutable
+set search_path = public
+as $$
+  select encode(sha256(convert_to(public.bk_norm_phone(p_phone), 'UTF8')), 'hex') = 'f10625055db630ab7dde2b8b22ac02be51588968b3bef6e8968942c5da5f0dcc'
+      or encode(sha256(convert_to(lower(trim(coalesce(p_email, ''))), 'UTF8')), 'hex') = 'e5c0800572af0dbb751c308d086239f277b57ae81286ebd4c05301fbae117a14';
+$$;
+revoke all on function public.bk_is_founder(text, text) from public, anon, authenticated;
+
+create or replace function public.bk_founder_crown() returns trigger
+language plpgsql security definer
+set search_path = public
+as $$
+begin
+  if not ('Fondatore' = any(coalesce(new.tags, '{}'))) and public.bk_is_founder(new.phone, new.email) then
+    new.tags := array_prepend('Fondatore', coalesce(new.tags, '{}'));
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.bk_founder_crown() from public, anon, authenticated;
+drop trigger if exists bk_guest_founder on public.bk_guests;
+create trigger bk_guest_founder before insert or update of phone, email on public.bk_guests
+  for each row execute function public.bk_founder_crown();
+
+-- corona sulle schede cliente già esistenti del fondatore
+update public.bk_guests set tags = array_prepend('Fondatore', tags)
+ where not ('Fondatore' = any(tags)) and public.bk_is_founder(phone, email);
 
 -- Primi giorni con posti liberi (quando il giorno scelto è pieno)
 create or replace function public.bk_public_next(p_slug text, p_party int, p_from date)
