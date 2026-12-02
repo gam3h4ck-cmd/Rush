@@ -280,10 +280,15 @@ do $$ begin
   end if;
 end $$;
 
+-- permessi sulle tabelle: chi entra nell'app può leggere e scrivere, ma solo le righe che le regole qui sopra gli permettono
 revoke all on public.bk_venues, public.bk_areas, public.bk_tables, public.bk_combos, public.bk_shifts,
-  public.bk_closures, public.bk_guests, public.bk_reservations from anon;
+  public.bk_closures, public.bk_guests, public.bk_reservations, public.bk_day_notes, public.bk_blocks,
+  public.bk_media, public.bk_staff_devices from anon;
 grant select, insert, update, delete on public.bk_venues, public.bk_areas, public.bk_tables, public.bk_combos,
-  public.bk_shifts, public.bk_closures, public.bk_guests, public.bk_reservations to authenticated;
+  public.bk_shifts, public.bk_closures, public.bk_guests, public.bk_reservations, public.bk_day_notes,
+  public.bk_blocks, public.bk_media to authenticated;
+-- dispositivi dello staff: il titolare li vede e li scollega (il collegamento passa da bk_join_venue)
+grant select, delete on public.bk_staff_devices to authenticated;
 
 -- updated_at automatico
 create or replace function public.bk_touch() returns trigger language plpgsql
