@@ -184,10 +184,13 @@ const ICK='<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 // indirizzo: prenota.html?c=google#da-gino  ·  gestione: prenota.html#v=da-gino&r=TOKEN(&a=confirm)
 const hash=location.hash.slice(1);
 const hp=new URLSearchParams(hash.includes("=")?hash:"");
-const slug=(hp.get("v")||(!hash.includes("=")?hash.split("&")[0]:"")).toLowerCase();
+// Instagram & co. a volte salvano "#" come "%23": ?c=instagram%23da-gino → c="instagram#da-gino". Accetta anche ?v=da-gino
+const qp=new URLSearchParams(location.search);
+const qc=(qp.get("c")||"").split("#");
+const slug=(hp.get("v")||(!hash.includes("=")?hash.split("&")[0]:"")||qp.get("v")||qc[1]||"").trim().toLowerCase();
 const token=hp.get("r");
 const autoConfirm=hp.get("a")==="confirm";
-const channel=(()=>{let c=new URLSearchParams(location.search).get("c")||hp.get("c")||"";
+const channel=(()=>{let c=qc[0]||hp.get("c")||"";
   if(!c){const r=document.referrer||"";c=/google\./.test(r)?"google":/instagram\./.test(r)?"instagram":/facebook\.|fb\.com/.test(r)?"facebook":""}
   c=c.toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,20);
   try{if(c)sessionStorage.setItem("bookin-ch",c);else c=sessionStorage.getItem("bookin-ch")||""}catch(e){}
