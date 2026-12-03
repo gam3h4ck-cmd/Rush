@@ -1182,15 +1182,69 @@ function statsPage(){
 }
 
 /* ---------- STAMPA ---------- */
-function printDay(){
+/* ---------- stampa ----------
+   Le web app aperte dall'icona sulla Home dell'iPad/iPhone ignorano window.print():
+   lì si crea un PDF della lista e si apre il menu Condividi (che ha «Stampa»). */
+const HELV=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,556,222,556,333,1000,556,556,333,1000,667,333,1000,556,611,556,556,222,222,333,333,350,556,1000,333,1000,500,333,944,556,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],HELVB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,611,278,556,500,1000,556,556,333,1000,667,333,1000,611,611,611,611,278,278,500,500,350,556,1000,333,1000,556,333,944,611,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
+const CP1252={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159};
+function pdfCodes(t){const out=[];for(const ch of String(t==null?"":t).normalize("NFC")){const c=ch.codePointAt(0);
+  if((c>=32&&c<127)||(c>=160&&c<256))out.push(c);else if(CP1252[c])out.push(CP1252[c]);else if(c===9||c===10||c===13)out.push(32);
+  else if(c===0||c===0xFE0F||c===0x200D||/\p{Extended_Pictographic}|\p{M}/u.test(ch)){}else out.push(63)}return out}
+function pdfWidth(t,bold,size){const w=bold?HELVB:HELV;let n=0;for(const c of pdfCodes(t))n+=w[c-32]||556;return n*size/1000}
+function pdfWrap(t,bold,size,max){const lines=[];let cur="";
+  for(let w of String(t==null?"":t).split(/\s+/).filter(Boolean)){const tr=cur?cur+" "+w:w;if(pdfWidth(tr,bold,size)<=max){cur=tr;continue}
+    if(cur)lines.push(cur);while(pdfWidth(w,bold,size)>max&&w.length>1){let k=w.length-1;while(k>1&&pdfWidth(w.slice(0,k),bold,size)>max)k--;lines.push(w.slice(0,k));w=w.slice(k)}cur=w}
+  if(cur)lines.push(cur);return lines.length?lines:[""]}
+function pdfStr(t){let s="(";for(const c of pdfCodes(t))s+=c===40||c===41||c===92?"\\"+String.fromCharCode(c):c<128?String.fromCharCode(c):"\\"+c.toString(8).padStart(3,"0");return s+")"}
+function pdfDoc(pages){const o=["<< /Type /Catalog /Pages 2 0 R >>","","<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>","<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"],kids=[];
+  for(const c of pages){const n=o.length+1;kids.push(n+" 0 R");o.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+(n+1)+" 0 R >>","<< /Length "+c.length+" >>\nstream\n"+c+"\nendstream")}
+  o[1]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+pages.length+" >>";
+  let out="%PDF-1.4\n";const at=[];o.forEach((b,i)=>{at.push(out.length);out+=(i+1)+" 0 obj\n"+b+"\nendobj\n"});const x=out.length;
+  out+="xref\n0 "+(o.length+1)+"\n0000000000 65535 f \n"+at.map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+(o.length+1)+" /Root 1 0 R >>\nstartxref\n"+x+"\n%%EOF\n";
+  const b=new Uint8Array(out.length);for(let i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&255;return b}
+function printData(){
   const list=visible().filter(r=>!["attesa","annullata"].includes(r.status)).sort((a,b)=>a.start_min-b.start_min);
   const sh=S.shift==="all"?"":" · "+((S.shifts.find(x=>x.id===S.shift)||{}).name||"");
   const cov=list.filter(r=>r.status!=="no_show").reduce((a,r)=>a+r.party,0);
+  const rows=list.map(r=>{const g=S.guests[r.guest_id];return {time:hhmm(r.start_min),name:guestName(g),phone:g&&g.phone||"",party:String(r.party),table:tableNames(r.table_ids)||"—",
+    tags:autoTags(g,r).map(t=>tagText(t.replace("\u0000",""))).join(", "),note:[r.guest_note,g&&g.notes&&hasAllergy(null,g)?g.notes:""].filter(Boolean).join(" · "),alg:hasAllergy(r,g),status:STATUS[st(r.status)]||""}});
+  return {title:S.venue.name+" · "+fmtDay(S.day).replace(/^./,x=>x.toUpperCase())+sh,sub:list.length+" prenotazioni · "+cov+" coperti",note:S.dayNote||"",rows}}
+function dayPdf(d){
+  const M=28,cols=[["Ora",34],["Nome",138],["Pers.",30],["Tavolo",56],["Tag",86],["Note",137],["Stato",58]],pages=[];let c="",y=0,pg=0;
+  const tx=(x,yy,t,b,sz,g)=>{c+=(g?g+" g ":"")+"BT /"+(b?"F2":"F1")+" "+sz+" Tf "+x.toFixed(1)+" "+yy.toFixed(1)+" Td "+pdfStr(t)+" Tj ET"+(g?" 0 g":"")+"\n"};
+  const hl=(yy,g)=>{c+=g+" G 0.6 w "+M+" "+yy.toFixed(1)+" m "+(595-M)+" "+yy.toFixed(1)+" l S 0 G\n"};
+  const foot=()=>tx(M,16,"Book-in · pagina "+pg,false,7,"0.5");
+  const head=()=>{let x=M;for(const [h,w] of cols){tx(x+2,y-9,h.toUpperCase(),true,7,"0.3");x+=w}y-=13;hl(y,"0.5")};
+  const page=()=>{if(c){foot();pages.push(c)}c="";pg++;y=842-M};
+  page();
+  for(const l of pdfWrap(d.title,true,15,595-2*M)){tx(M,y-15,l,true,15);y-=19}
+  tx(M,y-11,d.sub,false,10);y-=20;
+  if(d.note){const nl=pdfWrap("Nota del giorno: "+d.note,false,9.5,595-2*M-16),h=nl.length*12+10;c+="0.6 G 0.8 w "+M+" "+(y-h).toFixed(1)+" "+(595-2*M)+" "+h+" re S 0 G\n";nl.forEach((l,i)=>tx(M+8,y-15-i*12,l,i===0&&false,9.5));y-=h+10}
+  head();
+  if(!d.rows.length){tx(M+2,y-14,"Nessuna prenotazione.",false,9.5,"0.4");y-=20}
+  for(const r of d.rows){
+    const cells=[[pdfWrap(r.time,true,9.5,cols[0][1]-4),true],[pdfWrap(r.name,true,9.5,cols[1][1]-4),true],[pdfWrap(r.party,false,9.5,cols[2][1]-4)],[pdfWrap(r.table,false,9.5,cols[3][1]-4)],
+      [pdfWrap(r.tags,false,8.5,cols[4][1]-4)],[pdfWrap(r.note,r.alg,8.5,cols[5][1]-4),r.alg],[pdfWrap(r.status,false,8.5,cols[6][1]-4)]];
+    const ph=r.phone?pdfWrap(r.phone,false,8,cols[1][1]-4):[];
+    const n=Math.max(...cells.map((x,i)=>x[0].length+(i===1?ph.length:0))),h=n*11.5+7;
+    if(y-h<M+14){page();head()}
+    let x=M;cells.forEach(([ls,b],i)=>{ls.forEach((l,k)=>tx(x+2,y-12-k*11.5,l,!!b,i>=4?8.5:9.5));if(i===1)ph.forEach((l,k)=>tx(x+2,y-12-(ls.length+k)*11.5,l,false,8,"0.4"));x+=cols[i][1]});
+    y-=h;hl(y,"0.8")}
+  foot();pages.push(c);return pdfDoc(pages)}
+function iosHomeApp(){const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  return ios&&(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)}
+function printDay(){
+  const d=printData();
+  if(iosHomeApp()&&navigator.share&&navigator.canShare){try{
+    const name=("Prenotazioni "+S.venue.name+" "+S.day).replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")+".pdf";
+    const f=new File([dayPdf(d)],name,{type:"application/pdf"});
+    if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:d.title}).catch(e=>{if(e&&e.name!=="AbortError")toast("Stampa non riuscita")});return}
+  }catch(e){}}
   let p=document.getElementById("printarea");if(!p){p=document.createElement("div");p.id="printarea";document.body.appendChild(p)}
-  p.innerHTML='<h1>'+esc(S.venue.name)+' · <span style="text-transform:capitalize">'+esc(fmtDay(S.day))+'</span>'+esc(sh)+'</h1><div>'+list.length+' prenotazioni · '+cov+' coperti</div>'+
-    (S.dayNote?'<div class="pn"><b>Nota del giorno:</b> '+esc(S.dayNote)+'</div>':'')+
+  p.innerHTML='<h1>'+esc(S.venue.name)+' · <span style="text-transform:capitalize">'+esc(fmtDay(S.day))+'</span>'+esc(d.title.slice((S.venue.name+" · "+fmtDay(S.day)).length))+'</h1><div>'+esc(d.sub)+'</div>'+
+    (d.note?'<div class="pn"><b>Nota del giorno:</b> '+esc(d.note)+'</div>':'')+
     '<table><thead><tr><th>Ora</th><th>Nome</th><th>Pers.</th><th>Tavolo</th><th>Tag</th><th>Note</th><th>Stato</th></tr></thead><tbody>'+
-    list.map(r=>{const g=S.guests[r.guest_id];return '<tr><td><b>'+hhmm(r.start_min)+'</b></td><td>'+esc(guestName(g))+(g&&g.phone?'<br><small>'+esc(g.phone)+'</small>':'')+'</td><td>'+r.party+'</td><td>'+esc(tableNames(r.table_ids)||"—")+'</td><td>'+esc(autoTags(g,r).map(t=>tagText(t.replace("\u0000",""))).join(", "))+'</td><td class="'+(hasAllergy(r,g)?"alg":"")+'">'+esc([r.guest_note,g&&g.notes&&hasAllergy(null,g)?g.notes:""].filter(Boolean).join(" · "))+'</td><td>'+esc(STATUS[st(r.status)]||"")+'</td></tr>'}).join("")+
+    d.rows.map(r=>'<tr><td><b>'+esc(r.time)+'</b></td><td>'+esc(r.name)+(r.phone?'<br><small>'+esc(r.phone)+'</small>':'')+'</td><td>'+esc(r.party)+'</td><td>'+esc(r.table)+'</td><td>'+esc(r.tags)+'</td><td class="'+(r.alg?"alg":"")+'">'+esc(r.note)+'</td><td>'+esc(r.status)+'</td></tr>').join("")+
     '</tbody></table>';
   window.print();
 }
