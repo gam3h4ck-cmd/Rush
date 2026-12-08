@@ -195,7 +195,7 @@ select.venue{cursor:pointer;outline:none;color:var(--ink)}
 .wk .card{cursor:pointer}
 /* elenco prenotazioni */
 .rl{padding:6px 10px}
-.rrow{display:grid;grid-template-columns:96px minmax(200px,1fr) 64px 110px 300px 76px;gap:16px;align-items:center;padding:12px 12px;border-bottom:1px solid var(--line2);cursor:pointer;border-radius:14px}
+.rrow{display:grid;grid-template-columns:96px 58px minmax(200px,1fr) 110px 300px 76px;gap:16px;align-items:center;padding:12px 12px;border-bottom:1px solid var(--line2);cursor:pointer;border-radius:14px}
 .rlh{display:flex;align-items:center;gap:10px;padding:6px 12px 8px;list-style:none;cursor:default}
 .rlh::-webkit-details-marker{display:none}
 details .rlh{cursor:pointer}
@@ -208,7 +208,8 @@ details .rlh{cursor:pointer}
 .rel{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px;white-space:nowrap}
 .rel.now{color:#3b5bdb}.rel.late{color:#c92a2a}.rel.arr{color:#b86e00}
 .gname{font-size:16px;font-weight:600}
-.rp{text-align:center;line-height:1.1}.rp b{font-size:20px;display:block}.rp small{color:var(--muted);font-size:12px}
+/* coperti: riquadro grande subito dopo l'orario, si legge a colpo d'occhio */
+.rp{display:flex;flex-direction:column;align-items:center;justify-content:center;width:58px;height:58px;border-radius:16px;background:#edf2ff;color:#1e3a8a;line-height:1;font-variant-numeric:tabular-nums}.rp b{font-size:25px;font-weight:800;display:block;letter-spacing:-.02em}.rp small{color:#4b5b94;font-size:11px;font-weight:600;margin-top:3px}
 .rtab small{display:block;color:var(--muted);font-size:12px}.rtab>div{display:flex;align-items:center;gap:6px}.rtab .tname{font-weight:700;font-size:16px}
 .seg3{display:inline-flex;background:var(--panel);border-radius:999px;padding:3px;gap:2px}
 .sg{height:34px;border:0;background:none;border-radius:999px;padding:0 13px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer}
@@ -232,8 +233,8 @@ details .rlh{cursor:pointer}
 .review{display:flex;align-items:center;gap:12px;background:#fff4d6;color:#6b4700;border-radius:18px;padding:14px 18px;flex-wrap:wrap}
 .review b{font-weight:600}
 .wicon{width:28px;height:28px;border-radius:50%;background:#f0b429;color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
-@media (max-width:1180px){.rrow{grid-template-columns:84px minmax(0,1fr) 56px 90px;grid-template-areas:"t n p tab" "t s s a"}.rt{grid-area:t}.rn{grid-area:n}.rp{grid-area:p}.rtab{grid-area:tab}.rs{grid-area:s}.ra{grid-area:a;text-align:right}}
-@media (max-width:600px){.rrow{grid-template-columns:70px minmax(0,1fr) 50px;grid-template-areas:"t n p" "tab tab tab" "s s a";gap:8px 12px}.sg{padding:0 10px}.rtab>div{display:inline-flex}.rtab small{display:inline;margin-right:6px}}
+@media (max-width:1180px){.rrow{grid-template-columns:84px 58px minmax(0,1fr) 96px;grid-template-areas:"t p n tab" "t p s a"}.rt{grid-area:t}.rn{grid-area:n}.rp{grid-area:p}.rtab{grid-area:tab}.rs{grid-area:s}.ra{grid-area:a;text-align:right}}
+@media (max-width:600px){.rrow{grid-template-columns:64px 52px minmax(0,1fr) auto;grid-template-areas:"t p n n" "tab tab tab tab" "s s s a";gap:8px 12px}.rp{width:52px;height:52px;border-radius:14px}.rp b{font-size:22px}.sg{padding:0 10px}.rtab>div{display:inline-flex}.rtab small{display:inline;margin-right:6px}}
 /* pannello destro */
 .side{display:flex;flex-direction:column;gap:14px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
 .box{background:#fff;border-radius:var(--r);padding:20px}
@@ -846,8 +847,8 @@ function resRow(r){
   const sh=shiftOfRes(r);
   return '<div class="rrow'+(done?" dim":"")+'" data-open="'+r.id+'">'+
     '<div class="rt">'+(S.shifts.length>1?'<span class="shd" style="background:'+(sh?shiftColor(sh.id)[1]:"transparent")+'"></span>':'')+'<b>'+hhmm(r.start_min)+'</b>'+relTime(r)+'</div>'+
+    '<div class="rp" title="'+r.party+' persone"><b>'+r.party+'</b><small>pers.</small></div>'+
     '<div class="rn"><b class="gname">'+esc(guestName(g))+'</b>'+tagsHtml(g,r)+(r.source==="online"?'<span class="src">'+esc(chLabel(r.channel))+'</span>':r.source==="walkin"?'<span class="src" style="background:#e5f5f1;color:#0f6b5c">walk-in</span>':'')+'<span class="rd'+(hasAllergy(r,g)?" alg":"")+'">'+esc([r.guest_note,g&&g.notes&&hasAllergy(null,g)?g.notes:""].filter(Boolean).join(" · ")||(g&&g.phone)||"")+'</span></div>'+
-    '<div class="rp"><b>'+r.party+'</b><small>pers.</small></div>'+
     '<div class="rtab"><small>Tavolo</small><div>'+tbl+'</div></div>'+
     '<div class="rs">'+seg+'</div><div class="ra">'+fin+'</div></div>';
 }
