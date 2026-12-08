@@ -486,6 +486,7 @@ as $$
     'open', coalesce(v.settings->>'onlineOpen', 'true') <> 'false',
     'email', coalesce(v.settings->>'replyTo', ''),
     'emails', coalesce(v.settings->>'emailsOn', 'false') = 'true',
+    'xmas', coalesce(v.settings->>'xmas', 'true') <> 'false',
     'logo', (select m.data from public.bk_media m where m.venue_id = v.id and m.kind = 'logo'),
     'cover', (select m.data from public.bk_media m where m.venue_id = v.id and m.kind = 'cover'),
     'days', (select coalesce(json_agg(distinct d), '[]'::json) from public.bk_shifts s, unnest(s.days) d where s.venue_id = v.id))

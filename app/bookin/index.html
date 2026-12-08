@@ -47,6 +47,18 @@ select.venue{cursor:pointer;outline:none;color:var(--ink)}
 .clb:hover{color:var(--ink)}.clb.on{background:var(--ink);color:#fff}
 .topnav .avatar{width:46px;height:46px}
 .main{margin-top:16px}
+/* Natale (1 dicembre – 6 gennaio): cappellino sul logo e striscia «Buone feste Book-in !» */
+.brand{position:relative}
+.xhat{position:absolute;left:19px;top:-12px;width:24px;height:22px;transform:rotate(-14deg);pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
+.xbar{position:relative;display:flex;align-items:center;justify-content:center;height:46px;margin:0 0 12px;padding-top:9px;border-radius:18px;color:#fff;font-weight:700;font-size:15px;letter-spacing:.01em;overflow:hidden;white-space:nowrap;
+  background:linear-gradient(rgba(255,255,255,.32),rgba(255,255,255,.32)) 0 4px/100% 1px no-repeat,linear-gradient(100deg,#0f3d2a,#17633a 50%,#0f3d2a)}
+.xbar b{font-family:"BookinWord",Georgia,serif;font-style:italic;font-weight:900;font-size:19px;margin:0 1px}
+.xbar::before,.xbar::after{content:"";position:absolute;left:0;right:0;top:0;height:16px;pointer-events:none;animation:xblink 1.4s ease-in-out infinite alternate}
+.xbar::before{background:radial-gradient(4px 5.5px at 14px 10px,#ff6b6b 70%,rgba(255,107,107,.3) 85%,transparent) 0 0/76px 16px repeat-x,radial-gradient(4px 5.5px at 52px 10px,#ffd43b 70%,rgba(255,212,59,.3) 85%,transparent) 0 0/76px 16px repeat-x}
+.xbar::after{animation-direction:alternate-reverse;background:radial-gradient(4px 5.5px at 33px 10px,#69db7c 70%,rgba(105,219,124,.3) 85%,transparent) 0 0/76px 16px repeat-x,radial-gradient(4px 5.5px at 71px 10px,#74c0fc 70%,rgba(116,192,252,.3) 85%,transparent) 0 0/76px 16px repeat-x}
+@keyframes xblink{from{opacity:1}to{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.xbar::before,.xbar::after{animation:none}}
+@media print{.xbar{display:none}}
 @media (max-width:1320px){.onl-l{display:none}.venue{display:none}}
 @media (max-width:1060px){.nav a span,.clb span{display:none}.nav a{padding:0 12px}.clb{width:46px;padding:0;justify-content:center}}
 @media (max-width:820px){.app{padding:8px 10px 20px}.topnav{flex-wrap:wrap;border-radius:26px;padding:8px 8px 8px 14px;top:6px;gap:8px}.topnav .search{order:9;flex-basis:100%;max-width:none;margin-left:0}.nav{margin-left:auto}.onl-t{display:none}.brand span{font-size:20px}.topnav .pill,.icb,.clb,.topnav .avatar{height:40px}.icb,.clb,.topnav .avatar{width:40px}.topnav .onl{padding:0 10px;gap:0}.topnav .onl>span:first-child{display:none}.nav a{height:34px;padding:0 10px}.topnav{gap:6px}}
@@ -711,6 +723,10 @@ async function route(){const h=(location.hash||"#oggi").slice(1);S.page={elenco:
   render()}
 window.addEventListener("hashchange",()=>{if(S.venue)route()});
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("rl-done"))S._doneOpen=e.target.open},true);
+// Natale: dal 1° dicembre al 6 gennaio (Epifania), poi si spegne da solo; ogni locale lo può togliere in Impostazioni
+const xmasSeason=(d=new Date())=>d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
+const xmasOn=()=>xmasSeason()&&set().xmas!==false;
+const XHAT='<svg class="xhat" viewBox="0 0 26 24" aria-hidden="true"><path d="M3.5 18C4.6 10.5 9.4 4.6 15.6 4.2c3.1-.2 5.6 1.8 6.6 6.3l-2.9-1.3c-2.6-.9-4.6 1.6-5.3 8.8z" fill="#e03131"/><path d="M9 6.6c2-1.5 4.3-2.3 6.6-2.4 1.6-.1 3 .4 4.1 1.5" fill="none" stroke="#ff8787" stroke-width="1" stroke-linecap="round" opacity=".7"/><rect x="1.6" y="16.4" width="14.6" height="5.4" rx="2.7" fill="#fff" stroke="#dee2e6" stroke-width=".7"/><circle cx="22.4" cy="11.6" r="2.9" fill="#fff" stroke="#dee2e6" stroke-width=".7"/></svg>';
 function shell(content){
   const P=S.page;
   const online=S.shifts.length&&S.tables.some(t=>t.online);
@@ -718,7 +734,7 @@ function shell(content){
   const ini=S.user.is_anonymous?"ST":(S.user.email||"?").slice(0,2).toUpperCase();
   const nav=(h,ic,on,t)=>'<a href="#'+h+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':'')+'>'+ic+'<span>'+t+'</span></a>';
   return '<div class="app"><header class="topnav">'+
-    '<a class="brand" href="#oggi" aria-label="Book-in"><svg width="44" height="22" viewBox="0 0 48 24" aria-hidden="true" style="flex:none;margin-right:-3px"><defs><linearGradient id="bkmT" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#3b5bdb" stop-opacity="0"/><stop offset=".55" stop-color="#3b5bdb" stop-opacity=".85"/><stop offset="1" stop-color="#3b5bdb"/></linearGradient></defs><path d="M21.00,5.00 L47.00,5.00 L46.12,8.40 L20.12,8.40Z" fill="url(#bkmT)"/><path d="M3.54,10.60 L45.54,10.60 L44.66,14.00 L2.66,14.00Z" fill="url(#bkmT)"/><path d="M24.09,16.20 L44.09,16.20 L43.20,19.60 L23.20,19.60Z" fill="url(#bkmT)"/></svg><span>Book-in</span></a>'+
+    '<a class="brand" href="#oggi" aria-label="Book-in">'+(xmasOn()?XHAT:'')+'<svg width="44" height="22" viewBox="0 0 48 24" aria-hidden="true" style="flex:none;margin-right:-3px"><defs><linearGradient id="bkmT" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#3b5bdb" stop-opacity="0"/><stop offset=".55" stop-color="#3b5bdb" stop-opacity=".85"/><stop offset="1" stop-color="#3b5bdb"/></linearGradient></defs><path d="M21.00,5.00 L47.00,5.00 L46.12,8.40 L20.12,8.40Z" fill="url(#bkmT)"/><path d="M3.54,10.60 L45.54,10.60 L44.66,14.00 L2.66,14.00Z" fill="url(#bkmT)"/><path d="M24.09,16.20 L44.09,16.20 L43.20,19.60 L23.20,19.60Z" fill="url(#bkmT)"/></svg><span>Book-in</span></a>'+
     (S.venues.length>1?'<select id="venue-sel" class="venue" aria-label="Locale">'+S.venues.map(v=>'<option value="'+v.id+'"'+(v.id===S.venue.id?" selected":"")+'>'+esc(v.name)+'</option>').join("")+'</select>':'<span class="venue">'+esc(S.venue.name)+'</span>')+
     '<nav class="nav" aria-label="Menu">'+nav("oggi",IC.cal,P==="today","Prenotazioni")+nav("sala",IC.floor,P==="floor","Sala")+'</nav>'+
     '<div class="pill search">'+IC.search+'<input id="q" placeholder="Cerca un cliente" value="'+esc(S.q)+'" autocomplete="off" enterkeyhint="search"><div id="qres"></div></div>'+
@@ -726,7 +742,7 @@ function shell(content){
     (S.isAdmin?'<a class="icb'+(P==="stats"?" on":"")+'" href="#statistiche" title="Statistiche" aria-label="Statistiche">'+IC.chart+'</a>'+
     '<a class="icb'+(P==="settings"?" on":"")+'" href="#impostazioni" title="Impostazioni" aria-label="Impostazioni">'+IC.gear+'</a>':'')+
     '<div style="position:relative"><button class="avatar" data-act="menu" aria-label="Account">'+esc(ini)+'</button><div id="menu"></div></div>'+
-  '</header><main class="main">'+(S.venue.active===false?'<div class="warn" style="margin:0 0 12px">Locale sospeso: la pagina di prenotazione e le email ai clienti sono ferme. Per riattivarlo contatta Book-in.</div>':'')+content+'</main></div>';
+  '</header><main class="main">'+(xmasOn()?'<div class="xbar" role="note">Buone feste&nbsp;<b>Book-in</b>&nbsp;!</div>':'')+(S.venue.active===false?'<div class="warn" style="margin:0 0 12px">Locale sospeso: la pagina di prenotazione e le email ai clienti sono ferme. Per riattivarlo contatta Book-in.</div>':'')+content+'</main></div>';
 }
 function render(){
   if(!S.venue)return;
@@ -1358,7 +1374,9 @@ function settingsPage(){
     '<label class="f" style="margin-top:18px">Logo, foto e colore</label><div class="media">'+
       '<div class="mbx"><b style="font-size:14px">Logo</b><div id="media-logo"><div class="ph">…</div></div><div class="row" style="margin:0"><label class="btn small" style="flex:none">Carica<input type="file" accept="image/*" data-media="logo" hidden></label><button class="btn small ghost danger" data-act="media-del" data-kind="logo" id="mdel-logo" hidden>Togli</button></div></div>'+
       '<div class="mbx"><b style="font-size:14px">Foto di copertina</b><div id="media-cover"><div class="ph">…</div></div><div class="row" style="margin:0"><label class="btn small" style="flex:none">Carica<input type="file" accept="image/*" data-media="cover" hidden></label><button class="btn small ghost danger" data-act="media-del" data-kind="cover" id="mdel-cover" hidden>Togli</button></div></div>'+
-      '<div class="mbx"><b style="font-size:14px">Colore dei pulsanti</b><input type="color" data-s="accent" value="'+esc(s.accent||"#111827")+'" style="width:100%;height:46px;border:0;background:none;cursor:pointer" aria-label="Colore dei pulsanti"></div></div></div>';
+      '<div class="mbx"><b style="font-size:14px">Colore dei pulsanti</b><input type="color" data-s="accent" value="'+esc(s.accent||"#111827")+'" style="width:100%;height:46px;border:0;background:none;cursor:pointer" aria-label="Colore dei pulsanti"></div></div>'+
+    '<div class="swrow" style="margin-top:16px"><button class="btn onday neutral'+(s.xmas!==false?"":" off")+'" data-act="xmas-toggle" role="switch" aria-checked="'+(s.xmas!==false)+'">Decorazioni di Natale<span class="sw sm'+(s.xmas!==false?" on":"")+'"><i></i></span></button></div>'+
+    '<p class="help" style="margin:6px 0 0">Dal 1° dicembre al 6 gennaio: neve e lucine sulla pagina di prenotazione, auguri qui nell\'app. Poi si spengono da sole.</p></div>';
   // 5. email
   h+='<div class="sec" id="set-extras"><h3>5 · Email ai clienti</h3><p class="help">Conferma subito dopo la prenotazione, promemoria il giorno prima con «Confermo / Annullo».</p>'+
     '<div class="swrow"><button class="btn onday neutral'+(s.emailsOn?"":" off")+'" data-act="emails-toggle" role="switch" aria-checked="'+!!s.emailsOn+'">'+(s.emailsOn?"Email attive":"Email spente")+'<span class="sw sm'+(s.emailsOn?" on":"")+'"><i></i></span></button>'+
@@ -1505,6 +1523,7 @@ document.addEventListener("click",async e=>{
   if(act==="media-del"){const {error}=await sb.from("bk_media").delete().eq("venue_id",S.venue.id).eq("kind",a.dataset.kind);S._media=null;toast(error?"Non riuscito":"Immagine tolta");settingsExtras();return}
   if(act==="emails-toggle"){const on=!set().emailsOn;await saveVenue({settings:{...set(),emailsOn:on,emailsOnSince:on?new Date().toISOString():set().emailsOnSince||null}});render();return}
   if(act==="rem-toggle"){await saveSetting("remindersOn",set().remindersOn===false);render();return}
+  if(act==="xmas-toggle"){await saveSetting("xmas",set().xmas===false);render();return}
   if(act==="review-toggle"){const on=!set().reviewOn;if(on&&!/^https:\/\//.test(set().reviewUrl||"")){toast("Prima incolla il link per le recensioni Google");return}await saveSetting("reviewOn",on);render();return}
   if(act==="adm-active"){const on=a.dataset.on==="1";if(!on&&!confirm("Sospendere questo locale? La pagina di prenotazione e le email si fermano finché non lo riattivi."))return;
     const {error}=await sb.rpc("bk_admin_set_active",{p_venue:a.dataset.id,p_active:on});toast(error?"Non riuscito":on?"Locale riattivato":"Locale sospeso");route();return}
