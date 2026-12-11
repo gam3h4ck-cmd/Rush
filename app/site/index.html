@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rush · Planning et badgeuse pour restaurants et bars</title>
+<meta name="description" content="Rush est un logiciel en ligne pour faire le planning de votre équipe, gérer congés et échanges de shifts, et enregistrer les présences avec une badgeuse sur tablette. 29 € HTVA par établissement et par mois, premier mois offert.">
+<meta name="theme-color" content="#14161b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%2314161b'/%3E%3Cpath d='M20 13h20l-.8 3.2h-20z M8 21h30l-.8 3.2H7.2z M22 29h16l-.8 3.2H21.2z' fill='%23ff5a1f'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Rush, accueil"><svg width="48" height="24" viewBox="0 0 48 24" aria-hidden="true"><defs><linearGradient id="rg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#ff5a1f" stop-opacity="0"/><stop offset=".55" stop-color="#ff5a1f" stop-opacity=".85"/><stop offset="1" stop-color="#ff5a1f"/></linearGradient></defs><path d="M21.00,5.00 L47.00,5.00 L46.12,8.40 L20.12,8.40Z" fill="url(#rg)"/><path d="M3.54,10.60 L45.54,10.60 L44.66,14.00 L2.66,14.00Z" fill="url(#rg)"/><path d="M24.09,16.20 L44.09,16.20 L43.20,19.60 L23.20,19.60Z" fill="url(#rg)"/></svg><b>Rush</b></a>
+    <nav aria-label="Sections">
+      <a href="#fonctions">Fonctionnalités</a>
+      <a href="#tarif">Tarif</a>
+      <a href="#questions">Questions</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="act">
+      <a class="btn ghost sm" href="https://rushv2.pages.dev/">Se connecter</a>
+      <a class="btn pri sm" href="#contact">Essayer un mois gratuit</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Pour les restaurants et les bars</span>
+      <h1>Le planning et la badgeuse de votre équipe, <em>au même endroit.</em></h1>
+      <p class="lead">Rush est un logiciel en ligne pour faire les horaires de la semaine, gérer les congés et les échanges de shifts, et enregistrer les présences sur une tablette. Il a été conçu par un responsable de salle, à partir du travail réel d'une équipe de restaurant.</p>
+      <div class="cta">
+        <a class="btn pri" href="#contact">Essayer un mois gratuit</a>
+        <a class="btn ghost" href="#tarif">Voir le tarif</a>
+      </div>
+      <p class="fine"><b>29 € HTVA</b> par établissement et par mois · premier mois offert · sans engagement</p>
+    </div>
+    <div class="shot" aria-hidden="true">
+      <div class="mock">
+        <div class="bar"><b>Semaine du 15 décembre</b><span>· Salle, cuisine, bar</span><i>Publier</i></div>
+        <div class="grid">
+          <div></div><div class="h">Lun</div><div class="h">Mar</div><div class="h">Mer</div><div class="h x">Jeu</div><div class="h x">Ven</div>
+          <div class="p"><b>Marco</b><small>Salle</small></div><div class="c s">18:00<br>23:00</div><div class="c m">11:30<br>15:00</div><div class="c o">Repos</div><div class="c s x">18:00<br>23:00</div><div class="c s x">18:00<br>23:30</div>
+          <div class="p"><b>Sofia</b><small>Salle</small></div><div class="c m">11:30<br>15:00</div><div class="c s">18:00<br>23:00</div><div class="c s">18:00<br>23:00</div><div class="c l x">Congé</div><div class="c s x">18:00<br>23:30</div>
+          <div class="p"><b>Luca</b><small>Cuisine</small></div><div class="c s">17:00<br>23:00</div><div class="c s">17:00<br>23:00</div><div class="c o">Repos</div><div class="c m x">10:30<br>15:00</div><div class="c m x">10:30<br>15:00</div>
+          <div class="p"><b>Emma</b><small>Bar · étudiante</small></div><div class="c d">Dispo<br>soir</div><div class="c s">19:00<br>00:00</div><div class="c d">Dispo<br>midi</div><div class="c s x">19:00<br>00:00</div><div class="c o x">—</div>
+          <div class="p"><b>Ahmed</b><small>Cuisine</small></div><div class="c m">10:30<br>15:00</div><div class="c o">Repos</div><div class="c m">10:30<br>15:00</div><div class="c s x">17:00<br>23:00</div><div class="c s x">17:00<br>23:30</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="fonctions">
+  <div class="wrap">
+    <div class="sh">
+      <h2>Tout ce qu'il faut pour organiser l'équipe, rien de plus.</h2>
+      <p>Rush remplace le tableau Excel, les messages de groupe et la feuille de présence du mois. Le responsable garde la main, l'équipe voit tout sur son téléphone.</p>
+    </div>
+    <div class="feat">
+      <div class="f"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div><h3>Planning de la semaine</h3><p>Par établissement et par service, midi et soir. Vous composez la semaine, vous publiez, c'est fait.</p></div>
+      <div class="f"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><h3>Un lien par employé</h3><p>Chacun voit ses horaires sur son téléphone, avec un lien personnel. Pas de compte à créer, pas d'application à installer.</p></div>
+      <div class="f"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div><h3>Disponibilités des étudiants</h3><p>Chaque semaine, midi et soir. Elles apparaissent directement dans le planning, au bon endroit.</p></div>
+      <div class="f"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/></svg></div><h3>Congés et jours libres</h3><p>Demandés depuis le téléphone, validés ou refusés par le responsable. Plus besoin de les retrouver dans un message.</p></div>
+      <div class="f"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></div><h3>Échanges de shifts</h3><p>Entre collègues du même service. Le collègue accepte, le responsable valide, le planning se met à jour.</p></div>
+      <div class="f"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h.01M12 8h.01M15 8h.01M9 12h.01M12 12h.01M15 12h.01M9 16h6"/></svg></div><h3>Badgeuse sur tablette</h3><p>À l'entrée, chacun pointe avec son code PIN. L'historique des présences est conservé et s'exporte en CSV pour le secrétariat social.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="sh"><h2>En place en une soirée.</h2></div>
+    <div class="steps">
+      <div class="step"><h3>Créez votre établissement</h3><p>Ajoutez vos services et votre équipe : salle, cuisine, bar.</p></div>
+      <div class="step"><h3>Publiez le planning</h3><p>Chaque employé reçoit son lien personnel et voit ses horaires.</p></div>
+      <div class="step"><h3>Installez la badgeuse</h3><p>Sur n'importe quelle tablette avec un navigateur, à l'entrée du restaurant.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="tarif">
+  <div class="wrap price">
+    <div class="card">
+      <span class="tag">Premier mois offert</span>
+      <div class="amt"><b>29 €</b><span>HTVA par établissement<br>et par mois</span></div>
+      <ul>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Planning, liens employés et disponibilités</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Congés et échanges de shifts</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Badgeuse sur tablette et export des présences</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Employés illimités</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Support par e-mail en français et en italien</li>
+      </ul>
+      <a class="btn pri" href="#contact">Essayer un mois gratuit</a>
+      <p class="small">TVA belge de 21 % en plus · réservé aux professionnels</p>
+    </div>
+    <div class="terms">
+      <div><b>Premier mois offert</b><p>Une fois par établissement. Si vous arrêtez pendant ce mois, rien n'est facturé.</p></div>
+      <div><b>Sans engagement</b><p>Abonnement au mois, résiliable à tout moment. La résiliation prend effet à la fin du mois en cours.</p></div>
+      <div><b>Facturation simple</b><p>Une facture par mois, au début de la période. Paiement par carte, Bancontact, domiciliation SEPA ou virement.</p></div>
+      <div><b>Vos données restent à vous</b><p>Export complet en CSV à tout moment, y compris à la fin de l'abonnement.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="questions" class="alt">
+  <div class="wrap">
+    <div class="sh"><h2>Questions fréquentes</h2></div>
+    <div class="faq">
+      <details><summary>Mes employés doivent-ils créer un compte ?</summary><p>Non. Chaque employé reçoit un lien personnel qui ouvre son planning sur son téléphone. Seul le responsable a un compte pour gérer l'établissement.</p></details>
+      <details><summary>Sur quel matériel fonctionne la badgeuse ?</summary><p>Sur n'importe quelle tablette (Android ou iPad) avec un navigateur internet. Chaque employé pointe avec son code PIN personnel ; la pause prévue au planning est reprise automatiquement.</p></details>
+      <details><summary>Puis-je utiliser les présences pour le secrétariat social ?</summary><p>Oui. Les pointages sont conservés et s'exportent en CSV, mois par mois, pour votre secrétariat social. Les obligations légales de l'employeur (Dimona, enregistrement du temps de travail) restent de votre responsabilité.</p></details>
+      <details><summary>J'ai plusieurs établissements.</summary><p>Chaque établissement a son propre espace Rush, facturé 29 € HTVA par mois. Pour un groupe, contactez-nous : nous préparons une proposition et la mise en place.</p></details>
+      <details><summary>Comment résilier ?</summary><p>Par e-mail à l'adresse de contact ci-dessous. La résiliation prend effet à la fin du mois en cours, sans frais, et vous pouvez exporter toutes vos données avant.</p></details>
+      <details><summary>Que se passe-t-il à la fin du mois offert ?</summary><p>L'abonnement continue à 29 € HTVA par mois et par établissement, sauf si vous avez résilié avant. Rien n'est facturé pour le mois offert.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="contact">
+      <div>
+        <h2>Une question ou envie d'essayer ?</h2>
+        <p>Écrivez-nous : nous ouvrons votre espace, nous vous aidons à créer le premier planning et votre premier mois est offert. Réponse sous deux jours ouvrables.</p>
+      </div>
+      <div class="ways">
+        <a href="mailto:daniele@larouge.be?subject=Rush%20%E2%80%94%20essai%20d%27un%20mois"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff5a1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>daniele@larouge.be<small>Essai, démonstration, support</small></span></a>
+        <a href="https://rushv2.pages.dev/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff5a1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span>Se connecter<small>Déjà client ? Accédez à votre espace</small></span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="./" aria-label="Rush, accueil"><svg width="48" height="24" viewBox="0 0 48 24" aria-hidden="true"><path d="M21.00,5.00 L47.00,5.00 L46.12,8.40 L20.12,8.40Z" fill="#ff5a1f"/><path d="M3.54,10.60 L45.54,10.60 L44.66,14.00 L2.66,14.00Z" fill="#ff5a1f" opacity=".8"/><path d="M24.09,16.20 L44.09,16.20 L43.20,19.60 L23.20,19.60Z" fill="#ff5a1f"/></svg><b>Rush</b></a>
+      <p class="co">Planning et badgeuse pour restaurants et bars<br>© 2026 · <a href="mailto:daniele@larouge.be">daniele@larouge.be</a></p>
+    </div>
+    <div class="links">
+      <a href="conditions.html">Conditions générales</a>
+      <a href="conditions.html#remboursements">Remboursements</a>
+      <a href="confidentialite.html">Confidentialité</a>
+      <a href="mentions-legales.html">Mentions légales</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
