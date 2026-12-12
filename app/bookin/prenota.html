@@ -40,6 +40,9 @@ a{color:inherit}
 .tile .v{font-size:20px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:18px}
 .tile select,.tile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;font-size:16px}
 .tile input[type=date]{pointer-events:none}
+.tile select,.tile input{-webkit-appearance:none;appearance:none}
+/* telefono e tablet: il calendario si apre toccando direttamente il campo (Safari su iPhone/iPad non apre showPicker) */
+@media (hover:none),(pointer:coarse){.tile input[type=date]{pointer-events:auto}}
 .more{font-size:13.5px;color:var(--muted);margin:10px 2px 0}
 .seg{display:flex;background:var(--field);border-radius:999px;padding:4px;gap:4px;margin:18px 0 12px}
 .seg button{flex:1;height:40px;border:0;background:none;border-radius:999px;font-weight:700;font-size:15px;color:var(--muted);cursor:pointer}
@@ -361,7 +364,10 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("change",e=>{
   if(e.target.id==="party"){st.party=+e.target.value;st.time=null;loadTimes();return}
-  if(e.target.id==="day"&&e.target.value){st.day=e.target.value;st.time=null;loadTimes();return}
+  if(e.target.id==="day"&&e.target.value){if(e.target.value!==st.day){st.day=e.target.value;st.time=null;loadTimes()}return}
+});
+document.addEventListener("input",e=>{
+  if(e.target.id==="day"&&e.target.value&&e.target.value!==st.day){st.day=e.target.value;st.time=null;loadTimes()}
 });
 document.addEventListener("submit",async e=>{
   if(e.target.id!=="form")return;e.preventDefault();saveForm();
