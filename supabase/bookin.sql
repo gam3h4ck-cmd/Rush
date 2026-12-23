@@ -539,8 +539,8 @@ declare
 begin
   select * into v from public.bk_venues where slug = lower(p_slug) and active;
   if not found then raise exception 'locale non trovato'; end if;
-  -- obbligatori: nome ed email (serve per conferma, promemoria e recensione); il telefono è facoltativo
-  if char_length(trim(coalesce(p_first, ''))) < 1 or v_email = '' or (v_phone <> '' and char_length(v_phone) < 8) then
+  -- obbligatori: nome, telefono (per avvisare il cliente in caso di imprevisti) ed email (conferma, promemoria e recensione)
+  if char_length(trim(coalesce(p_first, ''))) < 1 or v_email = '' or char_length(v_phone) < 8 then
     raise exception 'dati mancanti';
   end if;
   if v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'email non valida'; end if;
