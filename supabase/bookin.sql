@@ -855,6 +855,10 @@ begin
         and coalesce(v.settings->>'emailsOn', 'false') = 'true'
         and coalesce(v.settings->>'remindersOn', 'true') <> 'false'
         and r.day = v_now::date + 1 and r.created_at < now() - interval '12 hours'
+        -- mai il promemoria «a domani» se quel giorno (o quel turno) il locale è chiuso
+        and not exists (select 1 from public.bk_closures c left join public.bk_shifts s on s.id = c.shift_id
+                        where c.venue_id = r.venue_id and c.day = r.day and not c.online_only
+                          and (c.shift_id is null or r.start_min between s.first_min and s.last_min))
       order by r.start_min limit p_limit for update of r skip locked) q;
     update public.bk_reservations set reminder_sent_at = now() where id = any(v_ids);
   elsif p_kind = 'review' then

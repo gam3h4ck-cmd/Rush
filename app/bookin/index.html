@@ -290,7 +290,7 @@ textarea.i{min-height:64px;resize:vertical}
 .tchip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .tchip.busy{opacity:.4;text-decoration:line-through}
 .warn{background:#fff7e6;color:#8a5a00;border-radius:12px;padding:9px 12px;font-size:14px;margin-top:10px}
-.warn.err{background:#fdecef;color:#a3203f}
+.warn.err{background:#fdecef;color:#a3203f} .closedbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px} .closedbar .btn{white-space:nowrap}
 /* modale */
 .layer{position:fixed;inset:0;background:rgba(15,17,21,.4);display:grid;place-items:center;z-index:60;padding:16px}
 .modal{background:#fff;border-radius:26px;width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 30px 60px rgba(0,0,0,.25)}
@@ -612,6 +612,20 @@ function durationFor(p){const d=set().durations||{};const keys=Object.keys(d).ma
 function shiftsOn(day){const dw=isodow(day);return S.shifts.filter(s=>s.days.includes(dw)&&!S.closures.some(c=>!c.online_only&&c.day===day&&(!c.shift_id||c.shift_id===s.id))).sort((a,b)=>a.first_min-b.first_min)}
 const onlineClosure=day=>S.closures.find(c=>c.online_only&&c.day===day&&!c.shift_id)||null;
 function shiftOf(min,day){return shiftsOn(day).find(s=>min>=s.first_min&&min<=s.last_min)||null}
+// prenotazioni ancora valide in un giorno/turno chiuso (es. ferie aggiunte dopo che il cliente aveva già prenotato)
+const OPEN_ST=["attesa","prenotata","confermata"];
+function closedHit(day,min){return S.closures.some(c=>{if(c.online_only||c.day!==day)return false;if(!c.shift_id)return true;const s=S.shifts.find(x=>x.id===c.shift_id);return !!s&&min>=s.first_min&&min<=s.last_min})}
+const closedRes=()=>S.res.filter(r=>OPEN_ST.includes(r.status)&&closedHit(S.day,r.start_min));
+const emailsOn=()=>String(set().emailsOn)==="true";
+const noEmailCount=list=>list.filter(r=>{const g=r.guest_id&&S.guests[r.guest_id];return !g||!g.email}).length;
+function closedBar(){const l=closedRes();if(!l.length)return "";const p=l.reduce((a,r)=>a+r.party,0),ne=noEmailCount(l);
+  return '<div class="warn err closedbar"><div><b>Giorno chiuso, ma '+(l.length===1?'c\'è ancora 1 prenotazione':'ci sono ancora '+l.length+' prenotazioni')+' ('+p+' pers.)</b><br>Per '+(l.length===1?'questo cliente è':'questi clienti è')+' ancora confermata.'+
+    (emailsOn()?(l.length===1?' Annullando, riceve':' Annullando, ricevono')+' un\'email da Book-in.'+(ne?' '+ne+' senza email: da chiamare.':''):' Le email sono spente: dopo averle annullate, chiama i clienti.')+
+    '</div><button class="btn danger" data-act="closed-cancel">'+(emailsOn()?'Annulla e avvisa':'Annulla')+'</button></div>'}
+async function cancelForClosure(list){const prev=list.map(r=>({id:r.id,status:r.status}));
+  const {data,error}=await sb.from("bk_reservations").update({status:"annullata"}).in("id",prev.map(x=>x.id)).select("id");
+  if(error){toast("Non riuscito: "+error.message);return 0}const n=(data||[]).length;await loadDay();render();
+  toast(n+(n===1?" prenotazione annullata":" prenotazioni annullate")+(emailsOn()?" · email ai clienti tra 2 minuti":""),async()=>{for(const x of prev)await sb.from("bk_reservations").update({status:x.status}).eq("id",x.id);await loadDay();render();toast("Ripristinate")});return n}
 function inShift(r){if(S.shift==="all")return true;const s=shiftsOn(S.day).find(x=>x.id===S.shift);return !s||(r.start_min>=s.first_min-60&&r.start_min<=s.last_min+60)}
 const visible=()=>S.res.filter(r=>r.status!=="annullata"&&inShift(r));
 const tablesShown=()=>S.tables.filter(t=>S.zone==="all"||(t.area_id||"none")===S.zone).sort(sortT);
@@ -749,7 +763,7 @@ function render(){
   if(!S.venue)return;
   const sy=window.scrollY;
   let h;
-  if(S.page==="today")h=kpiBar()+dateRow()+todayList();
+  if(S.page==="today")h=kpiBar()+dateRow()+closedBar()+todayList();
   else if(S.page==="floor")h=floorPage();
   else if(S.page==="guests")h=guestsPage();
   else if(S.page==="stats")h=statsPage();
@@ -1049,7 +1063,7 @@ async function seatNow(r){
 function floorBox(){const pad=30;let w=640,h=400;S.tables.forEach(t=>{w=Math.max(w,+t.x+ +t.w+pad);h=Math.max(h,+t.y+ +t.h+pad)});return {w,h}}
 function floorPage(){
   const isT=S.day===today();
-  return kpiBar()+dateRow()+setupCard()+dayNoteBar()+'<div class="page">'+(S.tables.length?
+  return kpiBar()+dateRow()+closedBar()+setupCard()+dayNoteBar()+'<div class="page">'+(S.tables.length?
     '<div class="flhead">'+(isT?'<b>Adesso</b><span class="muted">'+hhmm(nowMin())+'</span>':'<b style="text-transform:capitalize">'+esc(fmtDay(S.day))+'</b>')+'<span class="spacer"></span><span class="muted" style="font-size:13px">Tocca un tavolo per vedere le sue prenotazioni</span></div>'+
     '<div class="flwrap"><div class="floor" id="floor"></div></div>'+
     '<div class="flleg">'+(isT?'<span><i class="lgd seat"></i>Seduti adesso</span><span><i class="lgd soon"></i>Arrivano entro 30 min</span>':'')+'<span><i class="lgd book"></i>Prenotato</span><span><i class="lgd free"></i>Libero</span></div>'
@@ -1465,7 +1479,8 @@ document.addEventListener("click",async e=>{
     if(act==="m-confirm"){a.disabled=true;await confirmMap();if(M&&$("[data-act=m-confirm]"))$("[data-act=m-confirm]").disabled=!M.sel.length;return}
     if(act==="m-save"){if(M.isNew&&S.tables.length&&ACTIVE.includes(M.r.status)){await enterMap();return}
       a.disabled=true;await saveModal();if(M&&a.isConnected)a.disabled=false;return}
-    if(act==="m-delete"){if(!confirm("Eliminare definitivamente questa prenotazione? Se il cliente non viene, usa «No-show»."))return;
+    if(act==="m-delete"){const g0=M.r.guest_id&&S.guests[M.r.guest_id],fut=M.r.day>=today()&&OPEN_ST.includes(M.r.status);
+      if(!confirm(fut?"Eliminare definitivamente questa prenotazione?\n\nAttenzione: il cliente non riceve nessun avviso"+(g0&&g0.email?" e per lui resta confermata (email e calendario)":"")+". Per avvisarlo usa «Annullata».":"Eliminare definitivamente questa prenotazione? Se il cliente non viene, usa «No-show»."))return;
       const copy=S.res.find(x=>x.id===M.r.id);const {error}=await sb.from("bk_reservations").delete().eq("id",M.r.id);if(error){toast("Non eliminata");return}closeModal();await loadDay();render();
       toast("Eliminata",copy?async()=>{const {error:e2}=await sb.from("bk_reservations").insert(copy);if(e2){toast("Non ripristinata");return}await loadDay();render();toast("Ripristinata")}:null);return}
     return;
@@ -1545,7 +1560,16 @@ document.addEventListener("click",async e=>{
     const minS=Math.min(...ids.map(id=>(tableById(id)||{}).max_seats))+1;
     const {data,error}=await sb.from("bk_combos").insert({venue_id:S.venue.id,table_ids:ids,min_seats:Math.min(minS,mx),max_seats:mx}).select();if(error){toast("Non salvato: "+error.message);return}S.combos.push(data[0]);S._adv=true;render();return}
   if(act==="combo-del"){await sb.from("bk_combos").delete().eq("id",a.dataset.id);S.combos=S.combos.filter(c=>c.id!==a.dataset.id);S._adv=true;render();return}
-  if(act==="close-add"){const d=$("#cl-day").value;if(!d){toast("Scegli il giorno");return}const {data,error}=await sb.from("bk_closures").insert({venue_id:S.venue.id,day:d,shift_id:$("#cl-shift").value||null,note:$("#cl-note").value}).select();if(!error){S.closures.push(data[0]);S.closures.sort((x,y)=>x.day.localeCompare(y.day));S._adv=true;render()}return}
+  if(act==="closed-cancel"){const l=closedRes();if(!l.length)return;
+    if(!confirm("Annullare "+(l.length===1?"questa prenotazione":"queste "+l.length+" prenotazioni")+" del "+fmtShort(S.day)+"?"+(emailsOn()?(l.length===1?"\nIl cliente riceve":"\nI clienti ricevono")+" un'email di annullamento da Book-in.":"\nLe email sono spente: "+(l.length===1?"il cliente va chiamato.":"i clienti vanno chiamati."))))return;
+    a.disabled=true;await cancelForClosure(l);return}
+  if(act==="close-add"){const d=$("#cl-day").value;if(!d){toast("Scegli il giorno");return}const {data,error}=await sb.from("bk_closures").insert({venue_id:S.venue.id,day:d,shift_id:$("#cl-shift").value||null,note:$("#cl-note").value}).select();if(error){toast("Non riuscito: "+error.message);return}S.closures.push(data[0]);S.closures.sort((x,y)=>x.day.localeCompare(y.day));S._adv=true;render();
+    // ci sono già prenotazioni in quel giorno/turno? proponi di annullarle (così il cliente riceve l'email)
+    const {data:rs}=await sb.from("bk_reservations").select("id,day,start_min,party,status,guest_id").eq("venue_id",S.venue.id).eq("day",d).in("status",OPEN_ST);
+    const hit=(rs||[]).filter(r=>closedHit(d,r.start_min));if(!hit.length)return;
+    await fetchGuests(hit);const p=hit.reduce((x,r)=>x+r.party,0),ne=noEmailCount(hit);
+    if(confirm(fmtShort(d)+": ci sono già "+hit.length+(hit.length===1?" prenotazione":" prenotazioni")+" ("+p+" pers.)."+(hit.length===1?"\n\nAnnullarla adesso?":"\n\nAnnullarle adesso?")+(emailsOn()?(hit.length===1?" Il cliente riceve":" I clienti ricevono")+" un'email di annullamento da Book-in."+(ne?"\n"+ne+" senza email: vanno chiamati.":""):"\nLe email sono spente: i clienti vanno chiamati.")))await cancelForClosure(hit);
+    else toast("Chiusura salvata · restano "+hit.length+(hit.length===1?" prenotazione":" prenotazioni")+" da gestire");return}
   if(act==="close-del"){await sb.from("bk_closures").delete().eq("id",a.dataset.id);S.closures=S.closures.filter(c=>c.id!==a.dataset.id);S._adv=true;render();return}
 });
 document.addEventListener("toggle",e=>{if(e.target.id==="adv")S._adv=e.target.open},true);
