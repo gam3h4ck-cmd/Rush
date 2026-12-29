@@ -101,7 +101,7 @@ textarea.fld{height:92px;padding:13px 16px;resize:vertical}
 .done .crownh{display:flex;justify-content:center;color:#8c6d1f;margin:2px 0 6px}
 :focus-visible{outline:3px solid #3b5bdb;outline-offset:2px}
 @media (max-width:380px){.tiles{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
-/* Natale (1 – 30 dicembre): neve e lucine, nessun testo; non coprono e non bloccano niente */
+/* Natale (1 – 28 dicembre): neve e lucine, nessun testo; non coprono e non bloccano niente */
 .xsnow{position:absolute;left:-40px;right:0;top:-220px;bottom:0;z-index:1;pointer-events:none;--fl:rgba(255,255,255,.95);background-image:radial-gradient(2px 2px at 22px 28px,var(--fl) 98%,transparent),radial-gradient(1.5px 1.5px at 78px 96px,var(--fl) 98%,transparent),radial-gradient(2.6px 2.6px at 142px 46px,var(--fl) 98%,transparent),radial-gradient(1.6px 1.6px at 196px 162px,var(--fl) 98%,transparent),radial-gradient(2.2px 2.2px at 112px 184px,var(--fl) 98%,transparent),radial-gradient(1.4px 1.4px at 44px 142px,var(--fl) 98%,transparent),radial-gradient(1.8px 1.8px at 170px 112px,var(--fl) 98%,transparent);background-size:220px 220px;animation:xsnow 15s linear infinite;will-change:transform}
 .xsnow::after{content:"";position:absolute;inset:0;--fl:rgba(255,255,255,.7);background-image:radial-gradient(2px 2px at 22px 28px,var(--fl) 98%,transparent),radial-gradient(1.5px 1.5px at 78px 96px,var(--fl) 98%,transparent),radial-gradient(2.6px 2.6px at 142px 46px,var(--fl) 98%,transparent),radial-gradient(1.6px 1.6px at 196px 162px,var(--fl) 98%,transparent),radial-gradient(2.2px 2.2px at 112px 184px,var(--fl) 98%,transparent),radial-gradient(1.4px 1.4px at 44px 142px,var(--fl) 98%,transparent),radial-gradient(1.8px 1.8px at 170px 112px,var(--fl) 98%,transparent);background-size:150px 150px;background-position:60px 40px}
 body.xmas::before{content:"";position:fixed;left:-40px;right:0;top:-220px;height:calc(100% + 220px);z-index:0;pointer-events:none;--fl:#c3cddb;background-image:radial-gradient(2px 2px at 22px 28px,var(--fl) 98%,transparent),radial-gradient(1.5px 1.5px at 78px 96px,var(--fl) 98%,transparent),radial-gradient(2.6px 2.6px at 142px 46px,var(--fl) 98%,transparent),radial-gradient(1.6px 1.6px at 196px 162px,var(--fl) 98%,transparent),radial-gradient(2.2px 2.2px at 112px 184px,var(--fl) 98%,transparent),radial-gradient(1.4px 1.4px at 44px 142px,var(--fl) 98%,transparent),radial-gradient(1.8px 1.8px at 170px 112px,var(--fl) 98%,transparent);background-size:220px 220px;animation:xsnow 18s linear infinite;will-change:transform}
@@ -115,7 +115,7 @@ body.xmas .wrap{position:relative;z-index:1}
 .plainhd.xm{padding-top:30px}
 @keyframes xblink{from{opacity:1}to{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.xsnow,body.xmas::before,.xlights::before,.xlights::after{animation:none}}
-/* Capodanno (31 dicembre – 6 gennaio): coriandoli dorati e fuochi d'artificio, nessun testo; non coprono e non bloccano niente */
+/* Capodanno (29 dicembre – 6 gennaio): coriandoli dorati e fuochi d'artificio, nessun testo; non coprono e non bloccano niente */
 body.ny::before{content:"";position:fixed;left:-40px;right:0;top:-240px;height:calc(100% + 240px);z-index:0;pointer-events:none;background-image:radial-gradient(3.2px 1.6px at 22px 28px,#d9a92b 98%,transparent),radial-gradient(1.6px 3px at 78px 96px,#b7bec9 98%,transparent),radial-gradient(3px 1.5px at 142px 46px,#e7c35a 98%,transparent),radial-gradient(1.5px 3px at 196px 162px,#d9a92b 98%,transparent),radial-gradient(2.8px 1.5px at 112px 200px,#9aa7bd 98%,transparent),radial-gradient(1.5px 2.8px at 44px 150px,#e7c35a 98%,transparent),radial-gradient(1.6px 1.6px at 170px 112px,#d9a92b 98%,transparent);background-size:240px 240px;animation:nyfall 16s linear infinite;will-change:transform;opacity:.85}
 body.ny .wrap{position:relative;z-index:1}
 @keyframes nyfall{from{transform:translate3d(0,0,0)}to{transform:translate3d(30px,240px,0)}}
@@ -243,8 +243,8 @@ function setLang(l){lang=l;try{localStorage.setItem("bookin-lang",l)}catch(e){}d
 const langBar=()=>'<div class="langs" role="group" aria-label="Language">'+["fr","nl","en","it"].map(l=>'<button type="button" data-lang="'+l+'" class="'+(l===lang?"on":"")+'" aria-pressed="'+(l===lang)+'">'+l.toUpperCase()+'</button>').join("")+'</div>';
 function inkFor(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||"");if(!m)return "#fff";const n=parseInt(m[1],16),r=n>>16&255,g=n>>8&255,b=n&255;
   const L=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};const lum=.2126*L(r)+.7152*L(g)+.0722*L(b);return lum>.45?"#14161b":"#fff"}
-// Feste: Natale dal 1° al 30 dicembre, Capodanno dal 31 dicembre al 6 gennaio, se il locale non le ha spente
-const season=(d=new Date())=>{const m=d.getMonth(),g=d.getDate();if(m===11&&g<=30)return "xmas";if((m===11&&g===31)||(m===0&&g<=6))return "ny";return null};
+// Feste: Natale dal 1° al 28 dicembre, Capodanno dal 29 dicembre al 6 gennaio, se il locale non le ha spente
+const season=(d=new Date())=>{const m=d.getMonth(),g=d.getDate();if(m===11&&g<=28)return "xmas";if((m===11&&g>=29)||(m===0&&g<=6))return "ny";return null};
 const feste=()=>!!venue&&venue.xmas!==false;
 const xmasOn=()=>feste()&&season()==="xmas";
 const nyOn=()=>feste()&&season()==="ny";

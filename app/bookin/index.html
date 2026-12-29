@@ -58,7 +58,7 @@ select.venue{cursor:pointer;outline:none;color:var(--ink)}
 .xbar::after{animation-direction:alternate-reverse;background:radial-gradient(4px 5.5px at 33px 10px,#69db7c 70%,rgba(105,219,124,.3) 85%,transparent) 0 0/76px 16px repeat-x,radial-gradient(4px 5.5px at 71px 10px,#74c0fc 70%,rgba(116,192,252,.3) 85%,transparent) 0 0/76px 16px repeat-x}
 @keyframes xblink{from{opacity:1}to{opacity:.3}}
 @media (prefers-reduced-motion:reduce){.xbar::before,.xbar::after{animation:none}}
-/* Capodanno (31 dicembre – 6 gennaio): stessa barra, blu notte e oro, stelline al posto delle lucine */
+/* Capodanno (29 dicembre – 6 gennaio): stessa barra, blu notte e oro, stelline al posto delle lucine */
 .nybar{padding-top:0;background:linear-gradient(100deg,#121833,#28336a 50%,#121833)}
 .nybar b{color:#f5c542}
 .nybar::before,.nybar::after{height:100%;animation-duration:1.8s}
@@ -751,8 +751,8 @@ async function route(){const h=(location.hash||"#oggi").slice(1);S.page={elenco:
   render()}
 window.addEventListener("hashchange",()=>{if(S.venue)route()});
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("rl-done"))S._doneOpen=e.target.open},true);
-// Feste: Natale dal 1° al 30 dicembre, Capodanno dal 31 dicembre al 6 gennaio (Epifania), poi si spengono da sole; ogni locale le può togliere in Impostazioni
-const season=(d=new Date())=>{const m=d.getMonth(),g=d.getDate();if(m===11&&g<=30)return "xmas";if((m===11&&g===31)||(m===0&&g<=6))return "ny";return null};
+// Feste: Natale dal 1° al 28 dicembre, Capodanno dal 29 dicembre al 6 gennaio (Epifania), poi si spengono da sole; ogni locale le può togliere in Impostazioni
+const season=(d=new Date())=>{const m=d.getMonth(),g=d.getDate();if(m===11&&g<=28)return "xmas";if((m===11&&g>=29)||(m===0&&g<=6))return "ny";return null};
 const xmasOn=()=>season()==="xmas"&&set().xmas!==false;
 const nyOn=()=>season()==="ny"&&set().xmas!==false;
 const NYHAT='<svg class="xhat nyhat" viewBox="0 0 26 24" aria-hidden="true"><defs><clipPath id="nyhc"><path d="M5 20.5 13 3.4 20.6 20.5z"/></clipPath></defs><path d="M5 20.5 13 3.4 20.6 20.5z" fill="#f5c542"/><g clip-path="url(#nyhc)" fill="#3b5bdb"><path d="M1 13.2l24-7.2v2.8L1 16z"/><path d="M1 20.6l24-7.2v2.8L1 23.4z"/></g><rect x="3.4" y="19.3" width="18.8" height="3.1" rx="1.55" fill="#fff" stroke="#dee2e6" stroke-width=".6"/><circle cx="13" cy="3.4" r="2.5" fill="#ff6b8a"/><circle cx="22.6" cy="5.4" r="1.05" fill="#ffd43b"/><circle cx="3.6" cy="8.2" r=".95" fill="#74c0fc"/></svg>';
@@ -1423,7 +1423,7 @@ function settingsPage(){
       '<div class="mbx"><b style="font-size:14px">Foto di copertina</b><div id="media-cover"><div class="ph">…</div></div><div class="row" style="margin:0"><label class="btn small" style="flex:none">Carica<input type="file" accept="image/*" data-media="cover" hidden></label><button class="btn small ghost danger" data-act="media-del" data-kind="cover" id="mdel-cover" hidden>Togli</button></div></div>'+
       '<div class="mbx"><b style="font-size:14px">Colore dei pulsanti</b><input type="color" data-s="accent" value="'+esc(s.accent||"#111827")+'" style="width:100%;height:46px;border:0;background:none;cursor:pointer" aria-label="Colore dei pulsanti"></div></div>'+
     '<div class="swrow" style="margin-top:16px"><button class="btn onday neutral'+(s.xmas!==false?"":" off")+'" data-act="xmas-toggle" role="switch" aria-checked="'+(s.xmas!==false)+'">Decorazioni delle feste<span class="sw sm'+(s.xmas!==false?" on":"")+'"><i></i></span></button></div>'+
-    '<p class="help" style="margin:6px 0 0">Natale (1–30 dicembre): neve e lucine. Capodanno (31 dicembre – 6 gennaio): coriandoli dorati e fuochi d\'artificio sulla pagina di prenotazione, auguri qui nell\'app e fuochi d\'artificio a mezzanotte. Poi si spengono da sole.</p></div>';
+    '<p class="help" style="margin:6px 0 0">Natale (1–28 dicembre): neve e lucine. Capodanno (29 dicembre – 6 gennaio): coriandoli dorati e fuochi d\'artificio sulla pagina di prenotazione, auguri qui nell\'app e fuochi d\'artificio a mezzanotte. Poi si spengono da sole.</p></div>';
   // 5. email
   h+='<div class="sec" id="set-extras"><h3>5 · Email ai clienti</h3><p class="help">Conferma subito dopo la prenotazione, promemoria il giorno prima con «Confermo / Annullo».</p>'+
     '<div class="swrow"><button class="btn onday neutral'+(s.emailsOn?"":" off")+'" data-act="emails-toggle" role="switch" aria-checked="'+!!s.emailsOn+'">'+(s.emailsOn?"Email attive":"Email spente")+'<span class="sw sm'+(s.emailsOn?" on":"")+'"><i></i></span></button>'+
