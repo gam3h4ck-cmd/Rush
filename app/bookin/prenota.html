@@ -101,7 +101,7 @@ textarea.fld{height:92px;padding:13px 16px;resize:vertical}
 .done .crownh{display:flex;justify-content:center;color:#8c6d1f;margin:2px 0 6px}
 :focus-visible{outline:3px solid #3b5bdb;outline-offset:2px}
 @media (max-width:380px){.tiles{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
-/* Natale (1 dicembre – 6 gennaio): neve e lucine, nessun testo; non coprono e non bloccano niente */
+/* Natale (1 – 30 dicembre): neve e lucine, nessun testo; non coprono e non bloccano niente */
 .xsnow{position:absolute;left:-40px;right:0;top:-220px;bottom:0;z-index:1;pointer-events:none;--fl:rgba(255,255,255,.95);background-image:radial-gradient(2px 2px at 22px 28px,var(--fl) 98%,transparent),radial-gradient(1.5px 1.5px at 78px 96px,var(--fl) 98%,transparent),radial-gradient(2.6px 2.6px at 142px 46px,var(--fl) 98%,transparent),radial-gradient(1.6px 1.6px at 196px 162px,var(--fl) 98%,transparent),radial-gradient(2.2px 2.2px at 112px 184px,var(--fl) 98%,transparent),radial-gradient(1.4px 1.4px at 44px 142px,var(--fl) 98%,transparent),radial-gradient(1.8px 1.8px at 170px 112px,var(--fl) 98%,transparent);background-size:220px 220px;animation:xsnow 15s linear infinite;will-change:transform}
 .xsnow::after{content:"";position:absolute;inset:0;--fl:rgba(255,255,255,.7);background-image:radial-gradient(2px 2px at 22px 28px,var(--fl) 98%,transparent),radial-gradient(1.5px 1.5px at 78px 96px,var(--fl) 98%,transparent),radial-gradient(2.6px 2.6px at 142px 46px,var(--fl) 98%,transparent),radial-gradient(1.6px 1.6px at 196px 162px,var(--fl) 98%,transparent),radial-gradient(2.2px 2.2px at 112px 184px,var(--fl) 98%,transparent),radial-gradient(1.4px 1.4px at 44px 142px,var(--fl) 98%,transparent),radial-gradient(1.8px 1.8px at 170px 112px,var(--fl) 98%,transparent);background-size:150px 150px;background-position:60px 40px}
 body.xmas::before{content:"";position:fixed;left:-40px;right:0;top:-220px;height:calc(100% + 220px);z-index:0;pointer-events:none;--fl:#c3cddb;background-image:radial-gradient(2px 2px at 22px 28px,var(--fl) 98%,transparent),radial-gradient(1.5px 1.5px at 78px 96px,var(--fl) 98%,transparent),radial-gradient(2.6px 2.6px at 142px 46px,var(--fl) 98%,transparent),radial-gradient(1.6px 1.6px at 196px 162px,var(--fl) 98%,transparent),radial-gradient(2.2px 2.2px at 112px 184px,var(--fl) 98%,transparent),radial-gradient(1.4px 1.4px at 44px 142px,var(--fl) 98%,transparent),radial-gradient(1.8px 1.8px at 170px 112px,var(--fl) 98%,transparent);background-size:220px 220px;animation:xsnow 18s linear infinite;will-change:transform}
@@ -115,6 +115,25 @@ body.xmas .wrap{position:relative;z-index:1}
 .plainhd.xm{padding-top:30px}
 @keyframes xblink{from{opacity:1}to{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.xsnow,body.xmas::before,.xlights::before,.xlights::after{animation:none}}
+/* Capodanno (31 dicembre – 6 gennaio): coriandoli dorati e fuochi d'artificio, nessun testo; non coprono e non bloccano niente */
+body.ny::before{content:"";position:fixed;left:-40px;right:0;top:-240px;height:calc(100% + 240px);z-index:0;pointer-events:none;background-image:radial-gradient(3.2px 1.6px at 22px 28px,#d9a92b 98%,transparent),radial-gradient(1.6px 3px at 78px 96px,#b7bec9 98%,transparent),radial-gradient(3px 1.5px at 142px 46px,#e7c35a 98%,transparent),radial-gradient(1.5px 3px at 196px 162px,#d9a92b 98%,transparent),radial-gradient(2.8px 1.5px at 112px 200px,#9aa7bd 98%,transparent),radial-gradient(1.5px 2.8px at 44px 150px,#e7c35a 98%,transparent),radial-gradient(1.6px 1.6px at 170px 112px,#d9a92b 98%,transparent);background-size:240px 240px;animation:nyfall 16s linear infinite;will-change:transform;opacity:.85}
+body.ny .wrap{position:relative;z-index:1}
+@keyframes nyfall{from{transform:translate3d(0,0,0)}to{transform:translate3d(30px,240px,0)}}
+.nycf{position:absolute;left:-40px;right:0;top:-240px;bottom:0;z-index:1;pointer-events:none;background-image:radial-gradient(3.4px 1.7px at 22px 28px,#ffd76a 98%,transparent),radial-gradient(1.7px 3.2px at 78px 96px,#fff 98%,transparent),radial-gradient(3.2px 1.6px at 142px 46px,#f5c542 98%,transparent),radial-gradient(1.6px 3.2px at 196px 162px,#ffe7a3 98%,transparent),radial-gradient(3px 1.6px at 112px 200px,#e9eef5 98%,transparent),radial-gradient(1.6px 3px at 44px 150px,#ffd76a 98%,transparent),radial-gradient(1.8px 1.8px at 170px 112px,#fff 98%,transparent);background-size:240px 240px;animation:nyfall 12s linear infinite;will-change:transform}
+.nyfx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.nyfx i{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;opacity:0;--c:#ffd76a;background:radial-gradient(circle at 112.0px 60.0px,var(--c) 0 2.4px,transparent 3.2px),radial-gradient(circle at 106.9px 82.6px,var(--c) 0 2.4px,transparent 3.2px),radial-gradient(circle at 92.4px 100.7px,var(--c) 0 2.4px,transparent 3.2px),radial-gradient(circle at 71.6px 110.7px,var(--c) 0 2.4px,transparent 3.2px),radial-gradient(circle at 48.4px 110.7px,var(--c) 0 2.4px,transparent 3.2px),radial-gradient(circle at 27.6px 100.7px,var(--c) 0 2.4px,transparent 3.2px),radial-gradient(circle at 13.1px 82.6px,var(--c) 0 2.4px,transparent 3.2px),radial-gradient(circle at 8.0px 60.0px,var(--c) 0 2.4px,transparent 3.2px),radial-gradient(circle at 13.1px 37.4px,var(--c) 0 2.4px,transparent 3.2px),radial-gradient(circle at 27.6px 19.3px,var(--c) 0 2.4px,transparent 3.2px),radial-gradient(circle at 48.4px 9.3px,var(--c) 0 2.4px,transparent 3.2px),radial-gradient(circle at 71.6px 9.3px,var(--c) 0 2.4px,transparent 3.2px),radial-gradient(circle at 92.4px 19.3px,var(--c) 0 2.4px,transparent 3.2px),radial-gradient(circle at 106.9px 37.4px,var(--c) 0 2.4px,transparent 3.2px),radial-gradient(circle at 93.3px 66.8px,var(--c) 0 2.0px,transparent 2.8px),radial-gradient(circle at 83.0px 85.1px,var(--c) 0 2.0px,transparent 2.8px),radial-gradient(circle at 63.9px 93.8px,var(--c) 0 2.0px,transparent 2.8px),radial-gradient(circle at 43.3px 89.6px,var(--c) 0 2.0px,transparent 2.8px),radial-gradient(circle at 29.1px 74.1px,var(--c) 0 2.0px,transparent 2.8px),radial-gradient(circle at 26.7px 53.2px,var(--c) 0 2.0px,transparent 2.8px),radial-gradient(circle at 37.0px 34.9px,var(--c) 0 2.0px,transparent 2.8px),radial-gradient(circle at 56.1px 26.2px,var(--c) 0 2.0px,transparent 2.8px),radial-gradient(circle at 76.7px 30.4px,var(--c) 0 2.0px,transparent 2.8px),radial-gradient(circle at 90.9px 45.9px,var(--c) 0 2.0px,transparent 2.8px),radial-gradient(circle at 76.0px 60.0px,var(--c) 0 1.6px,transparent 2.4px),radial-gradient(circle at 68.0px 73.9px,var(--c) 0 1.6px,transparent 2.4px),radial-gradient(circle at 52.0px 73.9px,var(--c) 0 1.6px,transparent 2.4px),radial-gradient(circle at 44.0px 60.0px,var(--c) 0 1.6px,transparent 2.4px),radial-gradient(circle at 52.0px 46.1px,var(--c) 0 1.6px,transparent 2.4px),radial-gradient(circle at 68.0px 46.1px,var(--c) 0 1.6px,transparent 2.4px);animation:nyboom 3.2s ease-out infinite}
+.nyfx i:nth-child(1){left:16%;top:30%}
+.nyfx i:nth-child(2){left:80%;top:24%;--c:#e9eef5;animation-delay:.9s}
+.nyfx i:nth-child(3){left:58%;top:16%;--c:#ff9fb2;animation-delay:1.7s}
+.nyfx i:nth-child(4){left:38%;top:40%;--c:#9fd3ff;animation-delay:2.4s}
+.nyfx i:nth-child(5){left:92%;top:52%;--c:#ffd76a;animation-delay:1.3s}
+@keyframes nyboom{0%{opacity:0;transform:scale(.15)}8%{opacity:1}45%{opacity:.9}70%,100%{opacity:0;transform:scale(1.05) translateY(10px)}}
+.nyline{position:absolute;left:0;right:0;top:0;height:18px;z-index:1;pointer-events:none}
+.nyline::before,.nyline::after{content:"";position:absolute;inset:0;animation:xblink 1.6s ease-in-out infinite alternate}
+.nyline::before{background:radial-gradient(3px 3px at 14px 9px,#d9a92b 80%,transparent) 0 0/56px 18px repeat-x,radial-gradient(2px 2px at 42px 6px,#b7bec9 80%,transparent) 0 0/56px 18px repeat-x}
+.nyline::after{animation-direction:alternate-reverse;background:radial-gradient(2.4px 2.4px at 28px 12px,#e7c35a 80%,transparent) 0 0/56px 18px repeat-x}
+.plainhd.ny{padding-top:26px}
+@media (prefers-reduced-motion:reduce){body.ny::before,.nycf,.nyline::before,.nyline::after{animation:none}.nyfx{display:none}}
 </style>
 </head>
 <body>
@@ -224,13 +243,16 @@ function setLang(l){lang=l;try{localStorage.setItem("bookin-lang",l)}catch(e){}d
 const langBar=()=>'<div class="langs" role="group" aria-label="Language">'+["fr","nl","en","it"].map(l=>'<button type="button" data-lang="'+l+'" class="'+(l===lang?"on":"")+'" aria-pressed="'+(l===lang)+'">'+l.toUpperCase()+'</button>').join("")+'</div>';
 function inkFor(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||"");if(!m)return "#fff";const n=parseInt(m[1],16),r=n>>16&255,g=n>>8&255,b=n&255;
   const L=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};const lum=.2126*L(r)+.7152*L(g)+.0722*L(b);return lum>.45?"#14161b":"#fff"}
-// Natale: dal 1° dicembre al 6 gennaio, se il locale non l'ha spento
-const xmasSeason=(d=new Date())=>d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
-const xmasOn=()=>!!venue&&venue.xmas!==false&&xmasSeason();
+// Feste: Natale dal 1° al 30 dicembre, Capodanno dal 31 dicembre al 6 gennaio, se il locale non le ha spente
+const season=(d=new Date())=>{const m=d.getMonth(),g=d.getDate();if(m===11&&g<=30)return "xmas";if((m===11&&g===31)||(m===0&&g<=6))return "ny";return null};
+const feste=()=>!!venue&&venue.xmas!==false;
+const xmasOn=()=>feste()&&season()==="xmas";
+const nyOn=()=>feste()&&season()==="ny";
+function festClass(){document.body.classList.toggle("xmas",xmasOn());document.body.classList.toggle("ny",nyOn())}
 function header(name,sub){
-  const v=venue||{},xm=xmasOn(),xl=xm?'<div class="xlights" aria-hidden="true"></div>':'';
-  if(v.cover)return '<div class="hero" style="background-image:url(\''+v.cover+'\')">'+(xm?'<div class="xsnow" aria-hidden="true"></div>':'')+xl+langBar()+'<div class="hin">'+(v.logo?'<div class="logo" style="background-image:url(\''+v.logo+'\')" role="img" aria-label="Logo"></div>':'')+'<div><h1>'+esc(name)+'</h1>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+'</div></div></div>';
-  return '<div class="plain plainhd'+(xm?' xm':'')+'">'+xl+(v.logo?'<div class="logo" style="background-image:url(\''+v.logo+'\')" role="img" aria-label="Logo"></div>':'')+'<div><h1>'+esc(name)+'</h1>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+'</div>'+langBar()+'</div>';
+  const v=venue||{},xm=xmasOn(),ny=nyOn(),xl=xm?'<div class="xlights" aria-hidden="true"></div>':ny?'<div class="nyline" aria-hidden="true"></div>':'';
+  if(v.cover)return '<div class="hero" style="background-image:url(\''+v.cover+'\')">'+(xm?'<div class="xsnow" aria-hidden="true"></div>':'')+(ny?'<div class="nycf" aria-hidden="true"></div><div class="nyfx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>':'')+xl+langBar()+'<div class="hin">'+(v.logo?'<div class="logo" style="background-image:url(\''+v.logo+'\')" role="img" aria-label="Logo"></div>':'')+'<div><h1>'+esc(name)+'</h1>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+'</div></div></div>';
+  return '<div class="plain plainhd'+(xm?' xm':ny?' ny':'')+'">'+xl+(v.logo?'<div class="logo" style="background-image:url(\''+v.logo+'\')" role="img" aria-label="Logo"></div>':'')+'<div><h1>'+esc(name)+'</h1>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+'</div>'+langBar()+'</div>';
 }
 const foot=()=>'<div class="foot">Powered by <span><svg width="26" height="13" viewBox="0 0 48 24" aria-hidden="true" style="margin-right:-1px;vertical-align:-2px"><defs><linearGradient id="bkm3" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#3b5bdb" stop-opacity="0"/><stop offset=".55" stop-color="#3b5bdb" stop-opacity=".85"/><stop offset="1" stop-color="#3b5bdb"/></linearGradient></defs><path d="M21.00,5.00 L47.00,5.00 L46.12,8.40 L20.12,8.40Z" fill="url(#bkm3)"/><path d="M3.54,10.60 L45.54,10.60 L44.66,14.00 L2.66,14.00Z" fill="url(#bkm3)"/><path d="M24.09,16.20 L44.09,16.20 L43.20,19.60 L23.20,19.60Z" fill="url(#bkm3)"/></svg><b>Book-in</b></span></div>';
 const privacyLink=()=>"privacy.html#"+encodeURIComponent(slug||(st.manage&&st.manage.slug)||"");
@@ -328,7 +350,7 @@ async function renderManage(app){
     const {data}=await sb.rpc("bk_public_manage",{p_token:token});
     st.manage=data||{missing:true};
     if(data&&data.accent&&/^#[0-9a-f]{6}$/i.test(data.accent)){document.documentElement.style.setProperty("--accent",data.accent);document.documentElement.style.setProperty("--accent-ink",inkFor(data.accent))}
-    if(data&&data.slug&&!venue){const {data:v}=await sb.rpc("bk_public_venue",{p_slug:data.slug});venue=v;document.body.classList.toggle("xmas",xmasOn())}
+    if(data&&data.slug&&!venue){const {data:v}=await sb.rpc("bk_public_venue",{p_slug:data.slug});venue=v;festClass()}
   }
   const m=st.manage;
   if(m.missing){app.innerHTML='<div class="plain plainhd"><div><h1>Book-in</h1></div>'+langBar()+'</div><div class="card">'+esc(t("rnotfound"))+'</div>'+foot();return}
@@ -403,7 +425,7 @@ window.addEventListener("hashchange",()=>location.reload());
   if(!slug){document.getElementById("app").innerHTML='<div class="card">Book-in</div>';return}
   const {data}=await sb.rpc("bk_public_venue",{p_slug:slug});
   venue=data;lang=pickLang(venue?venue.lang:"fr");document.documentElement.lang=lang;
-  document.body.classList.toggle("xmas",xmasOn());
+  festClass();
   if(venue&&venue.accent&&/^#[0-9a-f]{6}$/i.test(venue.accent)){document.documentElement.style.setProperty("--accent",venue.accent);document.documentElement.style.setProperty("--accent-ink",inkFor(venue.accent))}
   if(!venue){render();return}
   // primo giorno aperto da oggi
